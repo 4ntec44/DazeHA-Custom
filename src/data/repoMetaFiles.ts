@@ -18,11 +18,11 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.1 (sans arborescence).',
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.2 (sans arborescence).',
     content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.1-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.2-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
@@ -104,11 +104,11 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE).
     path: 'DOCUMENTATION.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.1 (architecture, tarification personnalisée, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
-    content: `# Documentation complète — Daze Home (v1.3.1)
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.2 (architecture, tarification personnalisée, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.3.2)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : \`daze_home\` · Version : \`1.3.1\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+> Domaine : \`daze_home\` · Version : \`1.3.2\` · Classe IoT : \`cloud_polling\` · Licence : MIT
 
 ---
 
@@ -500,6 +500,9 @@ Vérifiez la stabilité réseau vers \`cognito-idp.eu-central-1.amazonaws.com\` 
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.2 — Correctif sélecteur numérique de prix (\`config_flow\`)
+- Correction de l’import de \`config_flow.py\` sous Home Assistant (\`probatio\` / \`NumberSelector\`) en remplaçant \`step=0.0001\` par \`step="any"\` sur \`PRICE_SELECTOR\`, permettant la saisie libre des prix à 4 décimales sans erreur de validation.
 
 ### v1.3.1 — Tarification personnalisée (Fixe, Heures Pleines / Creuses et EDF Tempo)
 - Ajout du module \`tariff.py\` et d’un assistant d’options multi-étapes dans \`config_flow.py\` pour remplacer le tarif cloud API (\`sensor.*_tariff\` / \`reseau_tarif_energie\`) par un tarif personnalisé : **Fixe**, **Heures Pleines / Heures Creuses (HP/HC)** avec 1 ou 2 plages horaires configurables (dont passage à minuit) ou **EDF Tempo** (6 tarifs Bleu/Blanc/Rouge × HC/HP, horaires HC et entité Home Assistant de couleur du jour optionnelle).

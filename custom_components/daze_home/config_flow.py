@@ -100,7 +100,7 @@ _LOGGER = logging.getLogger(__name__)
 
 PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 PRICE_SELECTOR = NumberSelector(
-    NumberSelectorConfig(min=0.0, max=10.0, step=0.0001, mode=NumberSelectorMode.BOX)
+    NumberSelectorConfig(min=0.0, max=10.0, step="any", mode=NumberSelectorMode.BOX)
 )
 TIME_SELECTOR = TimeSelector()
 CURRENCY_SELECTOR = SelectSelector(

@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.1)
+# Documentation complète — Daze Home (v1.3.2)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.1` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.2` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -393,6 +393,9 @@ Vérifiez la stabilité réseau vers `cognito-idp.eu-central-1.amazonaws.com` et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.2 — Correctif sélecteur numérique de prix (`config_flow`)
+- Correction de l’import de `config_flow.py` sous Home Assistant (`probatio` / `NumberSelector`) en remplaçant `step=0.0001` par `step="any"` sur `PRICE_SELECTOR`, permettant la saisie libre des prix à 4 décimales sans erreur de validation.
 
 ### v1.3.1 — Tarification personnalisée (Fixe, Heures Pleines / Creuses et EDF Tempo)
 - Ajout du module `tariff.py` et d’un assistant d’options multi-étapes dans `config_flow.py` pour remplacer le tarif cloud API (`sensor.*_tariff` / `reseau_tarif_energie`) par un tarif personnalisé : **Fixe**, **Heures Pleines / Heures Creuses (HP/HC)** avec 1 ou 2 plages horaires configurables (dont passage à minuit) ou **EDF Tempo** (6 tarifs Bleu/Blanc/Rouge × HC/HP, horaires HC et entité Home Assistant de couleur du jour optionnelle).
