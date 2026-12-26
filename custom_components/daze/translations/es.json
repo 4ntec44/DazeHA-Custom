@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar a Daze",
+        "description": "Introduce tus credenciales de webportal.dazeservice.com. Solo se guardan los tokens de sesión; la contraseña nunca se almacena.",
+        "data": { "email": "Correo electrónico", "password": "Contraseña" }
+      },
+      "reauth_confirm": {
+        "title": "Volver a autenticar con Daze",
+        "description": "No se pudo renovar tu sesión de Daze automáticamente. Introduce tu contraseña de nuevo.",
+        "data": { "password": "Contraseña" }
+      }
+    },
+    "error": {
+      "invalid_auth": "Correo o contraseña no válidos.",
+      "cannot_connect": "No se pudo conectar con el servidor de Daze.",
+      "wrong_account": "Estas credenciales pertenecen a otra cuenta de Daze.",
+      "unknown": "Error inesperado."
+    },
+    "abort": {
+      "already_configured": "Esta cuenta de Daze ya está configurada.",
+      "reauth_successful": "Reautenticación completada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de Daze y panel",
+        "description": "Intervalo de actualización y preferencias del panel lateral (sin YAML).",
+        "data": {
+          "scan_interval": "Intervalo de sondeo (segundos)",
+          "show_dashboard": "Activar panel lateral",
+          "show_chart": "Mostrar gráfico de potencia en vivo",
+          "show_session_stats": "Mostrar estadísticas de sesión",
+          "show_diagnostics": "Mostrar vista de diagnóstico",
+          "dashboard_theme": "Tema del panel",
+          "dashboard_language": "Idioma predeterminado del panel"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "charging": { "name": "Cargando" },
+      "paused": { "name": "Carga en pausa" },
+      "scheduled_paused": { "name": "Pausa programada" },
+      "smart_tariff_paused": { "name": "Pausa por tarifa inteligente" },
+      "problem": { "name": "Problema detectado" },
+      "online": { "name": "Conectividad" },
+      "eco_mode": { "name": "Modo eco / solar" },
+      "dynamic_load_management": { "name": "Gestión dinámica de carga" },
+      "photovoltaic": { "name": "Instalación fotovoltaica" }
+    },
+    "button": {
+      "start_charge": { "name": "Iniciar carga" },
+      "resume_charge": { "name": "Reanudar carga" },
+      "stop_charge": { "name": "Detener carga" }
+    },
+    "sensor": {
+      "power": { "name": "Potencia" },
+      "session_energy": { "name": "Energía de sesión" },
+      "session_energy_remote": { "name": "Energía de sesión (remoteInfo)" },
+      "charging_current_l1": { "name": "Corriente de carga L1" },
+      "charging_current_l2": { "name": "Corriente de carga L2" },
+      "charging_current_l3": { "name": "Corriente de carga L3" },
+      "voltage_l1": { "name": "Tensión L1" },
+      "voltage_l2": { "name": "Tensión L2" },
+      "voltage_l3": { "name": "Tensión L3" },
+      "board_temperature": { "name": "Temperatura placa" },
+      "case_temperature": { "name": "Temperatura carcasa" },
+      "max_charging_current": { "name": "Corriente máxima de carga" },
+      "status": { "name": "Estado" },
+      "evse_state": { "name": "Estado EVSE" },
+      "system_error": { "name": "Error del sistema" },
+      "fan_status": { "name": "Estado del ventilador" },
+      "available_charge_command": { "name": "Comando disponible" },
+      "session_id": { "name": "ID de sesión" },
+      "session_start": { "name": "Inicio de sesión" },
+      "session_duration": { "name": "Duración de sesión" },
+      "session_user": { "name": "Usuario de sesión" },
+      "wifi_ssid": { "name": "SSID Wi-Fi" },
+      "software_version": { "name": "Versión de software" },
+      "firmware_version": { "name": "Versión de firmware" },
+      "grid_current_l1": { "name": "Corriente de red L1" },
+      "grid_current_l2": { "name": "Corriente de red L2" },
+      "grid_current_l3": { "name": "Corriente de red L3" },
+      "tariff": { "name": "Tarifa energética" }
+    },
+    "switch": {
+      "charging": { "name": "Carga" }
+    }
+  }
+}

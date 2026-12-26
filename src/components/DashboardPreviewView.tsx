@@ -164,7 +164,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
           <div>
             <div className="text-base font-bold tracking-tight">DAZE Dashboard</div>
             <div className={`text-xs ${mutedText}`}>
-              {tr('Wallbox · Charge Center')} · v0.5.0
+              {tr('Wallbox · Charge Center')} · v0.5.1
             </div>
           </div>
 

@@ -1,0 +1,155 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à Daze",
+        "description": "Saisissez vos identifiants Daze (webportal.dazeservice.com). Seuls les jetons de session sont conservés ; le mot de passe n'est jamais stocké.",
+        "data": {
+          "email": "E-mail",
+          "password": "Mot de passe"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Ré-authentification Daze",
+        "description": "Votre session Daze n'a pas pu être renouvelée automatiquement. Saisissez à nouveau votre mot de passe.",
+        "data": {
+          "password": "Mot de passe"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-mail ou mot de passe invalide.",
+      "cannot_connect": "Impossible de se connecter au serveur Daze.",
+      "wrong_account": "Ces identifiants correspondent à un autre compte Daze.",
+      "unknown": "Erreur inattendue."
+    },
+    "abort": {
+      "already_configured": "Ce compte Daze est déjà configuré.",
+      "reauth_successful": "Ré-authentification réussie."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options Daze et tableau de bord",
+        "description": "Fréquence d'interrogation de l'API Daze et préférences du panneau latéral (sans YAML).",
+        "data": {
+          "scan_interval": "Intervalle d'actualisation (secondes)",
+          "show_dashboard": "Activer le panneau latéral",
+          "show_chart": "Afficher le graphique de puissance en direct",
+          "show_session_stats": "Afficher les statistiques de session",
+          "show_diagnostics": "Afficher la vue diagnostics",
+          "dashboard_theme": "Thème du panneau",
+          "dashboard_language": "Langue par défaut du panneau"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "charging": { "name": "En charge" },
+      "paused": { "name": "Charge en pause" },
+      "scheduled_paused": { "name": "Pause programmée" },
+      "smart_tariff_paused": { "name": "Pause tarif intelligent" },
+      "problem": { "name": "Problème détecté" },
+      "online": { "name": "Connectivité borne" },
+      "eco_mode": { "name": "Mode éco / solaire" },
+      "dynamic_load_management": { "name": "Délestage dynamique (DPM)" },
+      "photovoltaic": { "name": "Installation photovoltaïque" }
+    },
+    "button": {
+      "start_charge": { "name": "Démarrer la charge" },
+      "resume_charge": { "name": "Reprendre la charge" },
+      "stop_charge": { "name": "Arrêter la charge" }
+    },
+    "sensor": {
+      "power": { "name": "Puissance" },
+      "session_energy": { "name": "Énergie de session" },
+      "session_energy_remote": { "name": "Énergie de session (remoteInfo)" },
+      "charging_current_l1": { "name": "Courant de charge L1" },
+      "charging_current_l2": { "name": "Courant de charge L2" },
+      "charging_current_l3": { "name": "Courant de charge L3" },
+      "voltage_l1": { "name": "Tension L1" },
+      "voltage_l2": { "name": "Tension L2" },
+      "voltage_l3": { "name": "Tension L3" },
+      "board_temperature": { "name": "Température carte" },
+      "case_temperature": { "name": "Température boîtier" },
+      "max_charging_current": { "name": "Courant de charge max." },
+      "status": {
+        "name": "Statut",
+        "state": {
+          "unknown": "Inconnu",
+          "standby": "En veille",
+          "ev_connected_wait_auth": "Véhicule connecté, en attente d'autorisation",
+          "charging": "En charge",
+          "evse_error": "Erreur",
+          "ev_connected_authorized": "Véhicule connecté, autorisé",
+          "ev_connected_wait_power": "Véhicule connecté, en attente de puissance",
+          "preparing": "Préparation",
+          "unavailable": "Indisponible",
+          "finishing": "Fin de charge",
+          "reserved": "Réservé",
+          "scheduled_pause": "En pause (programmée)",
+          "smart_tariff_pause": "En pause (tarif intelligent)"
+        }
+      },
+      "evse_state": {
+        "name": "État EVSE",
+        "state": {
+          "unknown": "Inconnu",
+          "standby": "En veille",
+          "ev_connected_wait_auth": "Véhicule connecté, en attente d'autorisation",
+          "charging": "En charge",
+          "evse_error": "Erreur",
+          "ev_connected_authorized": "Véhicule connecté, autorisé",
+          "ev_connected_wait_power": "Véhicule connecté, en attente de puissance",
+          "preparing": "Préparation",
+          "unavailable": "Indisponible",
+          "finishing": "Fin de charge",
+          "reserved": "Réservé",
+          "scheduled_pause": "En pause (programmée)",
+          "smart_tariff_pause": "En pause (tarif intelligent)"
+        }
+      },
+      "system_error": {
+        "name": "Erreur système",
+        "state": {
+          "none": "Aucune erreur",
+          "fault_rcm": "Défaut RCM",
+          "fault_rcm_test": "Défaut autotest RCM",
+          "cp_state_e": "Erreur pilote de contrôle (état E)",
+          "fault_contactor": "Défaut contacteur",
+          "cp_state_invalid": "État pilote de contrôle invalide",
+          "overtemperature": "Surchauffe",
+          "overcurrent": "Surintensité",
+          "fault_pivot": "Défaut pivot",
+          "triggered_rcbo": "Disjoncteur différentiel déclenché",
+          "evse_not_powered": "Borne non alimentée",
+          "board_l1_overtemp": "Surchauffe carte L1"
+        }
+      },
+      "fan_status": { "name": "État ventilateur" },
+      "available_charge_command": {
+        "name": "Commande de charge disponible",
+        "state": {
+          "stop": "Arrêter",
+          "play": "Reprendre"
+        }
+      },
+      "session_id": { "name": "ID de session" },
+      "session_start": { "name": "Début de session" },
+      "session_duration": { "name": "Durée de session" },
+      "session_user": { "name": "Utilisateur de session" },
+      "wifi_ssid": { "name": "SSID Wi-Fi" },
+      "software_version": { "name": "Version logicielle" },
+      "firmware_version": { "name": "Version firmware" },
+      "grid_current_l1": { "name": "Courant réseau L1" },
+      "grid_current_l2": { "name": "Courant réseau L2" },
+      "grid_current_l3": { "name": "Courant réseau L3" },
+      "tariff": { "name": "Tarif énergie" }
+    },
+    "switch": {
+      "charging": { "name": "Charge" }
+    }
+  }
+}

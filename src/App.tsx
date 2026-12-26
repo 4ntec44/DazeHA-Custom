@@ -120,7 +120,7 @@ export default function App() {
           <div className="font-medium text-slate-700">Sources intégrées</div>
           <div className="font-mono text-slate-600 break-all">4ntec44/Daze-Prev</div>
           <div className="font-mono text-slate-600 break-all">4ntec44/DazeDashboard-Prev</div>
-          <div>v0.5.0 · 6 langues · HA 2024.12+</div>
+          <div>v0.5.1 · HACS / hassfest · 6 langues</div>
         </div>
       </aside>
 

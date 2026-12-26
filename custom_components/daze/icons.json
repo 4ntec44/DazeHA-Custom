@@ -1,0 +1,23 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "charging": { "default": "mdi:battery-charging" },
+      "paused": { "default": "mdi:pause-circle-outline" },
+      "scheduled_paused": { "default": "mdi:calendar-clock" },
+      "smart_tariff_paused": { "default": "mdi:cash-clock" },
+      "problem": { "default": "mdi:alert-circle-outline" },
+      "online": { "default": "mdi:lan-connect" },
+      "eco_mode": { "default": "mdi:leaf" },
+      "dynamic_load_management": { "default": "mdi:scale-balance" },
+      "photovoltaic": { "default": "mdi:solar-power" }
+    },
+    "button": {
+      "start_charge": { "default": "mdi:play" },
+      "resume_charge": { "default": "mdi:play-pause" },
+      "stop_charge": { "default": "mdi:stop" }
+    },
+    "switch": {
+      "charging": { "default": "mdi:ev-station" }
+    }
+  }
+}

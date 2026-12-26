@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "连接到 Daze",
+        "description": "输入您的 Daze 账户凭据 (webportal.dazeservice.com)。仅保存会话令牌，不会存储密码。",
+        "data": { "email": "电子邮箱", "password": "密码" }
+      },
+      "reauth_confirm": {
+        "title": "重新认证 Daze",
+        "description": "无法自动续期您的 Daze 会话，请重新输入密码。",
+        "data": { "password": "密码" }
+      }
+    },
+    "error": {
+      "invalid_auth": "邮箱或密码无效。",
+      "cannot_connect": "无法连接到 Daze 服务器。",
+      "wrong_account": "这些凭据属于另一个 Daze 账户。",
+      "unknown": "发生未知错误。"
+    },
+    "abort": {
+      "already_configured": "此 Daze 账户已配置。",
+      "reauth_successful": "重新认证成功。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Daze 与面板设置",
+        "description": "轮询间隔与侧边栏仪表板偏好设置（无需 YAML）。",
+        "data": {
+          "scan_interval": "刷新间隔（秒）",
+          "show_dashboard": "启用侧边栏仪表板",
+          "show_chart": "显示实时功率图表",
+          "show_session_stats": "显示充电会话统计",
+          "show_diagnostics": "显示诊断视图",
+          "dashboard_theme": "面板主题",
+          "dashboard_language": "面板默认语言"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "charging": { "name": "正在充电" },
+      "paused": { "name": "充电已暂停" },
+      "scheduled_paused": { "name": "定时暂停" },
+      "smart_tariff_paused": { "name": "智能电价暂停" },
+      "problem": { "name": "检测到故障" },
+      "online": { "name": "在线状态" },
+      "eco_mode": { "name": "环保 / 光伏模式" },
+      "dynamic_load_management": { "name": "动态负载均衡" },
+      "photovoltaic": { "name": "光伏站点" }
+    },
+    "button": {
+      "start_charge": { "name": "开始充电" },
+      "resume_charge": { "name": "恢复充电" },
+      "stop_charge": { "name": "停止充电" }
+    },
+    "sensor": {
+      "power": { "name": "功率" },
+      "session_energy": { "name": "本次充电电量" },
+      "session_energy_remote": { "name": "本次充电电量 (remoteInfo)" },
+      "charging_current_l1": { "name": "充电电流 L1" },
+      "charging_current_l2": { "name": "充电电流 L2" },
+      "charging_current_l3": { "name": "充电电流 L3" },
+      "voltage_l1": { "name": "电压 L1" },
+      "voltage_l2": { "name": "电压 L2" },
+      "voltage_l3": { "name": "电压 L3" },
+      "board_temperature": { "name": "主板温度" },
+      "case_temperature": { "name": "外壳温度" },
+      "max_charging_current": { "name": "最大充电电流" },
+      "status": { "name": "状态" },
+      "evse_state": { "name": "EVSE 状态" },
+      "system_error": { "name": "系统错误" },
+      "fan_status": { "name": "风扇状态" },
+      "available_charge_command": { "name": "可用充电指令" },
+      "session_id": { "name": "会话 ID" },
+      "session_start": { "name": "开始时间" },
+      "session_duration": { "name": "会话时长" },
+      "session_user": { "name": "会话用户" },
+      "wifi_ssid": { "name": "Wi-Fi 名称" },
+      "software_version": { "name": "软件版本" },
+      "firmware_version": { "name": "固件版本" },
+      "grid_current_l1": { "name": "电网电流 L1" },
+      "grid_current_l2": { "name": "电网电流 L2" },
+      "grid_current_l3": { "name": "电网电流 L3" },
+      "tariff": { "name": "电价" }
+    },
+    "switch": {
+      "charging": { "name": "充电" }
+    }
+  }
+}

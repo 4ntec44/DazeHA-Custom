@@ -2,6 +2,7 @@ import { DASHBOARD_BACKEND_FILES } from './dashboardBackendFiles';
 import { CORE_FIXED_FILES, type FixedFile } from './fixedCoreFiles';
 import { PLATFORM_FIXED_FILES } from './fixedPlatformFiles';
 import { HA_MULTILANG_TRANSLATIONS } from './haTranslations';
+import { REPO_META_FILES } from './repoMetaFiles';
 
 export type { FixedFile };
 
@@ -21,7 +22,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze"
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -141,6 +142,7 @@ export const ALL_FIXED_FILES: FixedFile[] = [
   ...DASHBOARD_BACKEND_FILES,
   ...PLATFORM_FIXED_FILES,
   ...HA_MULTILANG_TRANSLATIONS,
+  ...REPO_META_FILES,
   ...CONST_UNCHANGED_FILES,
 ];
 

@@ -5,13 +5,14 @@ import { AUTOMATION_EXAMPLES } from '../data/fixedFiles';
 const INSTALL_COMMANDS = [
   {
     id: 'clone-and-copy',
-    title: '01. Récupérer le dépôt et copier les fichiers corrigés',
+    title: '01. Déployer l’arborescence conforme HACS / Home Assistant',
     description:
-      'Clonez votre dépôt existant puis remplacez le contenu de custom_components/daze par l’archive ZIP téléchargée depuis cet outil (conservez le dossier brand/ et strings.json).',
-    code: `git clone https://github.com/4ntec44/Daze-Prev.git
-cd Daze-Prev
-# Extraire daze-homeassistant-v0.5.0.zip par-dessus le dépôt, puis :
-cp -r custom_components/daze /config/custom_components/daze`,
+      'La racine du dépôt (et le ZIP v0.5.1) suit directement la structure officielle HACS : hacs.json, README.md, LICENSE, .github/workflows/validate.yml et custom_components/daze/ (avec strings.json, brand/, frontend/ et les 6 traductions).',
+    code: `# Option A : copie manuelle directe dans Home Assistant
+unzip daze-homeassistant-v0.5.1.zip -d /tmp/daze-ha
+cp -r /tmp/daze-ha/custom_components/daze /config/custom_components/daze
+
+# Option B : dépôt GitHub ajouté comme "Dépôt personnalisé" dans HACS (catégorie Intégration)`,
   },
   {
     id: 'verify-tests',
