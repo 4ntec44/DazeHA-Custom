@@ -38,7 +38,7 @@ export function FilesView({ selectedFileId, onSelectFile }: FilesViewProps) {
         </h1>
         <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
           Chaque fichier ci-dessous intègre l’ensemble des correctifs d’audit. Vous pouvez les copier individuellement ou télécharger l’archive ZIP prête à extraire dans{' '}
-          <span className="font-mono text-slate-800">/config/custom_components/daze_home_home/</span>.
+          <span className="font-mono text-slate-800">/config/custom_components/daze_home/</span>.
         </p>
       </section>
 

@@ -7,7 +7,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze_home"
-VERSION = "0.6.0"
+VERSION = "1.0.0"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"

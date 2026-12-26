@@ -18,85 +18,426 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation racine requise par HACS lorsque render_readme est activé.',
-    content: `# DAZE Dazebox Home — Intégration Home Assistant
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.0.0 (sans arborescence).',
+    content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![Version](https://img.shields.io/badge/Version-1.0.0-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Intégration personnalisée Home Assistant pour piloter les bornes de recharge **DAZE (Dazebox Home)** avec le tableau de bord latéral intégré.
+Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec un tableau de bord latéral intégré, entièrement configurable sans YAML.
 
 ## Fonctionnalités
 
-- **Pilotage complet** : interrupteur de charge intelligent (\`startcharge\` / \`playcharge\` / \`stopcharge\`), boutons unitaires, état optimiste avec expiration \`async_call_later\`.
-- **Télémétrie complète** : puissance, énergie de session (\`lastEnergy\` et \`deliveredEnergyAsWattHour\`), courants et tensions L1/L2/L3, températures carte/boîtier, durée, ID et utilisateur de session, tarif réseau dynamique.
-- **Nouveaux capteurs binaires** : charge en cours, pause, pause programmée, pause tarif intelligent, anomalie système, connectivité borne, mode éco/solaire, délestage dynamique (DPM), site photovoltaïque.
-- **Tableau de bord latéral intégré** : aucune seconde intégration à installer, activable/configurable sans YAML dans **Options**.
-- **6 langues** : Français (\`fr\`), Anglais (\`en\`), Italien (\`it\`), Espagnol (\`es\`), Chinois simplifié (\`zh-Hans\` / \`zh\`) et Japonais (\`ja\`).
-- **Sécurité & fiabilité** : aucun mot de passe stocké en clair (migration v1 → v2), verrou \`asyncio.Lock\` sur le refresh Cognito, tolérance aux pannes partielles et \`entry.runtime_data\`.
+### Pilotage intelligent de la charge
+- **Interrupteur de charge (\`switch\`)** qui choisit automatiquement entre démarrage (\`startcharge\`) et reprise (\`playcharge\`) selon l’état réel de la session.
+- **Boutons de commande unitaires (\`button\`)** : démarrer, reprendre et arrêter/mettre en pause la charge.
+- **État optimiste fiable** avec expiration planifiée (\`async_call_later\`) pour masquer la latence cloud (10–16 s) sans jamais figer l’interface.
+- **Erreurs explicites** dans Home Assistant et les automatisations (\`HomeAssistantError\`).
 
-## Arborescence
+### Télémétrie complète et capteurs binaires
+- **Par prise** : puissance instantanée (W), énergie de session (\`lastEnergy\` et \`deliveredEnergyAsWattHour\` en kWh), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
+- **Par borne** : SSID Wi-Fi, versions logicielle et firmware, courant réseau par phase (L1/L2/L3).
+- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. \`EUR/kWh\`).
+- **9 capteurs binaires natifs (\`binary_sensor\`)** : charge en cours, charge en pause, pause programmée, pause tarif intelligent, problème détecté, connectivité borne, mode éco / solaire, délestage dynamique (DPM) et installation photovoltaïque.
 
-\`\`\`text
-.
-├── .github/workflows/validate.yml
-├── custom_components/
-│   └── daze_home/
-│       ├── __init__.py
-│       ├── api.py
-│       ├── auth.py
-│       ├── binary_sensor.py
-│       ├── brand/
-│       │   ├── icon.png
-│       │   ├── icon@2x.png
-│       │   ├── logo.png
-│       │   └── logo@2x.png
-│       ├── button.py
-│       ├── config_flow.py
-│       ├── const.py
-│       ├── coordinator.py
-│       ├── entity.py
-│       ├── entity_map.py
-│       ├── exceptions.py
-│       ├── frontend/
-│       │   └── daze-home-panel.js
-│       ├── icons.json
-│       ├── manifest.json
-│       ├── models.py
-│       ├── panel.py
-│       ├── sensor.py
-│       ├── strings.json
-│       ├── switch.py
-│       └── translations/
-│           ├── en.json
-│           ├── es.json
-│           ├── fr.json
-│           ├── it.json
-│           ├── ja.json
-│           └── zh-Hans.json
-├── hacs.json
-├── LICENSE
-├── pyproject.toml
-└── README.md
-\`\`\`
+### Tableau de bord latéral intégré
+- **Panneau dédié dans la barre latérale** (\`Daze Home\`), embarqué directement dans l’intégration sans second composant à installer.
+- **Trois vues** : Aperçu (puissance en direct, graphique 5 min, pilotage et statistiques), Diagnostics avancés et Informations système.
+- **Thème adaptable** (auto, clair, sombre) et préférences modifiables directement dans **Options**, sans YAML.
 
-## Installation
+### Multilingue (6 langues)
+Interface Home Assistant **et** tableau de bord intégralement traduits avec détection automatique :
+**Français (\`fr\`)**, **Anglais (\`en\`)**, **Italien (\`it\`)**, **Espagnol (\`es\`)**, **Chinois simplifié (\`zh-Hans\` / \`zh\`)** et **Japonais (\`ja\`)**.
+
+### Sécurité et fiabilité
+- **Aucun mot de passe stocké en clair** : seuls les jetons de session Cognito sont conservés (migration automatique v1 → v2 et flux \`reauth\` intégré).
+- **Rafraîchissement de token protégé** par verrou \`asyncio.Lock\` et déduplication en cas d’appels concurrents.
+- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues au lieu de rendre toute l’intégration indisponible.
+- **Architecture moderne** : \`entry.runtime_data\`, \`OptionsFlow\` compatible Home Assistant 2024.12+, décodage JSON défensif et encodage strict des URL.
+- **Domaine indépendant \`daze_home\`** : installable proprement sans conflit avec d’autres intégrations.
+
+## Installation rapide
 
 ### Via HACS (dépôt personnalisé)
-1. Si une autre intégration utilisant le dossier \`custom_components/daze\` est déjà installée, supprimez-la dans HACS, effacez \`/config/custom_components/daze_home\` puis redémarrez Home Assistant.
-2. HACS → menu \`⋮\` → **Dépôts personnalisés**.
-3. Ajouter \`https://github.com/4ntec44/Daze-Prev\` avec la catégorie **Intégration**.
-4. Installer **Daze** puis redémarrer Home Assistant.
+1. Ouvrez **HACS** → menu \`⋮\` → **Dépôts personnalisés**.
+2. Ajoutez l’URL de votre dépôt avec la catégorie **Intégration**.
+3. Recherchez et installez **Daze Home**, puis redémarrez Home Assistant.
 
 ### Manuelle
-1. Copier \`custom_components/daze\` dans \`/config/custom_components/daze_home\`.
-2. Redémarrer Home Assistant.
+1. Copiez \`custom_components/daze_home\` dans \`/config/custom_components/daze_home\`.
+2. Redémarrez Home Assistant.
 
-## Configuration
-**Paramètres → Appareils et services → Ajouter une intégration → Daze**, puis saisir vos identifiants \`webportal.dazeservice.com\`.
+### Configuration
+**Paramètres → Appareils et services → Ajouter une intégration → Daze Home**, puis renseignez vos identifiants \`webportal.dazeservice.com\`.
+
+## Prérequis
+- **Home Assistant** \`2024.12.0\` ou supérieur (Python \`>= 3.12\`).
+- Un compte DAZE actif (\`webportal.dazeservice.com\`).
+
+## Documentation complète
+Consultez [**DOCUMENTATION.md**](DOCUMENTATION.md) pour la référence exhaustive des entités, les options de configuration, les API WebSocket du panneau, les subtilités de la Dazebox Home, les automatisations YAML et le guide de dépannage.
 
 ## Licence
-MIT — voir [LICENSE](LICENSE).
+Distribué sous licence MIT — voir [LICENSE](LICENSE).
+`,
+  },
+  {
+    id: 'DOCUMENTATION.md',
+    path: 'DOCUMENTATION.md',
+    language: 'toml',
+    status: 'added',
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.0.0 (architecture, entités, panneau, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.0.0)
+
+> Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
+> Domaine : \`daze_home\` · Version : \`1.0.0\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+
+---
+
+## Sommaire
+
+1. [Présentation et architecture](#1-présentation-et-architecture)
+2. [Prérequis et compatibilité](#2-prérequis-et-compatibilité)
+3. [Installation et mise à jour](#3-installation-et-mise-à-jour)
+4. [Configuration initiale et options](#4-configuration-initiale-et-options)
+5. [Hiérarchie des appareils et référence des entités](#5-hiérarchie-des-appareils-et-référence-des-entités)
+6. [Tableau de bord latéral intégré](#6-tableau-de-bord-latéral-intégré)
+7. [Traductions et gestion des langues](#7-traductions-et-gestion-des-langues)
+8. [Comportements spécifiques de la Dazebox Home](#8-comportements-spécifiques-de-la-dazebox-home)
+9. [Exemples d’automatisations YAML](#9-exemples-dautomatisations-yaml)
+10. [Sécurité, authentification et résilience](#10-sécurité-authentification-et-résilience)
+11. [Développement, tests et validation HACS / hassfest](#11-développement-tests-et-validation-hacs--hassfest)
+12. [Dépannage et FAQ](#12-dépannage-et-faq)
+13. [Journal des modifications](#13-journal-des-modifications)
+
+---
+
+## 1. Présentation et architecture
+
+**Daze Home** (\`daze_home\`) communique avec le backend cloud utilisé par le portail web officiel (\`https://webapi.dazeservice.com\`) via une authentification AWS Cognito directe (\`USER_PASSWORD_AUTH\` / \`REFRESH_TOKEN_AUTH\`). L’intégration n’embarque aucune dépendance Python externe : elle s’appuie uniquement sur les bibliothèques déjà fournies par Home Assistant (\`aiohttp\`, \`voluptuous\`).
+
+Principes d’architecture :
+- **Un coordinateur par compte Daze** (\`DazeCoordinator\`), typé via \`entry.runtime_data\` (\`DazeConfigEntry = ConfigEntry[DazeCoordinator]\`).
+- **Concurrency maîtrisée** : un sémaphore unique (\`MAX_CONCURRENT_SOCKET_REQUESTS = 5\`) borne les appels parallèles vers \`/remoteInfo\` et \`/commandAuthorizations\`.
+- **Tolérance aux pannes partielles** : si un endpoint secondaire (\`remoteInfo\` ou \`commandAuthorizations\`) échoue sur une prise ou une borne, les dernières valeurs valides sont conservées et l’erreur est journalisée en avertissement. Seules les erreurs d’authentification (\`ConfigEntryAuthFailed\`) déclenchent le flux de ré-authentification.
+- **Panneau latéral intégré** : \`panel.py\` enregistre les ressources statiques (\`/daze_home_static\`), le composant Web (\`daze-home-panel\`) et les commandes WebSocket (\`daze_home/dashboard_subscribe\`, \`daze_home/dashboard_action\`).
+- **Domaine dédié \`daze_home\`** : évite toute collision de dossier ou de cache avec d’autres intégrations nommées \`daze\`.
+
+---
+
+## 2. Prérequis et compatibilité
+
+| Composant | Version minimale | Notes |
+| --- | --- | --- |
+| Home Assistant | \`2024.12.0\` | Requis pour \`OptionsFlow\` moderne sans \`__init__\` et \`entry.runtime_data\`. |
+| Python | \`3.12+\` | Compatible 3.12, 3.13 et 3.14 (aucune syntaxe exclusive à 3.14). |
+| HACS (optionnel) | \`1.34+\` | Compatible dépôt personnalisé de catégorie *Intégration*. |
+| Compte DAZE | Actif | Identifiants identiques à \`webportal.dazeservice.com\` / application mobile. |
+
+Dépendances internes Home Assistant déclarées dans \`manifest.json\` : \`frontend\`, \`http\`, \`panel_custom\`.
+
+---
+
+## 3. Installation et mise à jour
+
+### 3.1 Via HACS (dépôt personnalisé)
+1. Ouvrez **HACS** → menu \`⋮\` (en haut à droite) → **Dépôts personnalisés**.
+2. Saisissez l’URL du dépôt GitHub et sélectionnez la catégorie **Intégration**.
+3. Recherchez **Daze Home**, cliquez sur **Télécharger**.
+4. Redémarrez Home Assistant.
+
+### 3.2 Installation manuelle
+1. Copiez le dossier \`custom_components/daze_home\` dans \`/config/custom_components/daze_home\`.
+2. Vérifiez que le sous-dossier \`frontend/daze-home-panel.js\`, \`brand/\`, \`strings.json\` et \`translations/\` sont bien présents.
+3. Redémarrez Home Assistant.
+
+### 3.3 Migration depuis une ancienne entrée v1
+Si une entrée de configuration existait avec \`VERSION = 1\` (contenant \`CONF_PASSWORD\`), \`async_migrate_entry\` supprime automatiquement le mot de passe stocké en clair et passe l’entrée en \`VERSION = 2\` au démarrage, sans perte d’historique.
+
+---
+
+## 4. Configuration initiale et options
+
+### 4.1 Assistant d’ajout
+Accédez à **Paramètres → Appareils et services → Ajouter une intégration → Daze Home**.
+- **E-mail** : normalisé automatiquement (\`.strip()\`), validé via le sélecteur \`EMAIL\`.
+- **Mot de passe** : masqué via le sélecteur \`PASSWORD\`. Il sert **uniquement** à obtenir les jetons initiaux et n’est jamais persisté.
+- **Identifiant unique** : \`identityId\` retourné par \`/v3/users/{email}/\`, empêchant la double configuration du même compte.
+
+### 4.2 Ré-authentification (\`reauth\`)
+Si le \`refresh_token\` expire ou est révoqué (HTTP 401 persistant après un renouvellement), Home Assistant affiche une notification de ré-authentification. L’utilisateur ressaisit uniquement son mot de passe, le profil est vérifié (\`wrong_account\` en cas de compte différent), puis l’intégration recharge ses jetons.
+
+### 4.3 Options modifiables à chaud (sans YAML)
+Depuis **Paramètres → Appareils et services → Daze Home → Configurer** :
+
+| Clé | Type | Défaut | Plage / Valeurs | Effet |
+| --- | --- | --- | --- | --- |
+| \`scan_interval\` | entier (s) | \`60\` | \`30\` à \`300\` | Fréquence d’interrogation du backend cloud. Appliquée à chaud sans recharger les entités. |
+| \`show_dashboard\` | booléen | \`true\` | \`true\` / \`false\` | Active ou retire dynamiquement le panneau latéral **Daze Home**. |
+| \`show_chart\` | booléen | \`true\` | \`true\` / \`false\` | Affiche le graphique de puissance temps réel (5 min). |
+| \`show_session_stats\` | booléen | \`true\` | \`true\` / \`false\` | Affiche les cartes de statistiques de session. |
+| \`show_diagnostics\` | booléen | \`true\` | \`true\` / \`false\` | Affiche l’onglet Diagnostics avancés. |
+| \`dashboard_theme\` | choix | \`auto\` | \`auto\`, \`dark\`, \`light\` | Thème du panneau latéral. |
+| \`dashboard_language\` | choix | \`auto\` | \`auto\`, \`fr\`, \`en\`, \`it\`, \`es\`, \`zh\`, \`ja\` | Langue par défaut du panneau latéral. |
+
+---
+
+## 5. Hiérarchie des appareils et référence des entités
+
+Home Assistant crée trois niveaux d’appareils liés par \`via_device\` :
+1. **Réseau** (*site / installation physique*)
+2. **Borne (EVSE)** (*Dazebox Home*, rattachée au réseau)
+3. **Prise (Socket)** (*connecteur de charge*, rattaché à la borne)
+
+### 5.1 Commandes (niveau Prise)
+
+| Plateforme | Clé | Rôle | Comportement |
+| --- | --- | --- | --- |
+| \`switch\` | \`charging\` | Charge On/Off | Envoie \`playcharge\` si la session est en pause (\`is_paused\` ou \`available_charge_command == 3\`), sinon \`startcharge\`. \`turn_off\` envoie \`stopcharge\`. État optimiste 45 s avec timer \`async_call_later\`. |
+| \`button\` | \`start_charge\` | Démarrer la charge | Envoie \`POST /commands/startcharge\` (ouvre une session et arme la fenêtre d’autorisation ~60 s). |
+| \`button\` | \`resume_charge\` | Reprendre la charge | Envoie \`POST /commands/playcharge\` (reprend une session en pause). |
+| \`button\` | \`stop_charge\` | Arrêter la charge | Envoie \`POST /commands/stopcharge\` (met la session en pause sans la fermer). |
+
+### 5.2 Capteurs (\`sensor\`)
+
+#### Niveau Prise
+| Clé | Unité | Device class / State class | Catégorie | Source API |
+| --- | --- | --- | --- | --- |
+| \`power\` | \`W\` | \`POWER\` / \`MEASUREMENT\` | principale | \`lastPower\` |
+| \`session_energy\` | \`kWh\` | \`ENERGY\` / \`TOTAL\` (\`last_reset\`) | principale | \`lastEnergy / 1000\` |
+| \`session_energy_remote\` | \`kWh\` | \`ENERGY\` / \`TOTAL\` (\`last_reset\`) | diagnostic | \`chargeSession.deliveredEnergyAsWattHour / 1000\` |
+| \`charging_current_l1\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale | \`lastChargingCurrentInstantL1 / 1000\` |
+| \`charging_current_l2\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale (triphasé) | \`lastChargingCurrentInstantL2 / 1000\` |
+| \`charging_current_l3\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale (triphasé) | \`lastChargingCurrentInstantL3 / 1000\` |
+| \`voltage_l1\` | \`V\` | \`VOLTAGE\` / \`MEASUREMENT\` | principale | \`lastACVoltageL1\` |
+| \`voltage_l2\` | \`V\` | \`VOLTAGE\` / \`MEASUREMENT\` | principale (triphasé) | \`lastACVoltageL2\` |
+| \`voltage_l3\` | \`V\` | \`VOLTAGE\` / \`MEASUREMENT\` | principale (triphasé) | \`lastACVoltageL3\` |
+| \`board_temperature\` | \`°C\` | \`TEMPERATURE\` / \`MEASUREMENT\` | diagnostic | \`lastBoardL1Temperature\` |
+| \`case_temperature\` | \`°C\` | \`TEMPERATURE\` / \`MEASUREMENT\` | diagnostic | \`lastCaseTemperature\` |
+| \`max_charging_current\` | \`A\` | \`CURRENT\` | diagnostic | \`lastMaxChargingCurrent / 1000\` |
+| \`status\` | enum | \`ENUM\` | principale | \`lastStatus\` |
+| \`evse_state\` | enum | \`ENUM\` | principale | \`remoteInfo.evseState\` |
+| \`system_error\` | enum | \`ENUM\` | principale | \`remoteInfo.evseSystemError\` |
+| \`fan_status\` | brute | — | diagnostic | \`lastFanStatus\` |
+| \`available_charge_command\` | enum | \`ENUM\` (\`stop\` / \`play\`) | diagnostic | \`commandAuthorizations\` |
+| \`session_id\` | texte | — | diagnostic | \`chargeSession.sessionId\` |
+| \`session_start\` | horodatage | \`TIMESTAMP\` | principale | \`chargeSession.startTime\` |
+| \`session_duration\` | \`min\` | \`DURATION\` | principale | \`chargeSession.chargeTime\` (\`HH:MM:SS\`) |
+| \`session_user\` | texte | — | diagnostic | \`chargeSession.user\` |
+
+#### Niveau Borne (EVSE)
+| Clé | Unité | Device class / State class | Catégorie |
+| --- | --- | --- | --- |
+| \`wifi_ssid\` | texte | — | diagnostic |
+| \`software_version\` | texte | — | diagnostic |
+| \`firmware_version\` | texte | — | diagnostic |
+| \`grid_current_l1\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | diagnostic |
+| \`grid_current_l2\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` (triphasé) | diagnostic |
+| \`grid_current_l3\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` (triphasé) | diagnostic |
+
+#### Niveau Réseau
+| Clé | Unité | Attributs | Catégorie |
+| --- | --- | --- | --- |
+| \`tariff\` | \`<devise>/kWh\` (ex. \`EUR/kWh\`) | \`currency_code\`, \`currency_symbol\`, \`energy_cost\` | diagnostic |
+
+### 5.3 Capteurs binaires (\`binary_sensor\`)
+
+| Niveau | Clé | Device class | Signification |
+| --- | --- | --- | --- |
+| Prise | \`charging\` | \`BATTERY_CHARGING\` | \`true\` lorsque \`evseState == 3\`. |
+| Prise | \`paused\` | — | Session ouverte et mise en pause (\`isPaused\`). |
+| Prise | \`scheduled_paused\` | — | En pause selon un planning (\`isScheduledPaused\`). |
+| Prise | \`smart_tariff_paused\` | — | En pause tarif intelligent (\`isSmartTariffPaused\`). |
+| Prise | \`problem\` | \`PROBLEM\` | \`true\` si \`evseSystemError > 0\`. |
+| Borne | \`online\` | \`CONNECTIVITY\` | Borne active côté cloud (\`active\`). |
+| Borne | \`eco_mode\` | — | Mode éco / solaire activé (\`ecoModeEnabled\`). |
+| Borne | \`dynamic_load_management\` | — | Délestage dynamique actif (\`isDynamicLoadManagementOn\` ou \`dpm\`). |
+| Réseau | \`photovoltaic\` | — | Site déclaré avec installation photovoltaïque (\`isPhotovoltaic\`). |
+
+### 5.4 Valeurs des énumérations
+
+- **États EVSE (\`status\`, \`evse_state\`)** : \`0\` unknown, \`1\` standby, \`2\` ev_connected_wait_auth, \`3\` charging, \`4\` evse_error, \`5\` ev_connected_authorized, \`6\` ev_connected_wait_power, \`7\` preparing, \`8\` unavailable, \`9\` finishing, \`10\` reserved, \`100\` scheduled_pause, \`101\` smart_tariff_pause.
+- **Erreurs système (\`system_error\`)** : \`0\` none, \`1\` fault_rcm, \`2\` fault_rcm_test, \`3\` cp_state_e, \`4\` fault_contactor, \`5\` cp_state_invalid, \`6\` overtemperature, \`7\` overcurrent, \`8\` fault_pivot, \`9\` triggered_rcbo, \`10\` evse_not_powered, \`11\` board_l1_overtemp.
+- **Commande disponible (\`available_charge_command\`)** : \`2\` \`stop\` (charge en cours), \`3\` \`play\` (session en pause).
+
+---
+
+## 6. Tableau de bord latéral intégré
+
+Le panneau **Daze Home** (\`/daze-home\`) est servi directement depuis \`/daze_home_static/daze-home-panel.js\` et découvre automatiquement les entités de la plateforme \`daze_home\` grâce à \`entity_map.py\`, quels que soient les \`entity_id\` personnalisés par l’utilisateur.
+
+### Commandes WebSocket exposées
+- **\`daze_home/dashboard_subscribe\`** : abonne l’interface aux changements d’état temps réel de toutes les entités découvertes et transmet les options d’affichage (\`show_chart\`, \`show_diagnostics\`, \`show_session_stats\`, \`theme\`, \`language\`).
+- **\`daze_home/dashboard_action\`** (\`action\`: \`"start" | "resume" | "stop"\`) : déclenche \`button.press\` sur l’entité correspondante et retourne \`{"success": true}\` (ou une erreur \`entity_not_found\`).
+
+### Vues du panneau
+- **Aperçu** : bandeau temps réel (statut, énergie, durée, coût estimé avec devise dynamique, jauge de puissance), boutons de pilotage, statistiques de session, graphique live (échantillonnage toutes les 5 s sur 5 min) et paramètres électriques.
+- **Diagnostics** : températures boîtier et carte avec seuils (normal / élevée / critique), état ventilateur, Wi-Fi, erreur système, commande disponible, début/durée/ID/utilisateur de session.
+- **Informations** : tarif énergétique, versions firmware/logiciel, identifiant d’intégration \`daze_home\` et récapitulatif des préférences configurées.
+
+---
+
+## 7. Traductions et gestion des langues
+
+| Langue | Code panneau | Fichier Home Assistant |
+| --- | --- | --- |
+| Français | \`fr\` | \`translations/fr.json\` |
+| Anglais | \`en\` | \`translations/en.json\` (source de \`strings.json\`) |
+| Italien | \`it\` | \`translations/it.json\` |
+| Espagnol | \`es\` | \`translations/es.json\` |
+| Chinois simplifié | \`zh\` | \`translations/zh-Hans.json\` |
+| Japonais | \`ja\` | \`translations/ja.json\` |
+
+En mode \`Auto\`, le panneau applique dans l’ordre :
+1. La langue choisie manuellement dans le sélecteur du panneau (mémorisée dans \`localStorage\` sous \`daze-home-language\`).
+2. L’option \`dashboard_language\` configurée dans Home Assistant.
+3. La langue du profil utilisateur Home Assistant (\`hass.locale.language\`), sinon celle du navigateur (\`navigator.language\`).
+
+---
+
+## 8. Comportements spécifiques de la Dazebox Home
+
+- **\`startcharge\` vs \`playcharge\`** : après un \`stopcharge\`, la session reste ouverte côté borne et \`startcharge\` est ignoré silencieusement. Privilégiez toujours \`switch.turn_on\`, qui sélectionne automatiquement la bonne commande.
+- **Fenêtre d’autorisation (~60 s)** : lorsque le câble n’est pas encore branché, l’activation de \`switch.turn_on\` ou \`start_charge\` arme une fenêtre d’environ 60 secondes durant laquelle il faut brancher le véhicule.
+- **Latence de propagation cloud (10–16 s)** : le backend renvoie HTTP 200 immédiatement mais les capteurs peuvent mettre jusqu’à 16 secondes à refléter le nouvel état. L’état optimiste de 45 secondes compense ce délai et est annulé automatiquement dès que le coordinateur confirme l’état ou à l’expiration du timer \`async_call_later\`.
+- **Énergie de session** : \`lastEnergy\` et \`deliveredEnergyAsWattHour\` mesurent la session courante. Ils sont déclarés en \`SensorStateClass.TOTAL\` avec \`last_reset\` basé sur \`session_start\`.
+
+---
+
+## 9. Exemples d’automatisations YAML
+
+### Recharge sur surplus photovoltaïque
+\`\`\`yaml
+alias: "Dazebox — Charge sur surplus solaire"
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.export_reseau_w
+    above: 1600
+    for: "00:02:00"
+    id: start
+  - trigger: numeric_state
+    entity_id: sensor.import_reseau_w
+    above: 800
+    for: "00:03:00"
+    id: stop
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: start
+          - condition: state
+            entity_id: switch.dazebox_test0000001_charging
+            state: "off"
+        sequence:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.dazebox_test0000001_charging
+      - conditions:
+          - condition: trigger
+            id: stop
+          - condition: state
+            entity_id: binary_sensor.dazebox_test0000001_charging
+            state: "on"
+        sequence:
+          - action: switch.turn_off
+            target:
+              entity_id: switch.dazebox_test0000001_charging
+\`\`\`
+
+### Alerte erreur borne ou fin de charge
+\`\`\`yaml
+alias: "Dazebox — Alerte erreur et fin de charge"
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.dazebox_test0000001_problem
+    to: "on"
+    id: problem
+  - trigger: state
+    entity_id: binary_sensor.dazebox_test0000001_charging
+    from: "on"
+    to: "off"
+    id: stopped
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: problem
+        sequence:
+          - action: notify.notify
+            data:
+              title: "Dazebox : erreur détectée"
+              message: "Code : {{ states('sensor.dazebox_test0000001_system_error') }}"
+      - conditions:
+          - condition: trigger
+            id: stopped
+        sequence:
+          - action: notify.notify
+            data:
+              title: "Dazebox : charge interrompue"
+              message: "Énergie de session : {{ states('sensor.dazebox_test0000001_session_energy') }} kWh"
+\`\`\`
+
+---
+
+## 10. Sécurité, authentification et résilience
+
+- **Stockage minimal des secrets** : \`CONF_PASSWORD\` n’est plus persisté dans \`.storage/core.config_entries\`. Seuls \`access_token\`, \`id_token\`, \`refresh_token\` et \`expires_at\` sont sauvegardés.
+- **Rafraîchissement anticipé et verrouillé** : un renouvellement Cognito est déclenché 300 s avant expiration sous \`asyncio.Lock\`. Si plusieurs requêtes parallèles reçoivent un HTTP 401, un seul \`REFRESH_TOKEN_AUTH\` est émis grâce au paramètre \`failed_token\`.
+- **Décodage HTTP défensif** : les réponses \`204 No Content\`, corps vides ou pages HTML de maintenance lèvent proprement \`DazeCannotConnectError\` sans casser le coordinateur.
+- **Encodage d’URL strict** : tous les segments dynamiques (e-mail, UID réseau, numéros de série) sont encodés via \`quote(..., safe="")\`.
+
+---
+
+## 11. Développement, tests et validation HACS / hassfest
+
+Commandes utiles en local :
+\`\`\`bash
+# Installer l'environnement de développement (Python 3.12+)
+uv sync
+
+# Vérification syntaxique Python et panneau JS
+python3 -m py_compile custom_components/daze_home/*.py
+node --check custom_components/daze_home/frontend/daze-home-panel.js
+
+# Linter et tests
+uv run ruff check custom_components/daze_home
+uv run python -m pytest tests/ -q
+\`\`\`
+
+Le workflow GitHub Actions \`.github/workflows/validate.yml\` exécute automatiquement :
+- \`home-assistant/actions/hassfest\` (ordre strict de \`manifest.json\`, présence de \`strings.json\`, validité des traductions et icônes).
+- \`hacs/action\` (catégorie \`integration\`).
+
+---
+
+## 12. Dépannage et FAQ
+
+### Le panneau latéral n’apparaît pas après installation
+1. Vérifiez que l’option **Activer le panneau latéral** (\`show_dashboard\`) est cochée dans les options de **Daze Home**.
+2. Videz le cache du navigateur (\`Ctrl+Shift+R\`) et redémarrez Home Assistant.
+
+### « Aucune entité Daze compatible détectée »
+Le panneau recherche les entités appartenant au domaine \`daze_home\`. Vérifiez que l’intégration est bien configurée et active dans **Paramètres → Appareils et services**.
+
+### La commande « Démarrer la charge » ne reprend pas une charge en pause
+C’est un comportement natif de la Dazebox : utilisez le bouton **Reprendre la charge** ou l’interrupteur **Charge** (\`switch.turn_on\`).
+
+### Erreur de connexion ou demande de ré-authentification fréquente
+Vérifiez la stabilité réseau vers \`cognito-idp.eu-central-1.amazonaws.com\` et \`webapi.dazeservice.com\`. Vous pouvez augmenter \`scan_interval\` (ex. \`90\` ou \`120\` s) dans les options pour limiter les requêtes cloud.
+
+---
+
+## 13. Journal des modifications
+
+### v1.0.0 — Premier déploiement officiel
+- Domaine indépendant \`daze_home\` (**Daze Home**) prêt pour HACS et conforme \`hassfest\`.
+- Correctifs complets de sécurité, concurrence Cognito (\`asyncio.Lock\`), migration \`VERSION = 2\`, tolérance aux pannes partielles du coordinateur, \`entry.runtime_data\` et \`OptionsFlow\` moderne.
+- Ajout des 9 \`binary_sensor\` natifs, de \`session_energy_remote\` et de l’unité dynamique sur le tarif réseau.
+- Intégration directe du tableau de bord latéral multilingue (WebSocket \`daze_home/dashboard_*\`, \`daze-home-panel.js\`).
+- Traductions complètes en **6 langues** : \`fr\`, \`en\`, \`it\`, \`es\`, \`zh-Hans\`, \`ja\`.
+- Documentation complète (\`README.md\` et \`DOCUMENTATION.md\`).
 `,
   },
   {
@@ -107,7 +448,7 @@ MIT — voir [LICENSE](LICENSE).
     summary: 'Licence MIT standard à la racine du dépôt.',
     content: `MIT License
 
-Copyright (c) 2026 Contributors to Daze Home Assistant integration
+Copyright (c) 2026 Contributors to Daze Home Home Assistant integration
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

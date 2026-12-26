@@ -1,78 +1,61 @@
-# DAZE Dazebox Home — Intégration Home Assistant
+# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
+[![Version](https://img.shields.io/badge/Version-1.0.0-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Intégration personnalisée Home Assistant pour piloter les bornes de recharge **DAZE (Dazebox Home)** avec le tableau de bord latéral intégré.
+Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec un tableau de bord latéral intégré, entièrement configurable sans YAML.
 
 ## Fonctionnalités
 
-- **Pilotage complet** : interrupteur de charge intelligent (`startcharge` / `playcharge` / `stopcharge`), boutons unitaires, état optimiste avec expiration `async_call_later`.
-- **Télémétrie complète** : puissance, énergie de session (`lastEnergy` et `deliveredEnergyAsWattHour`), courants et tensions L1/L2/L3, températures carte/boîtier, durée, ID et utilisateur de session, tarif réseau dynamique.
-- **Nouveaux capteurs binaires** : charge en cours, pause, pause programmée, pause tarif intelligent, anomalie système, connectivité borne, mode éco/solaire, délestage dynamique (DPM), site photovoltaïque.
-- **Tableau de bord latéral intégré** : aucune seconde intégration à installer, activable/configurable sans YAML dans **Options**.
-- **6 langues** : Français (`fr`), Anglais (`en`), Italien (`it`), Espagnol (`es`), Chinois simplifié (`zh-Hans` / `zh`) et Japonais (`ja`).
-- **Sécurité & fiabilité** : aucun mot de passe stocké en clair (migration v1 → v2), verrou `asyncio.Lock` sur le refresh Cognito, tolérance aux pannes partielles et `entry.runtime_data`.
+### Pilotage intelligent de la charge
+- **Interrupteur de charge (`switch`)** qui choisit automatiquement entre démarrage (`startcharge`) et reprise (`playcharge`) selon l’état réel de la session.
+- **Boutons de commande unitaires (`button`)** : démarrer, reprendre et arrêter/mettre en pause la charge.
+- **État optimiste fiable** avec expiration planifiée (`async_call_later`) pour masquer la latence cloud (10–16 s) sans jamais figer l’interface.
+- **Erreurs explicites** dans Home Assistant et les automatisations (`HomeAssistantError`).
 
-## Arborescence
+### Télémétrie complète et capteurs binaires
+- **Par prise** : puissance instantanée (W), énergie de session (`lastEnergy` et `deliveredEnergyAsWattHour` en kWh), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
+- **Par borne** : SSID Wi-Fi, versions logicielle et firmware, courant réseau par phase (L1/L2/L3).
+- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. `EUR/kWh`).
+- **9 capteurs binaires natifs (`binary_sensor`)** : charge en cours, charge en pause, pause programmée, pause tarif intelligent, problème détecté, connectivité borne, mode éco / solaire, délestage dynamique (DPM) et installation photovoltaïque.
 
-```text
-.
-├── .github/workflows/validate.yml
-├── custom_components/
-│   └── daze_home/
-│       ├── __init__.py
-│       ├── api.py
-│       ├── auth.py
-│       ├── binary_sensor.py
-│       ├── brand/
-│       │   ├── icon.png
-│       │   ├── icon@2x.png
-│       │   ├── logo.png
-│       │   └── logo@2x.png
-│       ├── button.py
-│       ├── config_flow.py
-│       ├── const.py
-│       ├── coordinator.py
-│       ├── entity.py
-│       ├── entity_map.py
-│       ├── exceptions.py
-│       ├── frontend/
-│       │   └── daze-home-panel.js
-│       ├── icons.json
-│       ├── manifest.json
-│       ├── models.py
-│       ├── panel.py
-│       ├── sensor.py
-│       ├── strings.json
-│       ├── switch.py
-│       └── translations/
-│           ├── en.json
-│           ├── es.json
-│           ├── fr.json
-│           ├── it.json
-│           ├── ja.json
-│           └── zh-Hans.json
-├── hacs.json
-├── LICENSE
-├── pyproject.toml
-└── README.md
-```
+### Tableau de bord latéral intégré
+- **Panneau dédié dans la barre latérale** (`Daze Home`), embarqué directement dans l’intégration sans second composant à installer.
+- **Trois vues** : Aperçu (puissance en direct, graphique 5 min, pilotage et statistiques), Diagnostics avancés et Informations système.
+- **Thème adaptable** (auto, clair, sombre) et préférences modifiables directement dans **Options**, sans YAML.
 
-## Installation
+### Multilingue (6 langues)
+Interface Home Assistant **et** tableau de bord intégralement traduits avec détection automatique :
+**Français (`fr`)**, **Anglais (`en`)**, **Italien (`it`)**, **Espagnol (`es`)**, **Chinois simplifié (`zh-Hans` / `zh`)** et **Japonais (`ja`)**.
+
+### Sécurité et fiabilité
+- **Aucun mot de passe stocké en clair** : seuls les jetons de session Cognito sont conservés (migration automatique v1 → v2 et flux `reauth` intégré).
+- **Rafraîchissement de token protégé** par verrou `asyncio.Lock` et déduplication en cas d’appels concurrents.
+- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues au lieu de rendre toute l’intégration indisponible.
+- **Architecture moderne** : `entry.runtime_data`, `OptionsFlow` compatible Home Assistant 2024.12+, décodage JSON défensif et encodage strict des URL.
+- **Domaine indépendant `daze_home`** : installable proprement sans conflit avec d’autres intégrations.
+
+## Installation rapide
 
 ### Via HACS (dépôt personnalisé)
-1. Si une autre intégration utilisant le dossier `custom_components/daze` est déjà installée, supprimez-la dans HACS, effacez `/config/custom_components/daze_home` puis redémarrez Home Assistant.
-2. HACS → menu `⋮` → **Dépôts personnalisés**.
-3. Ajouter `https://github.com/4ntec44/Daze-Prev` avec la catégorie **Intégration**.
-4. Installer **Daze** puis redémarrer Home Assistant.
+1. Ouvrez **HACS** → menu `⋮` → **Dépôts personnalisés**.
+2. Ajoutez l’URL de votre dépôt avec la catégorie **Intégration**.
+3. Recherchez et installez **Daze Home**, puis redémarrez Home Assistant.
 
 ### Manuelle
-1. Copier `custom_components/daze` dans `/config/custom_components/daze_home`.
-2. Redémarrer Home Assistant.
+1. Copiez `custom_components/daze_home` dans `/config/custom_components/daze_home`.
+2. Redémarrez Home Assistant.
 
-## Configuration
-**Paramètres → Appareils et services → Ajouter une intégration → Daze**, puis saisir vos identifiants `webportal.dazeservice.com`.
+### Configuration
+**Paramètres → Appareils et services → Ajouter une intégration → Daze Home**, puis renseignez vos identifiants `webportal.dazeservice.com`.
+
+## Prérequis
+- **Home Assistant** `2024.12.0` ou supérieur (Python `>= 3.12`).
+- Un compte DAZE actif (`webportal.dazeservice.com`).
+
+## Documentation complète
+Consultez [**DOCUMENTATION.md**](DOCUMENTATION.md) pour la référence exhaustive des entités, les options de configuration, les API WebSocket du panneau, les subtilités de la Dazebox Home, les automatisations YAML et le guide de dépannage.
 
 ## Licence
-MIT — voir [LICENSE](LICENSE).
+Distribué sous licence MIT — voir [LICENSE](LICENSE).

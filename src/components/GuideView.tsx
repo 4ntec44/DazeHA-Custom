@@ -7,10 +7,10 @@ const INSTALL_COMMANDS = [
     id: 'clone-and-copy',
     title: '01. Déployer l’arborescence conforme HACS / Home Assistant',
     description:
-      'La racine du dépôt (et le ZIP v0.6.0) ne contient plus aucune référence aux dépôts tiers. Si HACS indique qu’un ancien dépôt possède déjà le dossier daze, supprimez d’abord l’ancienne entrée HACS, effacez /config/custom_components/daze_home_home et redémarrez Home Assistant.',
+      'La racine du dépôt (et le ZIP v1.0.0) ne contient plus aucune référence aux dépôts tiers. Si HACS indique qu’un ancien dépôt possède déjà le dossier daze, supprimez d’abord l’ancienne entrée HACS, effacez l’ancien dossier dans /config/custom_components/ et redémarrez Home Assistant.',
     code: `# Option A : copie manuelle directe dans Home Assistant
 rm -rf /config/custom_components/daze_home
-unzip daze-home-v0.6.0.zip -d /tmp/daze-ha
+unzip daze-home-v1.0.0.zip -d /tmp/daze-ha
 cp -r /tmp/daze-ha/custom_components/daze_home /config/custom_components/daze_home
 
 # Option B : dépôt GitHub ajouté comme "Dépôt personnalisé" dans HACS (catégorie Intégration)`,
@@ -29,7 +29,7 @@ uv run ruff check custom_components/daze_home tests/`,
     title: '03. Activer dans Home Assistant et vérifier la migration',
     description:
       'Redémarrez Home Assistant. Si l’intégration existait en v0.3.1 (VERSION = 1), async_migrate_entry supprime automatiquement CONF_PASSWORD et passe l’entrée en VERSION = 2.',
-    code: `# Paramètres → Appareils et services → Ajouter une intégration → Daze
+    code: `# Paramètres → Appareils et services → Ajouter une intégration → Daze Home
 # Saisissez vos identifiants webportal.dazeservice.com
 # Ajustez ensuite scan_interval (30 à 300 s) via Configurer`,
   },
