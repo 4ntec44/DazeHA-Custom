@@ -36,6 +36,13 @@ export async function downloadDashboardPanelJs(): Promise<void> {
   triggerDownload(blob, 'daze-home-panel.js');
 }
 
+export async function downloadLovelaceCardJs(): Promise<void> {
+  const response = await fetch('/daze_home/daze-home-card.js');
+  if (!response.ok) throw new Error('Impossible de charger daze-home-card.js');
+  const blob = await response.blob();
+  triggerDownload(blob, 'daze-home-card.js');
+}
+
 export async function downloadComponentZip(): Promise<void> {
   const zip = new JSZip();
 
@@ -43,11 +50,17 @@ export async function downloadComponentZip(): Promise<void> {
     zip.file(file.path, file.content);
   }
 
-  // Panneau latéral multilingue (FR, EN, IT, ES, ZH, JA)
+  // Panneau latéral & carte Lovelace multilingues (FR, EN, IT, ES, ZH, JA)
   const panelRes = await fetch('/daze_home/daze-home-panel.js');
   if (panelRes.ok) {
     const panelCode = await panelRes.text();
     zip.file('custom_components/daze_home/frontend/daze-home-panel.js', panelCode);
+  }
+
+  const cardRes = await fetch('/daze_home/daze-home-card.js');
+  if (cardRes.ok) {
+    const cardCode = await cardRes.text();
+    zip.file('custom_components/daze_home/frontend/daze-home-card.js', cardCode);
   }
 
   // Icônes officielles brand/
@@ -60,5 +73,5 @@ export async function downloadComponentZip(): Promise<void> {
   }
 
   const blob = await zip.generateAsync({ type: 'blob' });
-  triggerDownload(blob, 'daze-home-v1.1.0.zip');
+  triggerDownload(blob, 'daze-home-v1.2.0.zip');
 }

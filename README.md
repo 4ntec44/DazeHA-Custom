@@ -1,10 +1,10 @@
 # Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.1.0-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.2.0-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec un tableau de bord latéral intégré, entièrement configurable sans YAML.
+Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec un tableau de bord latéral intégré et une carte Lovelace native, entièrement configurables sans YAML.
 
 ## Fonctionnalités
 
@@ -27,6 +27,11 @@ Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettan
 - **Quatre vues** : Aperçu (jauge SVG, courbe 5 min, phases L1/L2/L3), Historique, Diagnostics avancés et Informations.
 - **Icônes locales complètes** : pack `brand/` light et dark (`icon`, `dark_icon`, `logo`, `dark_logo` + `@2x`) pour Home Assistant 2026.3+.
 - **Thème adaptable** (auto, clair, sombre) et préférences modifiables directement dans **Options**, sans YAML.
+
+### Carte Lovelace native (`custom:daze-home-card`)
+- **Enregistrement automatique** dans Lovelace via `add_extra_js_url` : aucun ajout manuel de ressource requis.
+- **Éditeur visuel intégré** (`<daze-home-card-editor>`) pour choisir le titre, la borne cible (`auto` avec sélecteur multi-bornes intégré ou borne dédiée), la langue et les options d’affichage (`compact`, `show_controls`, `show_phases`).
+- **Télémétrie essentielle et pilotage direct** : puissance temps réel et barre de limite, énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
 
 ### Multilingue (6 langues)
 Interface Home Assistant **et** tableau de bord intégralement traduits avec détection automatique :

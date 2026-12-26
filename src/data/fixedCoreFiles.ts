@@ -36,7 +36,11 @@ from .const import (
     OPTION_SHOW_DASHBOARD,
 )
 from .coordinator import DazeCoordinator
-from .panel import async_register_dashboard, async_unregister_dashboard
+from .panel import (
+    async_register_dashboard,
+    async_register_frontend_assets,
+    async_unregister_dashboard,
+)
 
 DazeConfigEntry: TypeAlias = ConfigEntry[DazeCoordinator]
 
@@ -88,6 +92,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bool
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    await async_register_frontend_assets(hass)
     if entry.options.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD):
         await async_register_dashboard(hass)
 
@@ -110,6 +115,7 @@ async def _async_update_listener(hass: HomeAssistant, entry: DazeConfigEntry) ->
         coordinator.update_interval = scan_interval
         await coordinator.async_request_refresh()
 
+    await async_register_frontend_assets(hass)
     if entry.options.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD):
         await async_register_dashboard(hass)
     else:

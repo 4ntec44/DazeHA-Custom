@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Download, FileCode2, Moon, Sun } from 'lucide-react';
+import { Check, Copy, Download, FileCode2, Moon, Sun } from 'lucide-react';
 import {
   DASHBOARD_I18N,
   DASHBOARD_LANGUAGES,
   type DashboardLang,
 } from '../data/dashboardI18n';
-import { downloadDashboardPanelJs } from '../utils/downloadPackage';
+import { downloadDashboardPanelJs, downloadLovelaceCardJs } from '../utils/downloadPackage';
 
+type SurfaceMode = 'panel' | 'lovelace';
 type PanelTab = 'overview' | 'history' | 'diagnostics' | 'info';
 type ChargerStatus = 'charging' | 'paused' | 'standby';
 
@@ -98,6 +99,7 @@ interface DashboardPreviewViewProps {
 }
 
 export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) {
+  const [surfaceMode, setSurfaceMode] = useState<SurfaceMode>('panel');
   const [lang, setLang] = useState<DashboardLang>('fr');
   const [tab, setTab] = useState<PanelTab>('overview');
   const [darkTheme, setDarkTheme] = useState(false);
@@ -109,7 +111,12 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
   const [historySearch, setHistorySearch] = useState('');
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [downloadingJs, setDownloadingJs] = useState(false);
+  const [downloadingCardJs, setDownloadingCardJs] = useState(false);
   const [iconError, setIconError] = useState(false);
+  const [cardCompact, setCardCompact] = useState(false);
+  const [cardShowControls, setCardShowControls] = useState(true);
+  const [cardShowPhases, setCardShowPhases] = useState(true);
+  const [copiedYaml, setCopiedYaml] = useState(false);
 
   const locale = useMemo(
     () => DASHBOARD_LANGUAGES.find((l) => l.code === lang)?.locale ?? 'fr-FR',
@@ -168,6 +175,31 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
       await downloadDashboardPanelJs();
     } finally {
       setDownloadingJs(false);
+    }
+  };
+
+  const handleDownloadCardJs = async () => {
+    setDownloadingCardJs(true);
+    try {
+      await downloadLovelaceCardJs();
+    } finally {
+      setDownloadingCardJs(false);
+    }
+  };
+
+  const lovelaceYaml = `type: custom:daze-home-card
+charger_id: ${multiMode ? activeCharger.id : 'auto'}
+show_controls: ${cardShowControls}
+show_phases: ${cardShowPhases}
+compact: ${cardCompact}`;
+
+  const handleCopyYaml = async () => {
+    try {
+      await navigator.clipboard.writeText(lovelaceYaml);
+      setCopiedYaml(true);
+      window.setTimeout(() => setCopiedYaml(false), 1800);
+    } catch {
+      // ignore clipboard errors
     }
   };
 
@@ -250,19 +282,40 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="text-xs font-medium text-slate-500">
-          Panneau intégré : custom_components/daze_home/frontend/daze-home-panel.js · v1.1.0
+          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.2.0
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-          Tableau de bord Daze Home moderne
+          Tableau de bord &amp; carte Lovelace Daze Home
         </h1>
         <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-          Interface unifiée embarquée dans <span className="font-mono text-slate-800">custom_components/daze_home</span> avec gestion multi-bornes en temps réel, pilotage individuel, historique des sessions depuis le Recorder Home Assistant, icônes de marque claires et sombres et traductions complètes en 6 langues.
+          Panneau latéral multi-bornes avec historique Recorder et carte Lovelace native (<span className="font-mono text-slate-800">custom:daze-home-card</span>) enregistrée automatiquement dans Home Assistant, avec éditeur visuel, icônes claires/sombres et 6 langues.
         </p>
       </section>
 
       {/* Barre de contrôle de l'aperçu */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-4">
         <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <button
+              type="button"
+              onClick={() => setSurfaceMode('panel')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                surfaceMode === 'panel' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Panneau latéral
+            </button>
+            <button
+              type="button"
+              onClick={() => setSurfaceMode('lovelace')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                surfaceMode === 'lovelace' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Carte Lovelace
+            </button>
+          </div>
+
           <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto max-w-full">
             {DASHBOARD_LANGUAGES.map((item) => (
               <button
@@ -303,7 +356,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setDarkTheme((prev) => !prev)}
@@ -314,17 +367,216 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
           </button>
           <button
             type="button"
-            onClick={handleDownloadJs}
-            disabled={downloadingJs}
+            onClick={surfaceMode === 'lovelace' ? handleDownloadCardJs : handleDownloadJs}
+            disabled={surfaceMode === 'lovelace' ? downloadingCardJs : downloadingJs}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-teal-700 rounded-lg hover:bg-teal-800 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            daze-home-panel.js
+            {surfaceMode === 'lovelace' ? 'daze-home-card.js' : 'daze-home-panel.js'}
           </button>
         </div>
       </div>
 
-      {/* Aperçu interactif du panneau Daze Home */}
+      {surfaceMode === 'lovelace' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Simulation de la carte Lovelace dans une vue HA */}
+          <div className={`lg:col-span-7 border rounded-2xl p-6 transition-colors ${canvasCls}`}>
+            <div className="max-w-lg mx-auto">
+              <div className={`border rounded-2xl p-4 space-y-3.5 shadow-sm ${cardCls}`}>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-[#1A3DA8] flex items-center justify-center">
+                      {!iconError ? (
+                        <img
+                          src={darkTheme ? '/daze_home/brand/dark_icon.png' : '/daze_home/brand/icon.png'}
+                          alt="Daze Home"
+                          className="w-full h-full object-cover"
+                          referrerPolicy="no-referrer"
+                          onError={() => setIconError(true)}
+                        />
+                      ) : (
+                        <span className="text-white font-bold text-sm">D</span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold truncate">{activeCharger.name}</div>
+                      <div className={`text-xs flex flex-wrap items-center gap-1.5 ${mutedCls}`}>
+                        <span className={`font-semibold ${statusMeta(activeCharger.status).textCls}`}>
+                          {statusMeta(activeCharger.status).label}
+                        </span>
+                        {multiMode ? (
+                          <select
+                            value={activeCharger.id}
+                            onChange={(e) => setSelectedId(e.target.value)}
+                            className={`text-xs border rounded px-1.5 py-0.5 cursor-pointer ${
+                              darkTheme
+                                ? 'bg-slate-950 border-slate-700 text-slate-200'
+                                : 'bg-slate-50 border-slate-200 text-slate-700'
+                            }`}
+                          >
+                            {visibleChargers.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <span>· {activeCharger.model}</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-xl font-bold font-mono tabular-nums">
+                      {fmt(activeCharger.powerKw, 2)}{' '}
+                      <span className={`text-xs font-normal ${mutedCls}`}>kW</span>
+                    </div>
+                    <div className={`text-xs font-mono tabular-nums ${mutedCls}`}>
+                      {Math.round(gaugeRatio * 100)}% / {fmt(activeCharger.limitKw, 1)} kW
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`h-1.5 rounded-full overflow-hidden ${trackCls}`}>
+                  <div
+                    className={`h-full transition-transform duration-200 origin-left ${statusMeta(activeCharger.status).barCls}`}
+                    style={{ transform: `scaleX(${gaugeRatio})` }}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { label: tr('session_energy'), value: `${fmt(activeCharger.sessionKwh, 2)} kWh` },
+                    { label: tr('duration'), value: fmtDuration(activeCharger.durationMin) },
+                    { label: tr('estimated_cost'), value: `${fmt(activeCharger.sessionKwh * TARIFF, 2)} €` },
+                    { label: tr('grid_load'), value: `${fmt(activeCharger.gridKw, 2)} kW` },
+                  ].map((m) => (
+                    <div
+                      key={m.label}
+                      className={`border rounded-lg px-2.5 py-2 ${
+                        darkTheme ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
+                      }`}
+                    >
+                      <div className={`text-[11px] truncate ${mutedCls}`}>{m.label}</div>
+                      <div className="mt-0.5 text-sm font-bold font-mono tabular-nums whitespace-nowrap">
+                        {m.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {!cardCompact && cardShowPhases && (
+                  <div className={`pt-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs ${dividerCls} ${mutedCls}`}>
+                    <span>
+                      {tr('phases')}:{' '}
+                      <span className={`font-mono tabular-nums ${darkTheme ? 'text-slate-200' : 'text-slate-800'}`}>
+                        {fmt(activeCharger.currents[0], 1)} / {fmt(activeCharger.currents[1], 1)} / {fmt(activeCharger.currents[2], 1)} A
+                      </span>
+                    </span>
+                    <span>
+                      <span className={`font-mono tabular-nums ${darkTheme ? 'text-slate-200' : 'text-slate-800'}`}>
+                        {fmt(activeCharger.caseTemp, 0)}° / {fmt(activeCharger.boardTemp, 0)}°C
+                      </span>
+                    </span>
+                    <span>{tr('no_error')}</span>
+                  </div>
+                )}
+
+                {cardShowControls && (
+                  <div className="grid grid-cols-2 gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      disabled={activeCharger.status === 'charging'}
+                      onClick={() =>
+                        handleChargerAction(
+                          activeCharger.id,
+                          activeCharger.status === 'paused' ? 'resume' : 'start'
+                        )
+                      }
+                      className="px-3 py-2.5 text-xs font-semibold text-white bg-teal-700 rounded-lg hover:bg-teal-800 disabled:opacity-45 transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      {activeCharger.status === 'paused' ? tr('resume_charge') : tr('start_charge')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={activeCharger.status !== 'charging'}
+                      onClick={() => handleChargerAction(activeCharger.id, 'stop')}
+                      className={`px-3 py-2.5 text-xs font-semibold border rounded-lg disabled:opacity-45 transition-colors whitespace-nowrap cursor-pointer ${
+                        darkTheme
+                          ? 'border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                      }`}
+                    >
+                      {tr('stop_charge')}
+                    </button>
+                  </div>
+                )}
+
+                {actionMsg && (
+                  <div className={`text-xs text-center font-medium ${darkTheme ? 'text-teal-400' : 'text-teal-700'}`}>
+                    {actionMsg}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Options visuelles + YAML Lovelace */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="border border-slate-200 rounded-2xl bg-white p-5 space-y-3">
+              <h2 className="text-sm font-semibold text-slate-900">Options de la carte</h2>
+              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cardShowControls}
+                  onChange={(e) => setCardShowControls(e.target.checked)}
+                  className="rounded border-slate-300"
+                />
+                Afficher les boutons Démarrer / Arrêter
+              </label>
+              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cardShowPhases}
+                  onChange={(e) => setCardShowPhases(e.target.checked)}
+                  className="rounded border-slate-300"
+                />
+                Afficher phases L1–L3 et températures
+              </label>
+              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cardCompact}
+                  onChange={(e) => setCardCompact(e.target.checked)}
+                  className="rounded border-slate-300"
+                />
+                Mode compact (sans ligne phases)
+              </label>
+              <p className="text-xs text-slate-500 leading-relaxed pt-1">
+                Disponible automatiquement dans le sélecteur « Ajouter une carte » de Home Assistant grâce à <span className="font-mono text-slate-700">frontend.add_extra_js_url</span>, sans ajout manuel de ressource.
+              </p>
+            </div>
+
+            <div className="border border-slate-200 rounded-2xl bg-white overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-900">YAML Lovelace</span>
+                <button
+                  type="button"
+                  onClick={handleCopyYaml}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-md hover:bg-slate-100 cursor-pointer"
+                >
+                  {copiedYaml ? <Check className="w-3.5 h-3.5 text-teal-700" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedYaml ? 'Copié' : 'Copier'}
+                </button>
+              </div>
+              <pre className="p-4 bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto leading-relaxed">
+                <code>{lovelaceYaml}</code>
+              </pre>
+            </div>
+          </div>
+        </div>
+      ) : (
+      /* Aperçu interactif du panneau Daze Home */
       <div className={`border rounded-2xl overflow-hidden transition-colors ${canvasCls}`}>
         <div className={`px-5 py-4 border-b flex flex-wrap items-center justify-between gap-4 ${dividerCls}`}>
           <div className="flex items-center gap-3">
@@ -344,7 +596,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
             <div>
               <div className="text-base font-bold tracking-tight">Daze Home</div>
               <div className={`text-xs ${mutedCls}`}>
-                {tr('subtitle')} · v1.1.0
+                {tr('subtitle')} · v1.2.0
               </div>
             </div>
           </div>
@@ -803,7 +1055,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
                     { k: tr('eco_mode'), v: tr('enabled') },
                     { k: tr('dlm'), v: tr('enabled') },
                     { k: tr('solar'), v: tr('disabled') },
-                    { k: tr('integration'), v: 'daze_home · v1.1.0' },
+                    { k: tr('integration'), v: 'daze_home · v1.2.0' },
                   ].map((item) => (
                     <div key={item.k} className="py-2 flex items-center justify-between">
                       <span className={mutedCls}>{item.k}</span>
@@ -818,12 +1070,14 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
                 <div className={`pt-2 border-t text-xs space-y-1.5 ${dividerCls} ${mutedCls}`}>
                   <div>Icônes locales : <span className="font-mono">custom_components/daze_home/brand/</span> (8 PNG RGBA clairs + sombres)</div>
                   <div>Historique natif : <span className="font-mono">daze_home/dashboard_history</span> (Recorder)</div>
+                  <div>Carte Lovelace : <span className="font-mono">custom:daze-home-card</span> (auto-enregistrée)</div>
                 </div>
               </div>
             </div>
           )}
         </div>
       </div>
+      )}
 
       {/* Couverture des 6 langues */}
       <section className="space-y-3">

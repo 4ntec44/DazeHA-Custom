@@ -7,7 +7,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze_home"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -33,6 +33,7 @@ PANEL_ICON = "mdi:ev-station"
 PANEL_COMPONENT = "daze-home-panel"
 STATIC_URL = "/daze_home_static"
 FRONTEND_FILE = "daze-home-panel.js"
+CARD_FILE = "daze-home-card.js"
 
 OPTION_SHOW_DASHBOARD = "show_dashboard"
 OPTION_SHOW_CHART = "show_chart"

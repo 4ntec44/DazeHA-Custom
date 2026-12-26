@@ -22,7 +22,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze_home"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -48,6 +48,7 @@ PANEL_ICON = "mdi:ev-station"
 PANEL_COMPONENT = "daze-home-panel"
 STATIC_URL = "/daze_home_static"
 FRONTEND_FILE = "daze-home-panel.js"
+CARD_FILE = "daze-home-card.js"
 
 OPTION_SHOW_DASHBOARD = "show_dashboard"
 OPTION_SHOW_CHART = "show_chart"
@@ -222,5 +223,16 @@ actions:
             data:
               title: "Dazebox : charge interrompue"
               message: "Énergie de session : {{ states('sensor.dazebox_test0000001_session_energy') }} kWh"`,
+  },
+  {
+    id: 'lovelace-card-yaml',
+    title: 'Carte Lovelace native (custom:daze-home-card)',
+    description:
+      'Ajoutez directement la carte dans n’importe quelle vue Lovelace (chargée automatiquement par l’intégration, sans ressource manuelle).',
+    yaml: `type: custom:daze-home-card
+charger_id: auto
+show_controls: true
+show_phases: true
+compact: false`,
   },
 ];

@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import (
+    CARD_FILE,
     DEFAULT_DASHBOARD_LANGUAGE,
     DEFAULT_DASHBOARD_THEME,
     DEFAULT_SHOW_CHART,
@@ -37,6 +38,7 @@ from .entity_map import DazeChargerMap, discover_daze_chargers
 
 _DATA_WS = f"{DOMAIN}_dashboard_ws_registered"
 _DATA_STATIC = f"{DOMAIN}_dashboard_static_registered"
+_DATA_CARD = f"{DOMAIN}_lovelace_card_registered"
 _DATA_PANEL = f"{DOMAIN}_dashboard_panel_registered"
 
 ACTION_TO_ENTITY_KEY = {
@@ -470,8 +472,8 @@ async def websocket_history(
     )
 
 
-async def async_register_dashboard(hass: HomeAssistant) -> None:
-    """Enregistre WebSocket, ressources statiques (panel + brand) et panneau latéral."""
+async def async_register_frontend_assets(hass: HomeAssistant) -> None:
+    """Enregistre les commandes WebSocket, chemins statiques et la carte Lovelace."""
     if not hass.data.get(_DATA_WS):
         websocket_api.async_register_command(hass, websocket_subscribe)
         websocket_api.async_register_command(hass, websocket_action)
@@ -489,6 +491,17 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
             )
         await hass.http.async_register_static_paths(static_paths)
         hass.data[_DATA_STATIC] = True
+
+    if not hass.data.get(_DATA_CARD):
+        card_path = Path(__file__).parent / "frontend" / CARD_FILE
+        if card_path.is_file() and hasattr(frontend, "add_extra_js_url"):
+            frontend.add_extra_js_url(hass, f"{STATIC_URL}/{CARD_FILE}?v={VERSION}")
+        hass.data[_DATA_CARD] = True
+
+
+async def async_register_dashboard(hass: HomeAssistant) -> None:
+    """Enregistre les ressources frontend et le panneau latéral."""
+    await async_register_frontend_assets(hass)
 
     if not hass.data.get(_DATA_PANEL):
         await async_register_panel(

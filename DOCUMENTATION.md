@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.1.0)
+# Documentation complète — Daze Home (v1.2.0)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.1.0` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.2.0` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -12,7 +12,7 @@
 3. [Installation et mise à jour](#3-installation-et-mise-à-jour)
 4. [Configuration initiale et options](#4-configuration-initiale-et-options)
 5. [Hiérarchie des appareils et référence des entités](#5-hiérarchie-des-appareils-et-référence-des-entités)
-6. [Tableau de bord latéral intégré](#6-tableau-de-bord-latéral-intégré)
+6. [Tableau de bord latéral et carte Lovelace intégrés](#6-tableau-de-bord-latéral-et-carte-lovelace-intégrés)
 7. [Traductions et gestion des langues](#7-traductions-et-gestion-des-langues)
 8. [Comportements spécifiques de la Dazebox Home](#8-comportements-spécifiques-de-la-dazebox-home)
 9. [Exemples d’automatisations YAML](#9-exemples-dautomatisations-yaml)
@@ -31,7 +31,7 @@ Principes d’architecture :
 - **Un coordinateur par compte Daze** (`DazeCoordinator`), typé via `entry.runtime_data` (`DazeConfigEntry = ConfigEntry[DazeCoordinator]`).
 - **Concurrency maîtrisée** : un sémaphore unique (`MAX_CONCURRENT_SOCKET_REQUESTS = 5`) borne les appels parallèles vers `/remoteInfo` et `/commandAuthorizations`.
 - **Tolérance aux pannes partielles** : si un endpoint secondaire (`remoteInfo` ou `commandAuthorizations`) échoue sur une prise ou une borne, les dernières valeurs valides sont conservées et l’erreur est journalisée en avertissement. Seules les erreurs d’authentification (`ConfigEntryAuthFailed`) déclenchent le flux de ré-authentification.
-- **Panneau latéral intégré** : `panel.py` enregistre les ressources statiques (`/daze_home_static` et `/daze_home_static/brand`), le composant Web (`daze-home-panel`) et les commandes WebSocket (`daze_home/dashboard_subscribe`, `daze_home/dashboard_action`, `daze_home/dashboard_history`).
+- **Panneau latéral et carte Lovelace intégrés** : `panel.py` enregistre les ressources statiques (`/daze_home_static` et `/daze_home_static/brand`), le panneau latéral (`daze-home-panel`), la carte Lovelace auto-chargée (`/daze_home_static/daze-home-card.js` via `add_extra_js_url`) et les commandes WebSocket (`daze_home/dashboard_subscribe`, `daze_home/dashboard_action`, `daze_home/dashboard_history`).
 - **Domaine dédié `daze_home`** : évite toute collision de dossier ou de cache avec d’autres intégrations nommées `daze`.
 
 ---
@@ -59,7 +59,7 @@ Dépendances internes Home Assistant déclarées dans `manifest.json` : `fronten
 
 ### 3.2 Installation manuelle
 1. Copiez le dossier `custom_components/daze_home` dans `/config/custom_components/daze_home`.
-2. Vérifiez que le sous-dossier `frontend/daze-home-panel.js`, `brand/`, `strings.json` et `translations/` sont bien présents.
+2. Vérifiez que les fichiers `frontend/daze-home-panel.js`, `frontend/daze-home-card.js`, `brand/`, `strings.json` et `translations/` sont bien présents.
 3. Redémarrez Home Assistant.
 
 ### 3.3 Migration depuis une ancienne entrée v1
@@ -173,9 +173,30 @@ Home Assistant crée trois niveaux d’appareils liés par `via_device` :
 
 ---
 
-## 6. Tableau de bord latéral intégré
+## 6. Tableau de bord latéral et carte Lovelace intégrés
 
 Le panneau **Daze Home** (`/daze-home`) est servi directement depuis `/daze_home_static/daze-home-panel.js` et découvre automatiquement les entités de la plateforme `daze_home` grâce à `entity_map.py`, quels que soient les `entity_id` personnalisés par l’utilisateur.
+
+### Carte Lovelace native (`custom:daze-home-card`)
+La carte `custom:daze-home-card` (`/daze_home_static/daze-home-card.js`) est enregistrée automatiquement via `frontend.add_extra_js_url` (même si le panneau latéral `show_dashboard` est désactivé).
+- **Ajout graphique** : dans n’importe quelle vue Lovelace → *Modifier le tableau de bord* → *Ajouter une carte* → rechercher **Daze Home — Borne de recharge**. L’éditeur visuel (`<daze-home-card-editor>`) permet de tout régler sans écrire de YAML.
+- **Options YAML disponibles** :
+  - `type: custom:daze-home-card` *(obligatoire)*
+  - `title` : titre personnalisé *(optionnel, par défaut nom de la borne)*
+  - `charger_id` : `auto` (affiche un sélecteur si plusieurs bornes existent) ou l’identifiant précis d’une borne
+  - `show_controls` : `true` / `false` (boutons **Démarrer / Reprendre / Arrêter**)
+  - `show_phases` : `true` / `false` (détail L1/L2/L3, températures carte/boîtier et code erreur)
+  - `compact` : `true` / `false` (mode dense pour les vues chargées)
+  - `language` : `auto`, `fr`, `en`, `it`, `es`, `zh`, `ja`
+
+```yaml
+type: custom:daze-home-card
+charger_id: auto
+show_controls: true
+show_phases: true
+compact: false
+language: auto
+```
 
 ### Commandes WebSocket exposées
 - **`daze_home/dashboard_subscribe`** : abonne l’interface aux changements d’état temps réel de **toutes** les bornes découvertes (`chargers: [...]`) et transmet les options d’affichage (`show_chart`, `show_diagnostics`, `show_session_stats`, `theme`, `language`).
@@ -190,7 +211,7 @@ Le panneau **Daze Home** (`/daze-home`) est servi directement depuis `/daze_home
 - **Informations** : tarif énergétique, versions firmware/logiciel, modes éco / DLM / photovoltaïque, identifiant `daze_home` et préférences actives.
 
 ### Icônes de marque (`brand/`)
-Le dossier `custom_components/daze_home/brand/` contient les 8 variantes PNG RGBA (`icon.png`, `icon@2x.png`, `dark_icon.png`, `dark_icon@2x.png`, `logo.png`, `logo@2x.png`, `dark_logo.png`, `dark_logo@2x.png`), également servies dans le panneau via `/daze_home_static/brand/`.
+Le dossier `custom_components/daze_home/brand/` contient les 8 variantes PNG RGBA (`icon.png`, `icon@2x.png`, `dark_icon.png`, `dark_icon@2x.png`, `logo.png`, `logo@2x.png`, `dark_logo.png`, `dark_logo@2x.png`), également servies dans le panneau et la carte via `/daze_home_static/brand/`.
 - Sur **Home Assistant 2026.3+**, l’icône locale est servie automatiquement hors ligne après un redémarrage complet et un rechargement forcé du navigateur (`Ctrl+F5`).
 - Sur **HACS** et les versions antérieures de Home Assistant, l’icône du catalogue est lue depuis `brands.home-assistant.io` : une soumission unique du dossier `custom_integrations/daze_home/` au dépôt `home-assistant/brands` permet d’afficher aussi l’icône dans la boutique HACS.
 
@@ -315,9 +336,10 @@ Commandes utiles en local :
 # Installer l'environnement de développement (Python 3.12+)
 uv sync
 
-# Vérification syntaxique Python et panneau JS
+# Vérification syntaxique Python, panneau et carte Lovelace JS
 python3 -m py_compile custom_components/daze_home/*.py
 node --check custom_components/daze_home/frontend/daze-home-panel.js
+node --check custom_components/daze_home/frontend/daze-home-card.js
 
 # Linter et tests
 uv run ruff check custom_components/daze_home
@@ -348,6 +370,11 @@ Vérifiez la stabilité réseau vers `cognito-idp.eu-central-1.amazonaws.com` et
 ---
 
 ## 13. Journal des modifications
+
+### v1.2.0 — Carte Lovelace native (`custom:daze-home-card`)
+- Ajout de la carte Lovelace personnalisée `custom:daze-home-card` (`frontend/daze-home-card.js`) enregistrée automatiquement dans Home Assistant via `add_extra_js_url`, même si le panneau latéral est désactivé.
+- Éditeur visuel intégré (`<daze-home-card-editor>`) avec sélecteur de borne (`auto` multi-bornes ou borne dédiée), titre, langue (6 langues) et options `compact`, `show_controls`, `show_phases`.
+- Affichage temps réel de la puissance, barre de limite, énergie de session, durée, coût estimé, courant réseau, détail des phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
 
 ### v1.1.0 — Tableau de bord moderne, multi-bornes, historique et pack d’icônes complet
 - Refonte complète du panneau latéral **Daze Home** (`daze-home-panel.js`) au design moderne, unifié sous la marque **Daze Home**.
