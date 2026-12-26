@@ -37,6 +37,16 @@
           "show_diagnostics": "Show diagnostics view",
           "dashboard_theme": "Dashboard theme",
           "dashboard_language": "Default dashboard language"
+        },
+        "data_description": {
+          "scan_interval": "Delay between Daze cloud updates (30 to 300 seconds).",
+          "tariff_mode": "Choose the pricing source for the tariff sensor and charging cost estimates.",
+          "show_dashboard": "Displays the Daze Home entry in the Home Assistant sidebar.",
+          "show_chart": "Shows the last 5 minutes live power chart.",
+          "show_session_stats": "Shows current session energy, duration and estimated cost.",
+          "show_diagnostics": "Shows the advanced Diagnostics tab in the panel.",
+          "dashboard_theme": "Light, dark or automatic theme matching Home Assistant.",
+          "dashboard_language": "Default display language for the panel and Lovelace card."
         }
       },
       "tariff_fixed": {
@@ -45,6 +55,10 @@
         "data": {
           "tariff_currency": "Currency",
           "tariff_fixed_price": "Fixed price per kWh"
+        },
+        "data_description": {
+          "tariff_currency": "Currency shown on the tariff sensor and in cost history.",
+          "tariff_fixed_price": "Example: 0.2516 for a standard flat rate."
         }
       },
       "tariff_tou": {
@@ -52,13 +66,23 @@
         "description": "Define Peak and Off-Peak rates along with daily Off-Peak time windows.",
         "data": {
           "tariff_currency": "Currency",
-          "tariff_hp_price": "Peak rate (HP) per kWh",
-          "tariff_hc_price": "Off-Peak rate (HC) per kWh",
+          "tariff_hp_price": "Peak rate (HP)",
+          "tariff_hc_price": "Off-Peak rate (HC)",
           "tariff_hc_start": "Off-Peak start time",
           "tariff_hc_end": "Off-Peak end time",
           "tariff_hc2_enabled": "Enable second Off-Peak window",
           "tariff_hc2_start": "Second Off-Peak start",
           "tariff_hc2_end": "Second Off-Peak end"
+        },
+        "data_description": {
+          "tariff_currency": "Currency applied to the tariff sensor and estimated costs.",
+          "tariff_hp_price": "Price per kWh outside Off-Peak windows.",
+          "tariff_hc_price": "Discounted price per kWh during Off-Peak windows.",
+          "tariff_hc_start": "Example: 22:00 for an overnight window crossing midnight.",
+          "tariff_hc_end": "Example: 06:00 the next morning.",
+          "tariff_hc2_enabled": "Enable if your utility contract includes a midday Off-Peak window.",
+          "tariff_hc2_start": "Start time of the 2nd Off-Peak window (e.g. 12:30), if enabled.",
+          "tariff_hc2_end": "End time of the 2nd Off-Peak window (e.g. 14:30), if enabled."
         }
       },
       "tariff_tempo": {
@@ -66,16 +90,29 @@
         "description": "Set Blue / White / Red rates for Off-Peak and Peak hours, plus an optional Home Assistant entity for today's color.",
         "data": {
           "tariff_currency": "Currency",
-          "tariff_tempo_color_entity": "Tempo color entity (optional, e.g. RTE Tempo)",
+          "tariff_tempo_color_entity": "Tempo color entity (optional)",
           "tariff_tempo_default_color": "Fallback Tempo color",
-          "tariff_hc_start": "Off-Peak start time (standard 22:00)",
-          "tariff_hc_end": "Off-Peak end time (standard 06:00)",
-          "tariff_tempo_blue_hc": "Blue Off-Peak rate (kWh)",
-          "tariff_tempo_blue_hp": "Blue Peak rate (kWh)",
-          "tariff_tempo_white_hc": "White Off-Peak rate (kWh)",
-          "tariff_tempo_white_hp": "White Peak rate (kWh)",
-          "tariff_tempo_red_hc": "Red Off-Peak rate (kWh)",
-          "tariff_tempo_red_hp": "Red Peak rate (kWh)"
+          "tariff_hc_start": "Off-Peak start time",
+          "tariff_hc_end": "Off-Peak end time",
+          "tariff_tempo_blue_hc": "Blue day — Off-Peak",
+          "tariff_tempo_blue_hp": "Blue day — Peak",
+          "tariff_tempo_white_hc": "White day — Off-Peak",
+          "tariff_tempo_white_hp": "White day — Peak",
+          "tariff_tempo_red_hc": "Red day — Off-Peak",
+          "tariff_tempo_red_hp": "Red day — Peak"
+        },
+        "data_description": {
+          "tariff_currency": "Currency applied to the tariff sensor and estimated costs.",
+          "tariff_tempo_color_entity": "E.g. sensor.rte_tempo_couleur_actuelle. Leave empty to use the fallback color below.",
+          "tariff_tempo_default_color": "Color used when no entity is selected or if it is unavailable.",
+          "tariff_hc_start": "Standard EDF Tempo Off-Peak start: 22:00.",
+          "tariff_hc_end": "Standard EDF Tempo Off-Peak end: 06:00.",
+          "tariff_tempo_blue_hc": "Price per kWh on Blue days during Off-Peak hours.",
+          "tariff_tempo_blue_hp": "Price per kWh on Blue days during Peak hours.",
+          "tariff_tempo_white_hc": "Price per kWh on White days during Off-Peak hours.",
+          "tariff_tempo_white_hp": "Price per kWh on White days during Peak hours.",
+          "tariff_tempo_red_hc": "Price per kWh on Red days during Off-Peak hours.",
+          "tariff_tempo_red_hp": "Price per kWh on Red days during Peak hours."
         }
       }
     },
@@ -97,6 +134,24 @@
         "blue": "Blue",
         "white": "White",
         "red": "Red"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "Automatic (Home Assistant)",
+        "dark": "Dark",
+        "light": "Light"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "Automatic (Home Assistant)",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },

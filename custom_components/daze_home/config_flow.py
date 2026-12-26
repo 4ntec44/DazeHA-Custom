@@ -22,6 +22,7 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -100,12 +101,23 @@ _LOGGER = logging.getLogger(__name__)
 
 PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 PRICE_SELECTOR = NumberSelector(
-    NumberSelectorConfig(min=0.0, max=10.0, step="any", mode=NumberSelectorMode.BOX)
+    NumberSelectorConfig(
+        min=0.0,
+        max=10.0,
+        step="any",
+        unit_of_measurement="/kWh",
+        mode=NumberSelectorMode.BOX,
+    )
 )
 TIME_SELECTOR = TimeSelector()
 CURRENCY_SELECTOR = SelectSelector(
     SelectSelectorConfig(
-        options=list(CURRENCY_SYMBOLS.keys()),
+        options=[
+            SelectOptionDict(
+                value=code, label=f"{code} ({sym})" if sym != code else code
+            )
+            for code, sym in CURRENCY_SYMBOLS.items()
+        ],
         mode=SelectSelectorMode.DROPDOWN,
     )
 )
@@ -125,6 +137,20 @@ TEMPO_COLOR_SELECTOR = SelectSelector(
 )
 TEMPO_ENTITY_SELECTOR = EntitySelector(
     EntitySelectorConfig(domain=["sensor", "input_select"])
+)
+THEME_SELECTOR = SelectSelector(
+    SelectSelectorConfig(
+        options=["auto", "dark", "light"],
+        mode=SelectSelectorMode.DROPDOWN,
+        translation_key="dashboard_theme",
+    )
+)
+LANGUAGE_SELECTOR = SelectSelector(
+    SelectSelectorConfig(
+        options=["auto", "fr", "en", "it", "es", "zh", "ja"],
+        mode=SelectSelectorMode.DROPDOWN,
+        translation_key="dashboard_language",
+    )
 )
 
 STEP_USER_DATA_SCHEMA = vol.Schema(
@@ -305,13 +331,13 @@ class DazeOptionsFlow(OptionsFlow):
                         default=opts.get(
                             OPTION_DASHBOARD_THEME, DEFAULT_DASHBOARD_THEME
                         ),
-                    ): vol.In(["auto", "dark", "light"]),
+                    ): THEME_SELECTOR,
                     vol.Optional(
                         OPTION_DASHBOARD_LANGUAGE,
                         default=opts.get(
                             OPTION_DASHBOARD_LANGUAGE, DEFAULT_DASHBOARD_LANGUAGE
                         ),
-                    ): vol.In(["auto", "fr", "en", "it", "es", "zh", "ja"]),
+                    ): LANGUAGE_SELECTOR,
                 }
             ),
         )

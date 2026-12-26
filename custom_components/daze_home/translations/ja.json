@@ -37,6 +37,16 @@
           "show_diagnostics": "診断ビューを表示",
           "dashboard_theme": "パネルテーマ",
           "dashboard_language": "デフォルト表示言語"
+        },
+        "data_description": {
+          "scan_interval": "Daze クラウドへの問い合わせ間隔（30〜300秒）。",
+          "tariff_mode": "電気料金センサーとコスト試算に使用する料金ソースを選択します。",
+          "show_dashboard": "Home Assistant サイドバーに Daze Home を表示します。",
+          "show_chart": "直近5分間のリアルタイム電力チャートを表示します。",
+          "show_session_stats": "現在のセッション電力量・時間・推定コストを表示します。",
+          "show_diagnostics": "パネルに詳細診断タブを表示します。",
+          "dashboard_theme": "ライト・ダーク・Home Assistant 自動切替。",
+          "dashboard_language": "パネルとカードのデフォルト言語。"
         }
       },
       "tariff_fixed": {
@@ -45,6 +55,10 @@
         "data": {
           "tariff_currency": "通貨",
           "tariff_fixed_price": "固定単価（kWh あたり）"
+        },
+        "data_description": {
+          "tariff_currency": "料金センサーと履歴コストに表示する通貨。",
+          "tariff_fixed_price": "例：一律単価の場合 0.2516。"
         }
       },
       "tariff_tou": {
@@ -52,13 +66,23 @@
         "description": "ピーク時間帯 (HP) とオフピーク時間帯 (HC) の単価および適用時間帯を設定します。",
         "data": {
           "tariff_currency": "通貨",
-          "tariff_hp_price": "ピーク単価 (HP) / kWh",
-          "tariff_hc_price": "オフピーク単価 (HC) / kWh",
+          "tariff_hp_price": "ピーク単価 (HP)",
+          "tariff_hc_price": "オフピーク単価 (HC)",
           "tariff_hc_start": "オフピーク開始時刻",
           "tariff_hc_end": "オフピーク終了時刻",
           "tariff_hc2_enabled": "第 2 オフピーク時間帯を有効化",
           "tariff_hc2_start": "第 2 オフピーク開始",
           "tariff_hc2_end": "第 2 オフピーク終了"
+        },
+        "data_description": {
+          "tariff_currency": "料金センサーと推定コストに使用する通貨。",
+          "tariff_hp_price": "オフピーク時間帯以外の 1 kWh あたり単価。",
+          "tariff_hc_price": "オフピーク時間帯の割引 1 kWh あたり単価。",
+          "tariff_hc_start": "例：深夜をまたぐ場合 22:00。",
+          "tariff_hc_end": "例：翌朝 06:00。",
+          "tariff_hc2_enabled": "昼間に第 2 のオフピーク時間帯がある場合のみ有効化。",
+          "tariff_hc2_start": "第 2 時間帯の開始時刻（例：12:30）。",
+          "tariff_hc2_end": "第 2 時間帯の終了時刻（例：14:30）。"
         }
       },
       "tariff_tempo": {
@@ -68,14 +92,27 @@
           "tariff_currency": "通貨",
           "tariff_tempo_color_entity": "Tempo カラーエンティティ（任意）",
           "tariff_tempo_default_color": "既定の Tempo カラー",
-          "tariff_hc_start": "オフピーク開始時刻（標準 22:00）",
-          "tariff_hc_end": "オフピーク終了時刻（標準 06:00）",
-          "tariff_tempo_blue_hc": "青 オフピーク単価 (kWh)",
-          "tariff_tempo_blue_hp": "青 ピーク単価 (kWh)",
-          "tariff_tempo_white_hc": "白 オフピーク単価 (kWh)",
-          "tariff_tempo_white_hp": "白 ピーク単価 (kWh)",
-          "tariff_tempo_red_hc": "赤 オフピーク単価 (kWh)",
-          "tariff_tempo_red_hp": "赤 ピーク単価 (kWh)"
+          "tariff_hc_start": "オフピーク開始時刻",
+          "tariff_hc_end": "オフピーク終了時刻",
+          "tariff_tempo_blue_hc": "青の日 — オフピーク",
+          "tariff_tempo_blue_hp": "青の日 — ピーク",
+          "tariff_tempo_white_hc": "白の日 — オフピーク",
+          "tariff_tempo_white_hp": "白の日 — ピーク",
+          "tariff_tempo_red_hc": "赤の日 — オフピーク",
+          "tariff_tempo_red_hp": "赤の日 — ピーク"
+        },
+        "data_description": {
+          "tariff_currency": "料金センサーと推定コストに使用する通貨。",
+          "tariff_tempo_color_entity": "例：sensor.rte_tempo_couleur_actuelle（空欄の場合は下の既定色を使用）。",
+          "tariff_tempo_default_color": "エンティティ未指定または利用不可時に使用する予備カラー。",
+          "tariff_hc_start": "EDF Tempo 標準オフピーク開始：22:00。",
+          "tariff_hc_end": "EDF Tempo 標準オフピーク終了：06:00。",
+          "tariff_tempo_blue_hc": "青の日・オフピーク時の kWh 単価。",
+          "tariff_tempo_blue_hp": "青の日・ピーク時の kWh 単価。",
+          "tariff_tempo_white_hc": "白の日・オフピーク時の kWh 単価。",
+          "tariff_tempo_white_hp": "白の日・ピーク時の kWh 単価。",
+          "tariff_tempo_red_hc": "赤の日・オフピーク時の kWh 単価。",
+          "tariff_tempo_red_hp": "赤の日・ピーク時の kWh 単価。"
         }
       }
     },
@@ -97,6 +134,24 @@
         "blue": "青",
         "white": "白",
         "red": "赤"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "自動（Home Assistant）",
+        "dark": "ダーク",
+        "light": "ライト"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "自動（Home Assistant）",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },

@@ -46,6 +46,16 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "show_diagnostics": "Show diagnostics view",
           "dashboard_theme": "Dashboard theme",
           "dashboard_language": "Default dashboard language"
+        },
+        "data_description": {
+          "scan_interval": "Delay between Daze cloud updates (30 to 300 seconds).",
+          "tariff_mode": "Choose the pricing source for the tariff sensor and charging cost estimates.",
+          "show_dashboard": "Displays the Daze Home entry in the Home Assistant sidebar.",
+          "show_chart": "Shows the last 5 minutes live power chart.",
+          "show_session_stats": "Shows current session energy, duration and estimated cost.",
+          "show_diagnostics": "Shows the advanced Diagnostics tab in the panel.",
+          "dashboard_theme": "Light, dark or automatic theme matching Home Assistant.",
+          "dashboard_language": "Default display language for the panel and Lovelace card."
         }
       },
       "tariff_fixed": {
@@ -54,6 +64,10 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "data": {
           "tariff_currency": "Currency",
           "tariff_fixed_price": "Fixed price per kWh"
+        },
+        "data_description": {
+          "tariff_currency": "Currency shown on the tariff sensor and in cost history.",
+          "tariff_fixed_price": "Example: 0.2516 for a standard flat rate."
         }
       },
       "tariff_tou": {
@@ -61,13 +75,23 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "description": "Define Peak and Off-Peak rates along with daily Off-Peak time windows.",
         "data": {
           "tariff_currency": "Currency",
-          "tariff_hp_price": "Peak rate (HP) per kWh",
-          "tariff_hc_price": "Off-Peak rate (HC) per kWh",
+          "tariff_hp_price": "Peak rate (HP)",
+          "tariff_hc_price": "Off-Peak rate (HC)",
           "tariff_hc_start": "Off-Peak start time",
           "tariff_hc_end": "Off-Peak end time",
           "tariff_hc2_enabled": "Enable second Off-Peak window",
           "tariff_hc2_start": "Second Off-Peak start",
           "tariff_hc2_end": "Second Off-Peak end"
+        },
+        "data_description": {
+          "tariff_currency": "Currency applied to the tariff sensor and estimated costs.",
+          "tariff_hp_price": "Price per kWh outside Off-Peak windows.",
+          "tariff_hc_price": "Discounted price per kWh during Off-Peak windows.",
+          "tariff_hc_start": "Example: 22:00 for an overnight window crossing midnight.",
+          "tariff_hc_end": "Example: 06:00 the next morning.",
+          "tariff_hc2_enabled": "Enable if your utility contract includes a midday Off-Peak window.",
+          "tariff_hc2_start": "Start time of the 2nd Off-Peak window (e.g. 12:30), if enabled.",
+          "tariff_hc2_end": "End time of the 2nd Off-Peak window (e.g. 14:30), if enabled."
         }
       },
       "tariff_tempo": {
@@ -75,16 +99,29 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "description": "Set Blue / White / Red rates for Off-Peak and Peak hours, plus an optional Home Assistant entity for today's color.",
         "data": {
           "tariff_currency": "Currency",
-          "tariff_tempo_color_entity": "Tempo color entity (optional, e.g. RTE Tempo)",
+          "tariff_tempo_color_entity": "Tempo color entity (optional)",
           "tariff_tempo_default_color": "Fallback Tempo color",
-          "tariff_hc_start": "Off-Peak start time (standard 22:00)",
-          "tariff_hc_end": "Off-Peak end time (standard 06:00)",
-          "tariff_tempo_blue_hc": "Blue Off-Peak rate (kWh)",
-          "tariff_tempo_blue_hp": "Blue Peak rate (kWh)",
-          "tariff_tempo_white_hc": "White Off-Peak rate (kWh)",
-          "tariff_tempo_white_hp": "White Peak rate (kWh)",
-          "tariff_tempo_red_hc": "Red Off-Peak rate (kWh)",
-          "tariff_tempo_red_hp": "Red Peak rate (kWh)"
+          "tariff_hc_start": "Off-Peak start time",
+          "tariff_hc_end": "Off-Peak end time",
+          "tariff_tempo_blue_hc": "Blue day — Off-Peak",
+          "tariff_tempo_blue_hp": "Blue day — Peak",
+          "tariff_tempo_white_hc": "White day — Off-Peak",
+          "tariff_tempo_white_hp": "White day — Peak",
+          "tariff_tempo_red_hc": "Red day — Off-Peak",
+          "tariff_tempo_red_hp": "Red day — Peak"
+        },
+        "data_description": {
+          "tariff_currency": "Currency applied to the tariff sensor and estimated costs.",
+          "tariff_tempo_color_entity": "E.g. sensor.rte_tempo_couleur_actuelle. Leave empty to use the fallback color below.",
+          "tariff_tempo_default_color": "Color used when no entity is selected or if it is unavailable.",
+          "tariff_hc_start": "Standard EDF Tempo Off-Peak start: 22:00.",
+          "tariff_hc_end": "Standard EDF Tempo Off-Peak end: 06:00.",
+          "tariff_tempo_blue_hc": "Price per kWh on Blue days during Off-Peak hours.",
+          "tariff_tempo_blue_hp": "Price per kWh on Blue days during Peak hours.",
+          "tariff_tempo_white_hc": "Price per kWh on White days during Off-Peak hours.",
+          "tariff_tempo_white_hp": "Price per kWh on White days during Peak hours.",
+          "tariff_tempo_red_hc": "Price per kWh on Red days during Off-Peak hours.",
+          "tariff_tempo_red_hp": "Price per kWh on Red days during Peak hours."
         }
       }
     },
@@ -106,6 +143,24 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "blue": "Blue",
         "white": "White",
         "red": "Red"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "Automatic (Home Assistant)",
+        "dark": "Dark",
+        "light": "Light"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "Automatic (Home Assistant)",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },
@@ -208,6 +263,16 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "show_diagnostics": "Mostra vista diagnostica",
           "dashboard_theme": "Tema pannello",
           "dashboard_language": "Lingua predefinita pannello"
+        },
+        "data_description": {
+          "scan_interval": "Intervallo tra gli aggiornamenti cloud Daze (da 30 a 300 secondi).",
+          "tariff_mode": "Scegli la fonte utilizzata per il sensore tariffa e la stima dei costi.",
+          "show_dashboard": "Mostra Daze Home nella barra laterale di Home Assistant.",
+          "show_chart": "Mostra il grafico della potenza degli ultimi 5 minuti.",
+          "show_session_stats": "Mostra energia, durata e costo stimato della sessione.",
+          "show_diagnostics": "Mostra la scheda Diagnostica avanzata.",
+          "dashboard_theme": "Tema chiaro, scuro o automatico di Home Assistant.",
+          "dashboard_language": "Lingua predefinita del pannello e della card."
         }
       },
       "tariff_fixed": {
@@ -216,6 +281,10 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "data": {
           "tariff_currency": "Valuta",
           "tariff_fixed_price": "Prezzo fisso per kWh"
+        },
+        "data_description": {
+          "tariff_currency": "Valuta mostrata sul sensore tariffa e nello storico costi.",
+          "tariff_fixed_price": "Esempio: 0,2516 per una tariffa monoraria."
         }
       },
       "tariff_tou": {
@@ -223,13 +292,23 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "description": "Configura i prezzi di punta e fuori punta con le relative fasce orarie.",
         "data": {
           "tariff_currency": "Valuta",
-          "tariff_hp_price": "Tariffa ore di punta (HP) / kWh",
-          "tariff_hc_price": "Tariffa ore fuori punta (HC) / kWh",
+          "tariff_hp_price": "Tariffa ore di punta (HP)",
+          "tariff_hc_price": "Tariffa ore fuori punta (HC)",
           "tariff_hc_start": "Inizio fascia fuori punta",
           "tariff_hc_end": "Fine fascia fuori punta",
           "tariff_hc2_enabled": "Attiva seconda fascia fuori punta",
           "tariff_hc2_start": "Inizio seconda fascia",
           "tariff_hc2_end": "Fine seconda fascia"
+        },
+        "data_description": {
+          "tariff_currency": "Valuta applicata al sensore tariffa e ai costi stimati.",
+          "tariff_hp_price": "Prezzo al kWh al di fuori delle fasce fuori punta.",
+          "tariff_hc_price": "Prezzo ridotto al kWh nelle fasce fuori punta.",
+          "tariff_hc_start": "Esempio: 22:00 per una fascia notturna.",
+          "tariff_hc_end": "Esempio: 06:00 del mattino successivo.",
+          "tariff_hc2_enabled": "Attiva se il contratto prevede una seconda fascia diurna.",
+          "tariff_hc2_start": "Ora di inizio della seconda fascia (es. 12:30).",
+          "tariff_hc2_end": "Ora di fine della seconda fascia (es. 14:30)."
         }
       },
       "tariff_tempo": {
@@ -239,14 +318,27 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "tariff_currency": "Valuta",
           "tariff_tempo_color_entity": "Entità colore Tempo (opzionale)",
           "tariff_tempo_default_color": "Colore Tempo predefinito",
-          "tariff_hc_start": "Inizio fascia fuori punta (22:00)",
-          "tariff_hc_end": "Fine fascia fuori punta (06:00)",
-          "tariff_tempo_blue_hc": "Blu fuori punta (kWh)",
-          "tariff_tempo_blue_hp": "Blu ore di punta (kWh)",
-          "tariff_tempo_white_hc": "Bianco fuori punta (kWh)",
-          "tariff_tempo_white_hp": "Bianco ore di punta (kWh)",
-          "tariff_tempo_red_hc": "Rosso fuori punta (kWh)",
-          "tariff_tempo_red_hp": "Rosso ore di punta (kWh)"
+          "tariff_hc_start": "Inizio fascia fuori punta",
+          "tariff_hc_end": "Fine fascia fuori punta",
+          "tariff_tempo_blue_hc": "Giorno Blu — Fuori punta",
+          "tariff_tempo_blue_hp": "Giorno Blu — Punta",
+          "tariff_tempo_white_hc": "Giorno Bianco — Fuori punta",
+          "tariff_tempo_white_hp": "Giorno Bianco — Punta",
+          "tariff_tempo_red_hc": "Giorno Rosso — Fuori punta",
+          "tariff_tempo_red_hp": "Giorno Rosso — Punta"
+        },
+        "data_description": {
+          "tariff_currency": "Valuta applicata al sensore tariffa e ai costi stimati.",
+          "tariff_tempo_color_entity": "Es. sensor.rte_tempo_couleur_actuelle. Lascia vuoto per usare il colore manuale.",
+          "tariff_tempo_default_color": "Colore di riserva se nessuna entità è selezionata o disponibile.",
+          "tariff_hc_start": "Orario standard EDF Tempo: 22:00.",
+          "tariff_hc_end": "Orario standard EDF Tempo: 06:00.",
+          "tariff_tempo_blue_hc": "Prezzo kWh giorno Blu in fascia fuori punta.",
+          "tariff_tempo_blue_hp": "Prezzo kWh giorno Blu in fascia di punta.",
+          "tariff_tempo_white_hc": "Prezzo kWh giorno Bianco in fascia fuori punta.",
+          "tariff_tempo_white_hp": "Prezzo kWh giorno Bianco in fascia di punta.",
+          "tariff_tempo_red_hc": "Prezzo kWh giorno Rosso in fascia fuori punta.",
+          "tariff_tempo_red_hp": "Prezzo kWh giorno Rosso in fascia di punta."
         }
       }
     },
@@ -268,6 +360,24 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "blue": "Blu",
         "white": "Bianco",
         "red": "Rosso"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "Automatico (Home Assistant)",
+        "dark": "Scuro",
+        "light": "Chiaro"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "Automatica (Home Assistant)",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },
@@ -370,6 +480,16 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "show_diagnostics": "Mostrar vista de diagnóstico",
           "dashboard_theme": "Tema del panel",
           "dashboard_language": "Idioma predeterminado del panel"
+        },
+        "data_description": {
+          "scan_interval": "Intervalo entre consultas a la nube de Daze (30 a 300 segundos).",
+          "tariff_mode": "Elige la fuente de precio para el sensor de tarifa y el cálculo de costos.",
+          "show_dashboard": "Muestra Daze Home en la barra lateral de Home Assistant.",
+          "show_chart": "Muestra el gráfico de potencia de los últimos 5 minutos.",
+          "show_session_stats": "Muestra energía, duración y costo estimado de la sesión.",
+          "show_diagnostics": "Muestra la pestaña de Diagnóstico avanzado.",
+          "dashboard_theme": "Apariencia clara, oscura o automática según Home Assistant.",
+          "dashboard_language": "Idioma predeterminado del panel y la tarjeta."
         }
       },
       "tariff_fixed": {
@@ -378,6 +498,10 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "data": {
           "tariff_currency": "Moneda",
           "tariff_fixed_price": "Precio fijo por kWh"
+        },
+        "data_description": {
+          "tariff_currency": "Moneda mostrada en el sensor de tarifa y el historial de costos.",
+          "tariff_fixed_price": "Ejemplo: 0,2516 para una tarifa fija estándar."
         }
       },
       "tariff_tou": {
@@ -385,13 +509,23 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "description": "Configura los precios de horas punta y horas valle junto con sus franjas horarias.",
         "data": {
           "tariff_currency": "Moneda",
-          "tariff_hp_price": "Precio hora punta (HP) / kWh",
-          "tariff_hc_price": "Precio hora valle (HC) / kWh",
+          "tariff_hp_price": "Precio hora punta (HP)",
+          "tariff_hc_price": "Precio hora valle (HC)",
           "tariff_hc_start": "Inicio de hora valle",
           "tariff_hc_end": "Fin de hora valle",
           "tariff_hc2_enabled": "Activar segunda franja valle",
           "tariff_hc2_start": "Inicio segunda franja",
           "tariff_hc2_end": "Fin segunda franja"
+        },
+        "data_description": {
+          "tariff_currency": "Moneda aplicada al sensor de tarifa y a los costos estimados.",
+          "tariff_hp_price": "Precio por kWh fuera de las franjas de hora valle.",
+          "tariff_hc_price": "Precio reducido por kWh durante las franjas de hora valle.",
+          "tariff_hc_start": "Ejemplo: 22:00 para una franja nocturna que cruza medianoche.",
+          "tariff_hc_end": "Ejemplo: 06:00 de la mañana siguiente.",
+          "tariff_hc2_enabled": "Actívalo si tu tarifa incluye una segunda franja valle diurna.",
+          "tariff_hc2_start": "Hora de inicio de la 2.ª franja valle (ej. 12:30).",
+          "tariff_hc2_end": "Hora de fin de la 2.ª franja valle (ej. 14:30)."
         }
       },
       "tariff_tempo": {
@@ -401,14 +535,27 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "tariff_currency": "Moneda",
           "tariff_tempo_color_entity": "Entidad de color Tempo (opcional)",
           "tariff_tempo_default_color": "Color Tempo predeterminado",
-          "tariff_hc_start": "Inicio hora valle (22:00)",
-          "tariff_hc_end": "Fin hora valle (06:00)",
-          "tariff_tempo_blue_hc": "Azul valle (kWh)",
-          "tariff_tempo_blue_hp": "Azul punta (kWh)",
-          "tariff_tempo_white_hc": "Blanco valle (kWh)",
-          "tariff_tempo_white_hp": "Blanco punta (kWh)",
-          "tariff_tempo_red_hc": "Rojo valle (kWh)",
-          "tariff_tempo_red_hp": "Rojo punta (kWh)"
+          "tariff_hc_start": "Inicio hora valle",
+          "tariff_hc_end": "Fin hora valle",
+          "tariff_tempo_blue_hc": "Día Azul — Valle",
+          "tariff_tempo_blue_hp": "Día Azul — Punta",
+          "tariff_tempo_white_hc": "Día Blanco — Valle",
+          "tariff_tempo_white_hp": "Día Blanco — Punta",
+          "tariff_tempo_red_hc": "Día Rojo — Valle",
+          "tariff_tempo_red_hp": "Día Rojo — Punta"
+        },
+        "data_description": {
+          "tariff_currency": "Moneda aplicada al sensor de tarifa y a los costos estimados.",
+          "tariff_tempo_color_entity": "Ej. sensor.rte_tempo_couleur_actuelle. Déjalo vacío para usar el color predeterminado.",
+          "tariff_tempo_default_color": "Color usado si no hay entidad configurada o no está disponible.",
+          "tariff_hc_start": "Horario estándar EDF Tempo: 22:00.",
+          "tariff_hc_end": "Horario estándar EDF Tempo: 06:00.",
+          "tariff_tempo_blue_hc": "Precio kWh en día Azul durante hora valle.",
+          "tariff_tempo_blue_hp": "Precio kWh en día Azul durante hora punta.",
+          "tariff_tempo_white_hc": "Precio kWh en día Blanco durante hora valle.",
+          "tariff_tempo_white_hp": "Precio kWh en día Blanco durante hora punta.",
+          "tariff_tempo_red_hc": "Precio kWh en día Rojo durante hora valle.",
+          "tariff_tempo_red_hp": "Precio kWh en día Rojo durante hora punta."
         }
       }
     },
@@ -430,6 +577,24 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "blue": "Azul",
         "white": "Blanco",
         "red": "Rojo"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "Automático (Home Assistant)",
+        "dark": "Oscuro",
+        "light": "Claro"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "Automático (Home Assistant)",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },
@@ -532,6 +697,16 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "show_diagnostics": "显示诊断视图",
           "dashboard_theme": "面板主题",
           "dashboard_language": "面板默认语言"
+        },
+        "data_description": {
+          "scan_interval": "Daze 云端轮询周期（30 至 300 秒）。",
+          "tariff_mode": "选择电价传感器与费用估算使用的电价来源。",
+          "show_dashboard": "在 Home Assistant 侧边栏显示 Daze Home 面板。",
+          "show_chart": "显示最近 5 分钟的实时功率曲线。",
+          "show_session_stats": "显示当前会话的电量、时长和预估费用。",
+          "show_diagnostics": "在面板中显示高级诊断标签页。",
+          "dashboard_theme": "浅色、深色或跟随 Home Assistant 自动主题。",
+          "dashboard_language": "面板和卡片的默认显示语言。"
         }
       },
       "tariff_fixed": {
@@ -540,6 +715,10 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "data": {
           "tariff_currency": "货币",
           "tariff_fixed_price": "固定电价（每 kWh）"
+        },
+        "data_description": {
+          "tariff_currency": "电价传感器与费用历史记录中显示的货币。",
+          "tariff_fixed_price": "例如：0.2516。"
         }
       },
       "tariff_tou": {
@@ -547,13 +726,23 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "description": "设置高峰时段 (HP) 与低谷时段 (HC) 电价及每日低谷时间段。",
         "data": {
           "tariff_currency": "货币",
-          "tariff_hp_price": "高峰电价 (HP) / kWh",
-          "tariff_hc_price": "低谷电价 (HC) / kWh",
+          "tariff_hp_price": "高峰电价 (HP)",
+          "tariff_hc_price": "低谷电价 (HC)",
           "tariff_hc_start": "低谷开始时间",
           "tariff_hc_end": "低谷结束时间",
           "tariff_hc2_enabled": "启用第二段低谷时间",
           "tariff_hc2_start": "第二段低谷开始",
           "tariff_hc2_end": "第二段低谷结束"
+        },
+        "data_description": {
+          "tariff_currency": "应用于电价传感器及预估费用的货币。",
+          "tariff_hp_price": "非低谷时段的每 kWh 电价。",
+          "tariff_hc_price": "低谷时段的优惠每 kWh 电价。",
+          "tariff_hc_start": "例如跨午夜夜间时段填 22:00。",
+          "tariff_hc_end": "例如次日早晨 06:00。",
+          "tariff_hc2_enabled": "若套餐包含日间第二段低谷时间请勾选。",
+          "tariff_hc2_start": "第二段低谷开始时间（如 12:30）。",
+          "tariff_hc2_end": "第二段低谷结束时间（如 14:30）。"
         }
       },
       "tariff_tempo": {
@@ -563,14 +752,27 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "tariff_currency": "货币",
           "tariff_tempo_color_entity": "Tempo 当日颜色实体（可选）",
           "tariff_tempo_default_color": "默认 Tempo 颜色",
-          "tariff_hc_start": "低谷开始时间（标准 22:00）",
-          "tariff_hc_end": "低谷结束时间（标准 06:00）",
-          "tariff_tempo_blue_hc": "蓝日低谷电价 (kWh)",
-          "tariff_tempo_blue_hp": "蓝日高峰电价 (kWh)",
-          "tariff_tempo_white_hc": "白日低谷电价 (kWh)",
-          "tariff_tempo_white_hp": "白日高峰电价 (kWh)",
-          "tariff_tempo_red_hc": "红日低谷电价 (kWh)",
-          "tariff_tempo_red_hp": "红日高峰电价 (kWh)"
+          "tariff_hc_start": "低谷开始时间",
+          "tariff_hc_end": "低谷结束时间",
+          "tariff_tempo_blue_hc": "蓝日 — 低谷电价",
+          "tariff_tempo_blue_hp": "蓝日 — 高峰电价",
+          "tariff_tempo_white_hc": "白日 — 低谷电价",
+          "tariff_tempo_white_hp": "白日 — 高峰电价",
+          "tariff_tempo_red_hc": "红日 — 低谷电价",
+          "tariff_tempo_red_hp": "红日 — 高峰电价"
+        },
+        "data_description": {
+          "tariff_currency": "应用于电价传感器及预估费用的货币。",
+          "tariff_tempo_color_entity": "例如 sensor.rte_tempo_couleur_actuelle，留空则使用下方默认颜色。",
+          "tariff_tempo_default_color": "未绑定实体或实体不可用时使用的兜底颜色。",
+          "tariff_hc_start": "EDF Tempo 标准低谷开始时间：22:00。",
+          "tariff_hc_end": "EDF Tempo 标准低谷结束时间：06:00。",
+          "tariff_tempo_blue_hc": "蓝日低谷时段每 kWh 单价。",
+          "tariff_tempo_blue_hp": "蓝日高峰时段每 kWh 单价。",
+          "tariff_tempo_white_hc": "白日低谷时段每 kWh 单价。",
+          "tariff_tempo_white_hp": "白日高峰时段每 kWh 单价。",
+          "tariff_tempo_red_hc": "红日低谷时段每 kWh 单价。",
+          "tariff_tempo_red_hp": "红日高峰时段每 kWh 单价。"
         }
       }
     },
@@ -592,6 +794,24 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "blue": "蓝色",
         "white": "白色",
         "red": "红色"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "自动（Home Assistant）",
+        "dark": "深色",
+        "light": "浅色"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "自动（Home Assistant）",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },
@@ -694,6 +914,16 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "show_diagnostics": "診断ビューを表示",
           "dashboard_theme": "パネルテーマ",
           "dashboard_language": "デフォルト表示言語"
+        },
+        "data_description": {
+          "scan_interval": "Daze クラウドへの問い合わせ間隔（30〜300秒）。",
+          "tariff_mode": "電気料金センサーとコスト試算に使用する料金ソースを選択します。",
+          "show_dashboard": "Home Assistant サイドバーに Daze Home を表示します。",
+          "show_chart": "直近5分間のリアルタイム電力チャートを表示します。",
+          "show_session_stats": "現在のセッション電力量・時間・推定コストを表示します。",
+          "show_diagnostics": "パネルに詳細診断タブを表示します。",
+          "dashboard_theme": "ライト・ダーク・Home Assistant 自動切替。",
+          "dashboard_language": "パネルとカードのデフォルト言語。"
         }
       },
       "tariff_fixed": {
@@ -702,6 +932,10 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "data": {
           "tariff_currency": "通貨",
           "tariff_fixed_price": "固定単価（kWh あたり）"
+        },
+        "data_description": {
+          "tariff_currency": "料金センサーと履歴コストに表示する通貨。",
+          "tariff_fixed_price": "例：一律単価の場合 0.2516。"
         }
       },
       "tariff_tou": {
@@ -709,13 +943,23 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "description": "ピーク時間帯 (HP) とオフピーク時間帯 (HC) の単価および適用時間帯を設定します。",
         "data": {
           "tariff_currency": "通貨",
-          "tariff_hp_price": "ピーク単価 (HP) / kWh",
-          "tariff_hc_price": "オフピーク単価 (HC) / kWh",
+          "tariff_hp_price": "ピーク単価 (HP)",
+          "tariff_hc_price": "オフピーク単価 (HC)",
           "tariff_hc_start": "オフピーク開始時刻",
           "tariff_hc_end": "オフピーク終了時刻",
           "tariff_hc2_enabled": "第 2 オフピーク時間帯を有効化",
           "tariff_hc2_start": "第 2 オフピーク開始",
           "tariff_hc2_end": "第 2 オフピーク終了"
+        },
+        "data_description": {
+          "tariff_currency": "料金センサーと推定コストに使用する通貨。",
+          "tariff_hp_price": "オフピーク時間帯以外の 1 kWh あたり単価。",
+          "tariff_hc_price": "オフピーク時間帯の割引 1 kWh あたり単価。",
+          "tariff_hc_start": "例：深夜をまたぐ場合 22:00。",
+          "tariff_hc_end": "例：翌朝 06:00。",
+          "tariff_hc2_enabled": "昼間に第 2 のオフピーク時間帯がある場合のみ有効化。",
+          "tariff_hc2_start": "第 2 時間帯の開始時刻（例：12:30）。",
+          "tariff_hc2_end": "第 2 時間帯の終了時刻（例：14:30）。"
         }
       },
       "tariff_tempo": {
@@ -725,14 +969,27 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "tariff_currency": "通貨",
           "tariff_tempo_color_entity": "Tempo カラーエンティティ（任意）",
           "tariff_tempo_default_color": "既定の Tempo カラー",
-          "tariff_hc_start": "オフピーク開始時刻（標準 22:00）",
-          "tariff_hc_end": "オフピーク終了時刻（標準 06:00）",
-          "tariff_tempo_blue_hc": "青 オフピーク単価 (kWh)",
-          "tariff_tempo_blue_hp": "青 ピーク単価 (kWh)",
-          "tariff_tempo_white_hc": "白 オフピーク単価 (kWh)",
-          "tariff_tempo_white_hp": "白 ピーク単価 (kWh)",
-          "tariff_tempo_red_hc": "赤 オフピーク単価 (kWh)",
-          "tariff_tempo_red_hp": "赤 ピーク単価 (kWh)"
+          "tariff_hc_start": "オフピーク開始時刻",
+          "tariff_hc_end": "オフピーク終了時刻",
+          "tariff_tempo_blue_hc": "青の日 — オフピーク",
+          "tariff_tempo_blue_hp": "青の日 — ピーク",
+          "tariff_tempo_white_hc": "白の日 — オフピーク",
+          "tariff_tempo_white_hp": "白の日 — ピーク",
+          "tariff_tempo_red_hc": "赤の日 — オフピーク",
+          "tariff_tempo_red_hp": "赤の日 — ピーク"
+        },
+        "data_description": {
+          "tariff_currency": "料金センサーと推定コストに使用する通貨。",
+          "tariff_tempo_color_entity": "例：sensor.rte_tempo_couleur_actuelle（空欄の場合は下の既定色を使用）。",
+          "tariff_tempo_default_color": "エンティティ未指定または利用不可時に使用する予備カラー。",
+          "tariff_hc_start": "EDF Tempo 標準オフピーク開始：22:00。",
+          "tariff_hc_end": "EDF Tempo 標準オフピーク終了：06:00。",
+          "tariff_tempo_blue_hc": "青の日・オフピーク時の kWh 単価。",
+          "tariff_tempo_blue_hp": "青の日・ピーク時の kWh 単価。",
+          "tariff_tempo_white_hc": "白の日・オフピーク時の kWh 単価。",
+          "tariff_tempo_white_hp": "白の日・ピーク時の kWh 単価。",
+          "tariff_tempo_red_hc": "赤の日・オフピーク時の kWh 単価。",
+          "tariff_tempo_red_hp": "赤の日・ピーク時の kWh 単価。"
         }
       }
     },
@@ -754,6 +1011,24 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
         "blue": "青",
         "white": "白",
         "red": "赤"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "自動（Home Assistant）",
+        "dark": "ダーク",
+        "light": "ライト"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "自動（Home Assistant）",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },

@@ -992,7 +992,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.2";
+    return this._panel?.config?.version || this._data?.version || "1.3.3";
   }
 
   _renderSparkline(charger) {

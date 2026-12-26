@@ -37,6 +37,16 @@
           "show_diagnostics": "显示诊断视图",
           "dashboard_theme": "面板主题",
           "dashboard_language": "面板默认语言"
+        },
+        "data_description": {
+          "scan_interval": "Daze 云端轮询周期（30 至 300 秒）。",
+          "tariff_mode": "选择电价传感器与费用估算使用的电价来源。",
+          "show_dashboard": "在 Home Assistant 侧边栏显示 Daze Home 面板。",
+          "show_chart": "显示最近 5 分钟的实时功率曲线。",
+          "show_session_stats": "显示当前会话的电量、时长和预估费用。",
+          "show_diagnostics": "在面板中显示高级诊断标签页。",
+          "dashboard_theme": "浅色、深色或跟随 Home Assistant 自动主题。",
+          "dashboard_language": "面板和卡片的默认显示语言。"
         }
       },
       "tariff_fixed": {
@@ -45,6 +55,10 @@
         "data": {
           "tariff_currency": "货币",
           "tariff_fixed_price": "固定电价（每 kWh）"
+        },
+        "data_description": {
+          "tariff_currency": "电价传感器与费用历史记录中显示的货币。",
+          "tariff_fixed_price": "例如：0.2516。"
         }
       },
       "tariff_tou": {
@@ -52,13 +66,23 @@
         "description": "设置高峰时段 (HP) 与低谷时段 (HC) 电价及每日低谷时间段。",
         "data": {
           "tariff_currency": "货币",
-          "tariff_hp_price": "高峰电价 (HP) / kWh",
-          "tariff_hc_price": "低谷电价 (HC) / kWh",
+          "tariff_hp_price": "高峰电价 (HP)",
+          "tariff_hc_price": "低谷电价 (HC)",
           "tariff_hc_start": "低谷开始时间",
           "tariff_hc_end": "低谷结束时间",
           "tariff_hc2_enabled": "启用第二段低谷时间",
           "tariff_hc2_start": "第二段低谷开始",
           "tariff_hc2_end": "第二段低谷结束"
+        },
+        "data_description": {
+          "tariff_currency": "应用于电价传感器及预估费用的货币。",
+          "tariff_hp_price": "非低谷时段的每 kWh 电价。",
+          "tariff_hc_price": "低谷时段的优惠每 kWh 电价。",
+          "tariff_hc_start": "例如跨午夜夜间时段填 22:00。",
+          "tariff_hc_end": "例如次日早晨 06:00。",
+          "tariff_hc2_enabled": "若套餐包含日间第二段低谷时间请勾选。",
+          "tariff_hc2_start": "第二段低谷开始时间（如 12:30）。",
+          "tariff_hc2_end": "第二段低谷结束时间（如 14:30）。"
         }
       },
       "tariff_tempo": {
@@ -68,14 +92,27 @@
           "tariff_currency": "货币",
           "tariff_tempo_color_entity": "Tempo 当日颜色实体（可选）",
           "tariff_tempo_default_color": "默认 Tempo 颜色",
-          "tariff_hc_start": "低谷开始时间（标准 22:00）",
-          "tariff_hc_end": "低谷结束时间（标准 06:00）",
-          "tariff_tempo_blue_hc": "蓝日低谷电价 (kWh)",
-          "tariff_tempo_blue_hp": "蓝日高峰电价 (kWh)",
-          "tariff_tempo_white_hc": "白日低谷电价 (kWh)",
-          "tariff_tempo_white_hp": "白日高峰电价 (kWh)",
-          "tariff_tempo_red_hc": "红日低谷电价 (kWh)",
-          "tariff_tempo_red_hp": "红日高峰电价 (kWh)"
+          "tariff_hc_start": "低谷开始时间",
+          "tariff_hc_end": "低谷结束时间",
+          "tariff_tempo_blue_hc": "蓝日 — 低谷电价",
+          "tariff_tempo_blue_hp": "蓝日 — 高峰电价",
+          "tariff_tempo_white_hc": "白日 — 低谷电价",
+          "tariff_tempo_white_hp": "白日 — 高峰电价",
+          "tariff_tempo_red_hc": "红日 — 低谷电价",
+          "tariff_tempo_red_hp": "红日 — 高峰电价"
+        },
+        "data_description": {
+          "tariff_currency": "应用于电价传感器及预估费用的货币。",
+          "tariff_tempo_color_entity": "例如 sensor.rte_tempo_couleur_actuelle，留空则使用下方默认颜色。",
+          "tariff_tempo_default_color": "未绑定实体或实体不可用时使用的兜底颜色。",
+          "tariff_hc_start": "EDF Tempo 标准低谷开始时间：22:00。",
+          "tariff_hc_end": "EDF Tempo 标准低谷结束时间：06:00。",
+          "tariff_tempo_blue_hc": "蓝日低谷时段每 kWh 单价。",
+          "tariff_tempo_blue_hp": "蓝日高峰时段每 kWh 单价。",
+          "tariff_tempo_white_hc": "白日低谷时段每 kWh 单价。",
+          "tariff_tempo_white_hp": "白日高峰时段每 kWh 单价。",
+          "tariff_tempo_red_hc": "红日低谷时段每 kWh 单价。",
+          "tariff_tempo_red_hp": "红日高峰时段每 kWh 单价。"
         }
       }
     },
@@ -97,6 +134,24 @@
         "blue": "蓝色",
         "white": "白色",
         "red": "红色"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "自动（Home Assistant）",
+        "dark": "深色",
+        "light": "浅色"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "自动（Home Assistant）",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },

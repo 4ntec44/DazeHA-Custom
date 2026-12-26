@@ -1052,7 +1052,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     "step": {
       "init": {
         "title": "Options Daze, tarif et tableau de bord",
-        "description": "Fréquence d'actualisation, tarif électrique personnalisé (Fixe, Heures Pleines / Creuses, Tempo EDF) et préférences du panneau.",
+        "description": "Fréquence d'actualisation, mode de tarification (API, Fixe, HP/HC, Tempo EDF) et préférences du panneau latéral.",
         "data": {
           "scan_interval": "Intervalle d'actualisation (secondes)",
           "tariff_mode": "Source du tarif électrique",
@@ -1062,6 +1062,16 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
           "show_diagnostics": "Afficher la vue diagnostics",
           "dashboard_theme": "Thème du panneau",
           "dashboard_language": "Langue par défaut du panneau"
+        },
+        "data_description": {
+          "scan_interval": "Délai entre deux interrogations du cloud Daze (entre 30 et 300 secondes).",
+          "tariff_mode": "Sélectionnez la source utilisée pour l'entité tarif et le calcul des coûts de recharge.",
+          "show_dashboard": "Affiche l'entrée Daze Home dans la barre latérale de Home Assistant.",
+          "show_chart": "Affiche la courbe de puissance des 5 dernières minutes.",
+          "show_session_stats": "Affiche énergie, durée et coût estimé de la session en cours.",
+          "show_diagnostics": "Affiche l'onglet Diagnostics avancés dans le panneau.",
+          "dashboard_theme": "Apparence claire, sombre ou automatique selon Home Assistant.",
+          "dashboard_language": "Langue d'affichage par défaut du panneau et de la carte."
         }
       },
       "tariff_fixed": {
@@ -1069,7 +1079,11 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
         "description": "Remplace le tarif issu de l'API Daze par un prix fixe saisi manuellement.",
         "data": {
           "tariff_currency": "Devise",
-          "tariff_fixed_price": "Prix fixe par kWh"
+          "tariff_fixed_price": "Prix fixe du kWh (TTC)"
+        },
+        "data_description": {
+          "tariff_currency": "Devise affichée sur l'entité tarif et dans l'historique des coûts.",
+          "tariff_fixed_price": "Exemple : 0,2516 pour le tarif Base réglementé."
         }
       },
       "tariff_tou": {
@@ -1077,30 +1091,53 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
         "description": "Indiquez vos tarifs HP et HC ainsi que les horaires d'application des Heures Creuses.",
         "data": {
           "tariff_currency": "Devise",
-          "tariff_hp_price": "Tarif Heures Pleines (HP) / kWh",
-          "tariff_hc_price": "Tarif Heures Creuses (HC) / kWh",
+          "tariff_hp_price": "Prix Heures Pleines (HP)",
+          "tariff_hc_price": "Prix Heures Creuses (HC)",
           "tariff_hc_start": "Début des Heures Creuses",
           "tariff_hc_end": "Fin des Heures Creuses",
-          "tariff_hc2_enabled": "Activer une deuxième plage d'Heures Creuses",
-          "tariff_hc2_start": "Début 2e plage HC",
-          "tariff_hc2_end": "Fin 2e plage HC"
+          "tariff_hc2_enabled": "Ajouter une 2e plage d'Heures Creuses",
+          "tariff_hc2_start": "Début de la 2e plage HC",
+          "tariff_hc2_end": "Fin de la 2e plage HC"
+        },
+        "data_description": {
+          "tariff_currency": "Devise appliquée au capteur tarif et aux coûts estimés.",
+          "tariff_hp_price": "Prix par kWh appliqué en dehors des plages d'Heures Creuses.",
+          "tariff_hc_price": "Prix réduit par kWh appliqué pendant les plages d'Heures Creuses.",
+          "tariff_hc_start": "Exemple : 22:00 pour une plage nocturne traversant minuit.",
+          "tariff_hc_end": "Exemple : 06:00 le lendemain matin.",
+          "tariff_hc2_enabled": "Activez si votre contrat Enedis dispose d'une seconde plage HC en journée.",
+          "tariff_hc2_start": "Heure de début de la 2e plage HC (ex. 12:30), si activée.",
+          "tariff_hc2_end": "Heure de fin de la 2e plage HC (ex. 14:30), si activée."
         }
       },
       "tariff_tempo": {
-        "title": "Tarif Tempo EDF",
-        "description": "Configurez les 6 tarifs Tempo (Bleu / Blanc / Rouge en HC et HP), les horaires HC et éventuellement l'entité couleur du jour (ex. RTE Tempo).",
+        "title": "Tarif EDF Tempo",
+        "description": "Configurez les 6 tarifs Tempo (Bleu / Blanc / Rouge en HC et HP), les horaires HC et éventuellement l'entité couleur du jour.",
         "data": {
           "tariff_currency": "Devise",
           "tariff_tempo_color_entity": "Entité couleur du jour Tempo (optionnel)",
           "tariff_tempo_default_color": "Couleur Tempo par défaut (repli)",
-          "tariff_hc_start": "Début Heures Creuses (standard 22:00)",
-          "tariff_hc_end": "Fin Heures Creuses (standard 06:00)",
-          "tariff_tempo_blue_hc": "Bleu Heures Creuses (kWh)",
-          "tariff_tempo_blue_hp": "Bleu Heures Pleines (kWh)",
-          "tariff_tempo_white_hc": "Blanc Heures Creuses (kWh)",
-          "tariff_tempo_white_hp": "Blanc Heures Pleines (kWh)",
-          "tariff_tempo_red_hc": "Rouge Heures Creuses (kWh)",
-          "tariff_tempo_red_hp": "Rouge Heures Pleines (kWh)"
+          "tariff_hc_start": "Début des Heures Creuses",
+          "tariff_hc_end": "Fin des Heures Creuses",
+          "tariff_tempo_blue_hc": "Jour Bleu — Heures Creuses",
+          "tariff_tempo_blue_hp": "Jour Bleu — Heures Pleines",
+          "tariff_tempo_white_hc": "Jour Blanc — Heures Creuses",
+          "tariff_tempo_white_hp": "Jour Blanc — Heures Pleines",
+          "tariff_tempo_red_hc": "Jour Rouge — Heures Creuses",
+          "tariff_tempo_red_hp": "Jour Rouge — Heures Pleines"
+        },
+        "data_description": {
+          "tariff_currency": "Devise appliquée au capteur tarif et aux coûts estimés.",
+          "tariff_tempo_color_entity": "Ex. sensor.rte_tempo_couleur_actuelle. Laissez vide pour piloter manuellement via la couleur ci-dessous.",
+          "tariff_tempo_default_color": "Couleur utilisée si aucune entité n'est liée ou si elle est indisponible.",
+          "tariff_hc_start": "Horaire standard EDF Tempo : 22:00.",
+          "tariff_hc_end": "Horaire standard EDF Tempo : 06:00.",
+          "tariff_tempo_blue_hc": "Prix par kWh en jour Bleu pendant les Heures Creuses.",
+          "tariff_tempo_blue_hp": "Prix par kWh en jour Bleu pendant les Heures Pleines.",
+          "tariff_tempo_white_hc": "Prix par kWh en jour Blanc pendant les Heures Creuses.",
+          "tariff_tempo_white_hp": "Prix par kWh en jour Blanc pendant les Heures Pleines.",
+          "tariff_tempo_red_hc": "Prix par kWh en jour Rouge pendant les Heures Creuses.",
+          "tariff_tempo_red_hp": "Prix par kWh en jour Rouge pendant les Heures Pleines."
         }
       }
     },
@@ -1122,6 +1159,24 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
         "blue": "Bleu",
         "white": "Blanc",
         "red": "Rouge"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "Automatique (Home Assistant)",
+        "dark": "Sombre",
+        "light": "Clair"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "Automatique (Home Assistant)",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },
@@ -1240,7 +1295,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), dépendances frontend/http/panel_custom et version 1.3.2.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), dépendances frontend/http/panel_custom et version 1.3.3.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
@@ -1252,7 +1307,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/Daze-Prev/issues",
   "requirements": [],
-  "version": "1.3.2"
+  "version": "1.3.3"
 }
 `,
   },
@@ -1308,7 +1363,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze-home"
-version = "1.3.2"
+version = "1.3.3"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"

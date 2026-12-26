@@ -37,6 +37,16 @@
           "show_diagnostics": "Mostra vista diagnostica",
           "dashboard_theme": "Tema pannello",
           "dashboard_language": "Lingua predefinita pannello"
+        },
+        "data_description": {
+          "scan_interval": "Intervallo tra gli aggiornamenti cloud Daze (da 30 a 300 secondi).",
+          "tariff_mode": "Scegli la fonte utilizzata per il sensore tariffa e la stima dei costi.",
+          "show_dashboard": "Mostra Daze Home nella barra laterale di Home Assistant.",
+          "show_chart": "Mostra il grafico della potenza degli ultimi 5 minuti.",
+          "show_session_stats": "Mostra energia, durata e costo stimato della sessione.",
+          "show_diagnostics": "Mostra la scheda Diagnostica avanzata.",
+          "dashboard_theme": "Tema chiaro, scuro o automatico di Home Assistant.",
+          "dashboard_language": "Lingua predefinita del pannello e della card."
         }
       },
       "tariff_fixed": {
@@ -45,6 +55,10 @@
         "data": {
           "tariff_currency": "Valuta",
           "tariff_fixed_price": "Prezzo fisso per kWh"
+        },
+        "data_description": {
+          "tariff_currency": "Valuta mostrata sul sensore tariffa e nello storico costi.",
+          "tariff_fixed_price": "Esempio: 0,2516 per una tariffa monoraria."
         }
       },
       "tariff_tou": {
@@ -52,13 +66,23 @@
         "description": "Configura i prezzi di punta e fuori punta con le relative fasce orarie.",
         "data": {
           "tariff_currency": "Valuta",
-          "tariff_hp_price": "Tariffa ore di punta (HP) / kWh",
-          "tariff_hc_price": "Tariffa ore fuori punta (HC) / kWh",
+          "tariff_hp_price": "Tariffa ore di punta (HP)",
+          "tariff_hc_price": "Tariffa ore fuori punta (HC)",
           "tariff_hc_start": "Inizio fascia fuori punta",
           "tariff_hc_end": "Fine fascia fuori punta",
           "tariff_hc2_enabled": "Attiva seconda fascia fuori punta",
           "tariff_hc2_start": "Inizio seconda fascia",
           "tariff_hc2_end": "Fine seconda fascia"
+        },
+        "data_description": {
+          "tariff_currency": "Valuta applicata al sensore tariffa e ai costi stimati.",
+          "tariff_hp_price": "Prezzo al kWh al di fuori delle fasce fuori punta.",
+          "tariff_hc_price": "Prezzo ridotto al kWh nelle fasce fuori punta.",
+          "tariff_hc_start": "Esempio: 22:00 per una fascia notturna.",
+          "tariff_hc_end": "Esempio: 06:00 del mattino successivo.",
+          "tariff_hc2_enabled": "Attiva se il contratto prevede una seconda fascia diurna.",
+          "tariff_hc2_start": "Ora di inizio della seconda fascia (es. 12:30).",
+          "tariff_hc2_end": "Ora di fine della seconda fascia (es. 14:30)."
         }
       },
       "tariff_tempo": {
@@ -68,14 +92,27 @@
           "tariff_currency": "Valuta",
           "tariff_tempo_color_entity": "Entità colore Tempo (opzionale)",
           "tariff_tempo_default_color": "Colore Tempo predefinito",
-          "tariff_hc_start": "Inizio fascia fuori punta (22:00)",
-          "tariff_hc_end": "Fine fascia fuori punta (06:00)",
-          "tariff_tempo_blue_hc": "Blu fuori punta (kWh)",
-          "tariff_tempo_blue_hp": "Blu ore di punta (kWh)",
-          "tariff_tempo_white_hc": "Bianco fuori punta (kWh)",
-          "tariff_tempo_white_hp": "Bianco ore di punta (kWh)",
-          "tariff_tempo_red_hc": "Rosso fuori punta (kWh)",
-          "tariff_tempo_red_hp": "Rosso ore di punta (kWh)"
+          "tariff_hc_start": "Inizio fascia fuori punta",
+          "tariff_hc_end": "Fine fascia fuori punta",
+          "tariff_tempo_blue_hc": "Giorno Blu — Fuori punta",
+          "tariff_tempo_blue_hp": "Giorno Blu — Punta",
+          "tariff_tempo_white_hc": "Giorno Bianco — Fuori punta",
+          "tariff_tempo_white_hp": "Giorno Bianco — Punta",
+          "tariff_tempo_red_hc": "Giorno Rosso — Fuori punta",
+          "tariff_tempo_red_hp": "Giorno Rosso — Punta"
+        },
+        "data_description": {
+          "tariff_currency": "Valuta applicata al sensore tariffa e ai costi stimati.",
+          "tariff_tempo_color_entity": "Es. sensor.rte_tempo_couleur_actuelle. Lascia vuoto per usare il colore manuale.",
+          "tariff_tempo_default_color": "Colore di riserva se nessuna entità è selezionata o disponibile.",
+          "tariff_hc_start": "Orario standard EDF Tempo: 22:00.",
+          "tariff_hc_end": "Orario standard EDF Tempo: 06:00.",
+          "tariff_tempo_blue_hc": "Prezzo kWh giorno Blu in fascia fuori punta.",
+          "tariff_tempo_blue_hp": "Prezzo kWh giorno Blu in fascia di punta.",
+          "tariff_tempo_white_hc": "Prezzo kWh giorno Bianco in fascia fuori punta.",
+          "tariff_tempo_white_hp": "Prezzo kWh giorno Bianco in fascia di punta.",
+          "tariff_tempo_red_hc": "Prezzo kWh giorno Rosso in fascia fuori punta.",
+          "tariff_tempo_red_hp": "Prezzo kWh giorno Rosso in fascia di punta."
         }
       }
     },
@@ -97,6 +134,24 @@
         "blue": "Blu",
         "white": "Bianco",
         "red": "Rosso"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "Automatico (Home Assistant)",
+        "dark": "Scuro",
+        "light": "Chiaro"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "Automatica (Home Assistant)",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },

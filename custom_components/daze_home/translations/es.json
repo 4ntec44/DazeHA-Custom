@@ -37,6 +37,16 @@
           "show_diagnostics": "Mostrar vista de diagnóstico",
           "dashboard_theme": "Tema del panel",
           "dashboard_language": "Idioma predeterminado del panel"
+        },
+        "data_description": {
+          "scan_interval": "Intervalo entre consultas a la nube de Daze (30 a 300 segundos).",
+          "tariff_mode": "Elige la fuente de precio para el sensor de tarifa y el cálculo de costos.",
+          "show_dashboard": "Muestra Daze Home en la barra lateral de Home Assistant.",
+          "show_chart": "Muestra el gráfico de potencia de los últimos 5 minutos.",
+          "show_session_stats": "Muestra energía, duración y costo estimado de la sesión.",
+          "show_diagnostics": "Muestra la pestaña de Diagnóstico avanzado.",
+          "dashboard_theme": "Apariencia clara, oscura o automática según Home Assistant.",
+          "dashboard_language": "Idioma predeterminado del panel y la tarjeta."
         }
       },
       "tariff_fixed": {
@@ -45,6 +55,10 @@
         "data": {
           "tariff_currency": "Moneda",
           "tariff_fixed_price": "Precio fijo por kWh"
+        },
+        "data_description": {
+          "tariff_currency": "Moneda mostrada en el sensor de tarifa y el historial de costos.",
+          "tariff_fixed_price": "Ejemplo: 0,2516 para una tarifa fija estándar."
         }
       },
       "tariff_tou": {
@@ -52,13 +66,23 @@
         "description": "Configura los precios de horas punta y horas valle junto con sus franjas horarias.",
         "data": {
           "tariff_currency": "Moneda",
-          "tariff_hp_price": "Precio hora punta (HP) / kWh",
-          "tariff_hc_price": "Precio hora valle (HC) / kWh",
+          "tariff_hp_price": "Precio hora punta (HP)",
+          "tariff_hc_price": "Precio hora valle (HC)",
           "tariff_hc_start": "Inicio de hora valle",
           "tariff_hc_end": "Fin de hora valle",
           "tariff_hc2_enabled": "Activar segunda franja valle",
           "tariff_hc2_start": "Inicio segunda franja",
           "tariff_hc2_end": "Fin segunda franja"
+        },
+        "data_description": {
+          "tariff_currency": "Moneda aplicada al sensor de tarifa y a los costos estimados.",
+          "tariff_hp_price": "Precio por kWh fuera de las franjas de hora valle.",
+          "tariff_hc_price": "Precio reducido por kWh durante las franjas de hora valle.",
+          "tariff_hc_start": "Ejemplo: 22:00 para una franja nocturna que cruza medianoche.",
+          "tariff_hc_end": "Ejemplo: 06:00 de la mañana siguiente.",
+          "tariff_hc2_enabled": "Actívalo si tu tarifa incluye una segunda franja valle diurna.",
+          "tariff_hc2_start": "Hora de inicio de la 2.ª franja valle (ej. 12:30).",
+          "tariff_hc2_end": "Hora de fin de la 2.ª franja valle (ej. 14:30)."
         }
       },
       "tariff_tempo": {
@@ -68,14 +92,27 @@
           "tariff_currency": "Moneda",
           "tariff_tempo_color_entity": "Entidad de color Tempo (opcional)",
           "tariff_tempo_default_color": "Color Tempo predeterminado",
-          "tariff_hc_start": "Inicio hora valle (22:00)",
-          "tariff_hc_end": "Fin hora valle (06:00)",
-          "tariff_tempo_blue_hc": "Azul valle (kWh)",
-          "tariff_tempo_blue_hp": "Azul punta (kWh)",
-          "tariff_tempo_white_hc": "Blanco valle (kWh)",
-          "tariff_tempo_white_hp": "Blanco punta (kWh)",
-          "tariff_tempo_red_hc": "Rojo valle (kWh)",
-          "tariff_tempo_red_hp": "Rojo punta (kWh)"
+          "tariff_hc_start": "Inicio hora valle",
+          "tariff_hc_end": "Fin hora valle",
+          "tariff_tempo_blue_hc": "Día Azul — Valle",
+          "tariff_tempo_blue_hp": "Día Azul — Punta",
+          "tariff_tempo_white_hc": "Día Blanco — Valle",
+          "tariff_tempo_white_hp": "Día Blanco — Punta",
+          "tariff_tempo_red_hc": "Día Rojo — Valle",
+          "tariff_tempo_red_hp": "Día Rojo — Punta"
+        },
+        "data_description": {
+          "tariff_currency": "Moneda aplicada al sensor de tarifa y a los costos estimados.",
+          "tariff_tempo_color_entity": "Ej. sensor.rte_tempo_couleur_actuelle. Déjalo vacío para usar el color predeterminado.",
+          "tariff_tempo_default_color": "Color usado si no hay entidad configurada o no está disponible.",
+          "tariff_hc_start": "Horario estándar EDF Tempo: 22:00.",
+          "tariff_hc_end": "Horario estándar EDF Tempo: 06:00.",
+          "tariff_tempo_blue_hc": "Precio kWh en día Azul durante hora valle.",
+          "tariff_tempo_blue_hp": "Precio kWh en día Azul durante hora punta.",
+          "tariff_tempo_white_hc": "Precio kWh en día Blanco durante hora valle.",
+          "tariff_tempo_white_hp": "Precio kWh en día Blanco durante hora punta.",
+          "tariff_tempo_red_hc": "Precio kWh en día Rojo durante hora valle.",
+          "tariff_tempo_red_hp": "Precio kWh en día Rojo durante hora punta."
         }
       }
     },
@@ -97,6 +134,24 @@
         "blue": "Azul",
         "white": "Blanco",
         "red": "Rojo"
+      }
+    },
+    "dashboard_theme": {
+      "options": {
+        "auto": "Automático (Home Assistant)",
+        "dark": "Oscuro",
+        "light": "Claro"
+      }
+    },
+    "dashboard_language": {
+      "options": {
+        "auto": "Automático (Home Assistant)",
+        "fr": "Français",
+        "en": "English",
+        "it": "Italiano",
+        "es": "Español",
+        "zh": "简体中文",
+        "ja": "日本語"
       }
     }
   },

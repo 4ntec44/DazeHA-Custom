@@ -73,5 +73,5 @@ export async function downloadComponentZip(): Promise<void> {
   }
 
   const blob = await zip.generateAsync({ type: 'blob' });
-  triggerDownload(blob, 'daze-home-v1.3.2.zip');
+  triggerDownload(blob, 'daze-home-v1.3.3.zip');
 }

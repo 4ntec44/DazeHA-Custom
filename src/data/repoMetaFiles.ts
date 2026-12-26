@@ -18,11 +18,11 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.2 (sans arborescence).',
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.3 (sans arborescence).',
     content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.2-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.3-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
@@ -104,11 +104,11 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE).
     path: 'DOCUMENTATION.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.2 (architecture, tarification personnalisée, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
-    content: `# Documentation complète — Daze Home (v1.3.2)
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.3 (architecture, tarification personnalisée, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.3.3)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : \`daze_home\` · Version : \`1.3.2\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+> Domaine : \`daze_home\` · Version : \`1.3.3\` · Classe IoT : \`cloud_polling\` · Licence : MIT
 
 ---
 
@@ -497,9 +497,16 @@ C’est un comportement natif de la Dazebox : utilisez le bouton **Reprendre la 
 ### Erreur de connexion ou demande de ré-authentification fréquente
 Vérifiez la stabilité réseau vers \`cognito-idp.eu-central-1.amazonaws.com\` et \`webapi.dazeservice.com\`. Vous pouvez augmenter \`scan_interval\` (ex. \`90\` ou \`120\` s) dans les options pour limiter les requêtes cloud.
 
+### Des clés techniques (\`tariff_currency\`, \`tariff_hp_price\`) apparaissent dans les options après mise à jour
+Home Assistant met en cache les fichiers \`translations/*.json\` côté serveur et navigateur. Effectuez un **redémarrage complet** de Home Assistant puis un rechargement forcé du navigateur (\`Ctrl+F5\` / \`Cmd+Shift+R\`) pour afficher les libellés et descriptions en français.
+
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.3 — Libellés conviviaux, aides contextuelles et sélecteurs enrichis
+- Ajout des descriptions d’aide (\`data_description\`) sur l’ensemble des champs des 4 étapes d’options (\`init\`, \`tariff_fixed\`, \`tariff_tou\`, \`tariff_tempo\`) dans les 6 langues (\`fr\`, \`en\`, \`it\`, \`es\`, \`zh-Hans\`, \`ja\`).
+- Amélioration des sélecteurs dans \`config_flow.py\` : affichage explicite de \`/kWh\` dans les champs de prix, libellés de devises enrichis (\`EUR (€)\`, \`GBP (£)\`, etc.) et sélecteurs traduits pour le thème et la langue du panneau.
 
 ### v1.3.2 — Correctif sélecteur numérique de prix (\`config_flow\`)
 - Correction de l’import de \`config_flow.py\` sous Home Assistant (\`probatio\` / \`NumberSelector\`) en remplaçant \`step=0.0001\` par \`step="any"\` sur \`PRICE_SELECTOR\`, permettant la saisie libre des prix à 4 décimales sans erreur de validation.
