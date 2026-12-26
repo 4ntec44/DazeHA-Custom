@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.3)
+# Documentation complète — Daze Home (v1.3.4)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.3` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.4` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -396,6 +396,10 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.4 — Menu Home Assistant rétabli en vue mobile
+- Ajout du bouton menu hamburger natif (`hass-toggle-menu`) dans l’en-tête du panneau `daze-home-panel.js` en vue mobile / écran étroit (`narrow`, `max-width: 870px`) ou lorsque la barre latérale est masquée (`dockedSidebar === "always_hidden"`), permettant de rouvrir le tiroir Home Assistant et de changer de tableau de bord depuis un smartphone ou l’application Companion.
+- Adaptation de la barre d’en-tête mobile (`env(safe-area-inset-top)` et défilement horizontal des onglets sur petits écrans).
 
 ### v1.3.3 — Libellés conviviaux, aides contextuelles et sélecteurs enrichis
 - Ajout des descriptions d’aide (`data_description`) sur l’ensemble des champs des 4 étapes d’options (`init`, `tariff_fixed`, `tariff_tou`, `tariff_tempo`) dans les 6 langues (`fr`, `en`, `it`, `es`, `zh-Hans`, `ja`).

@@ -98,7 +98,8 @@ const DAZE_HOME_I18N = {
     "theme": "Thème",
     "preferences_note": "Modifiez ces préférences dans Paramètres → Appareils et services → Daze Home → Configurer. Aucun YAML requis.",
     "no_entities": "Aucune borne Daze Home détectée. Configurez d’abord votre compte dans Paramètres → Appareils et services.",
-    "connecting": "Connexion à Daze Home…"
+    "connecting": "Connexion à Daze Home…",
+    "menu": "Menu"
   },
   "en": {
     "overview": "Overview",
@@ -199,7 +200,8 @@ const DAZE_HOME_I18N = {
     "theme": "Theme",
     "preferences_note": "Change these preferences in Settings → Devices & services → Daze Home → Configure. No YAML required.",
     "no_entities": "No Daze Home chargers detected. Configure your account first in Settings → Devices & services.",
-    "connecting": "Connecting to Daze Home…"
+    "connecting": "Connecting to Daze Home…",
+    "menu": "Menu"
   },
   "it": {
     "overview": "Panoramica",
@@ -300,7 +302,8 @@ const DAZE_HOME_I18N = {
     "theme": "Tema",
     "preferences_note": "Modifica queste preferenze in Impostazioni → Dispositivi e servizi → Daze Home → Configura. Nessun YAML richiesto.",
     "no_entities": "Nessuna wallbox Daze Home rilevata. Configura prima il tuo account in Impostazioni → Dispositivi e servizi.",
-    "connecting": "Connessione a Daze Home…"
+    "connecting": "Connessione a Daze Home…",
+    "menu": "Menu"
   },
   "es": {
     "overview": "Resumen",
@@ -401,7 +404,8 @@ const DAZE_HOME_I18N = {
     "theme": "Tema",
     "preferences_note": "Cambia estas preferencias en Ajustes → Dispositivos y servicios → Daze Home → Configurar. No requiere YAML.",
     "no_entities": "No se detectaron cargadores Daze Home. Configura primero tu cuenta en Ajustes → Dispositivos y servicios.",
-    "connecting": "Conectando a Daze Home…"
+    "connecting": "Conectando a Daze Home…",
+    "menu": "Menú"
   },
   "zh": {
     "overview": "概览",
@@ -502,7 +506,8 @@ const DAZE_HOME_I18N = {
     "theme": "主题",
     "preferences_note": "可在 设置 → 设备与服务 → Daze Home → 配置 中修改这些偏好，无需 YAML。",
     "no_entities": "未检测到 Daze Home 充电桩，请先在 设置 → 设备与服务 中配置账户。",
-    "connecting": "正在连接 Daze Home…"
+    "connecting": "正在连接 Daze Home…",
+    "menu": "菜单"
   },
   "ja": {
     "overview": "概要",
@@ -603,7 +608,8 @@ const DAZE_HOME_I18N = {
     "theme": "テーマ",
     "preferences_note": "これらの設定は「設定 → デバイスとサービス → Daze Home → 設定」から YAML なしで変更できます。",
     "no_entities": "Daze Home の充電器が検出されませんでした。先に「設定 → デバイスとサービス」で設定してください。",
-    "connecting": "Daze Home に接続中…"
+    "connecting": "Daze Home に接続中…",
+    "menu": "メニュー"
   }
 };
 const DAZE_HOME_LANG_KEY = "daze-home-language";
@@ -647,6 +653,7 @@ class DazeHomePanel extends HTMLElement {
     this._sampleTimer = null;
     this._langOverride = this._readSavedLang();
     this._themeOverride = null;
+    this._narrow = false;
   }
 
   connectedCallback() {
@@ -672,6 +679,7 @@ class DazeHomePanel extends HTMLElement {
 
   set hass(hass) {
     const prevConn = this._hass?.connection;
+    const prevDocked = this._hass?.dockedSidebar;
     this._hass = hass;
     if (prevConn !== hass?.connection) {
       if (typeof this._unsub === "function") {
@@ -679,8 +687,18 @@ class DazeHomePanel extends HTMLElement {
         this._unsub = null;
       }
       this._ensureSubscribed();
-    } else if (this.isConnected && !this._data) {
+    } else if (this.isConnected && (!this._data || prevDocked !== hass?.dockedSidebar)) {
       this._render();
+    }
+  }
+
+  set narrow(value) {
+    const next = Boolean(value);
+    if (this._narrow !== next) {
+      this._narrow = next;
+      if (this.isConnected) {
+        this._render();
+      }
     }
   }
 
@@ -992,7 +1010,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.3";
+    return this._panel?.config?.version || this._data?.version || "1.3.4";
   }
 
   _renderSparkline(charger) {
@@ -1466,15 +1484,18 @@ class DazeHomePanel extends HTMLElement {
         font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       * { box-sizing: border-box; }
-      .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
-      .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-      .brand { display: flex; align-items: center; gap: 12px; }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 20px 48px; display: flex; flex-direction: column; gap: 20px; }
+      .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .menu-btn { display: none; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; flex-shrink: 0; transition: background .15s, border-color .15s; }
+      .menu-btn:hover { background: var(--surface-2); border-color: var(--accent); }
+      .menu-btn.visible { display: inline-flex; }
       .brand-logo { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
       .brand-logo img, .brand-logo svg { width: 100%; height: 100%; object-fit: cover; display: block; }
       .brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
       .brand-sub { font-size: 12px; color: var(--muted); }
-      .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-      .seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 10px; }
+      .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 100%; }
+      .seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 10px; max-width: 100%; overflow-x: auto; }
       .seg-btn { border: 0; background: transparent; color: var(--muted); font: 600 12px/1 inherit; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
       .seg-btn:hover { color: var(--text); }
       .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
@@ -1559,7 +1580,11 @@ class DazeHomePanel extends HTMLElement {
       .note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
       .toast { position: fixed; bottom: 20px; right: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(15,23,42,.18); z-index: 99; }
       .footer { padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+      @media (max-width: 870px) {
+        .menu-btn { display: inline-flex; }
+      }
       @media (max-width: 820px) {
+        .wrap { padding: max(14px, env(safe-area-inset-top)) 14px 40px; gap: 16px; }
         .hero-card { grid-template-columns: 1fr; }
         .hero-gauge { justify-self: center; }
         .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1570,6 +1595,20 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _bindEvents() {
+    const menuBtn = this.shadowRoot.getElementById("ha-menu-btn");
+    if (menuBtn) {
+      menuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.dispatchEvent(
+          new CustomEvent("hass-toggle-menu", {
+            bubbles: true,
+            composed: true,
+            detail: {},
+          })
+        );
+      });
+    }
+
     this.shadowRoot.querySelectorAll("[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const next = btn.getAttribute("data-tab");
@@ -1680,11 +1719,22 @@ class DazeHomePanel extends HTMLElement {
       ["info", this._tr("info")],
     ];
 
+    const showMenuBtn = Boolean(
+      this._narrow || this._hass?.dockedSidebar === "always_hidden"
+    );
+
     this.shadowRoot.innerHTML = `
       <style>${this._styles(dark)}</style>
       <div class="wrap">
         <header class="topbar">
           <div class="brand">
+            <button type="button" class="menu-btn ${showMenuBtn ? "visible" : ""}" id="ha-menu-btn" aria-label="${this._esc(this._tr("menu"))}" title="${this._esc(this._tr("menu"))}">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+              </svg>
+            </button>
             <div class="brand-logo">
               <img src="/daze_home_static/brand/${iconFile}" alt="Daze Home" data-brand-img="1" />
             </div>
