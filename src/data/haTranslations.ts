@@ -3,7 +3,7 @@ import type { FixedFile } from './fixedCoreFiles';
 export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   {
     id: 'translations/en.json',
-    path: 'custom_components/daze/translations/en.json',
+    path: 'custom_components/daze_home/translations/en.json',
     language: 'json',
     status: 'modified',
     summary: 'Traduction anglaise complète incluant les nouveaux binary_sensor et les options du tableau de bord intégré.',
@@ -105,7 +105,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   },
   {
     id: 'translations/it.json',
-    path: 'custom_components/daze/translations/it.json',
+    path: 'custom_components/daze_home/translations/it.json',
     language: 'json',
     status: 'modified',
     summary: 'Traduction italienne complétée avec les nouveaux binary_sensor et les préférences du panneau.',
@@ -207,7 +207,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   },
   {
     id: 'translations/es.json',
-    path: 'custom_components/daze/translations/es.json',
+    path: 'custom_components/daze_home/translations/es.json',
     language: 'json',
     status: 'modified',
     summary: 'Traduction espagnole complétée avec les nouveaux binary_sensor et les options du tableau de bord.',
@@ -309,7 +309,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   },
   {
     id: 'translations/zh-Hans.json',
-    path: 'custom_components/daze/translations/zh-Hans.json',
+    path: 'custom_components/daze_home/translations/zh-Hans.json',
     language: 'json',
     status: 'added',
     summary: 'Traduction chinoise simplifiée (zh-Hans) pour la configuration, les options du panneau et toutes les entités.',
@@ -411,7 +411,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   },
   {
     id: 'translations/ja.json',
-    path: 'custom_components/daze/translations/ja.json',
+    path: 'custom_components/daze_home/translations/ja.json',
     language: 'json',
     status: 'added',
     summary: 'Traduction japonaise (ja) pour la configuration, les options du panneau et toutes les entités.',

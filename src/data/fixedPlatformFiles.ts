@@ -3,7 +3,7 @@ import type { FixedFile } from './fixedCoreFiles';
 export const PLATFORM_FIXED_FILES: FixedFile[] = [
   {
     id: 'switch.py',
-    path: 'custom_components/daze/switch.py',
+    path: 'custom_components/daze_home/switch.py',
     language: 'python',
     status: 'modified',
     summary: 'Timer async_call_later pour expiration propre de l’état optimiste (annulé à l’unload) et conversion des erreurs réseau en HomeAssistantError.',
@@ -162,7 +162,7 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
   },
   {
     id: 'button.py',
-    path: 'custom_components/daze/button.py',
+    path: 'custom_components/daze_home/button.py',
     language: 'python',
     status: 'modified',
     summary: 'Utilisation de entry.runtime_data et conversion propre de DazeCannotConnectError en HomeAssistantError.',
@@ -270,7 +270,7 @@ class DazeChargeButton(DazeSocketEntity, ButtonEntity):
   },
   {
     id: 'binary_sensor.py',
-    path: 'custom_components/daze/binary_sensor.py',
+    path: 'custom_components/daze_home/binary_sensor.py',
     language: 'python',
     status: 'added',
     summary: 'Nouvelle plateforme exploitant les indicateurs déjà retournés par l’API Daze : charge active, pause, pause programmée, tarif intelligent, erreur, connectivité, mode éco, DPM et PV.',
@@ -494,7 +494,7 @@ class DazeNetworkBinarySensor(DazeNetworkEntity, BinarySensorEntity):
   },
   {
     id: 'sensor.py',
-    path: 'custom_components/daze/sensor.py',
+    path: 'custom_components/daze_home/sensor.py',
     language: 'python',
     status: 'modified',
     summary: 'Ajout des gardes nulles, unité EUR/kWh sur DazeNetworkTariffSensor, capteur session_energy_remote (remoteInfo.deliveredEnergyAsWattHour) et entry.runtime_data.',
@@ -933,7 +933,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
   },
   {
     id: 'translations/fr.json',
-    path: 'custom_components/daze/translations/fr.json',
+    path: 'custom_components/daze_home/translations/fr.json',
     language: 'json',
     status: 'added',
     summary: 'Traduction française complète de la configuration, des options, des capteurs, des nouveaux binary_sensor, des boutons et de l’interrupteur.',
@@ -1096,14 +1096,14 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
   },
   {
     id: 'manifest.json',
-    path: 'custom_components/daze/manifest.json',
+    path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Ordre strict hassfest (domain, name, puis clés alphabétiques), dépendances frontend/http/panel_custom et version 0.5.1.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), dépendances frontend/http/panel_custom et version 0.6.0.',
     content: `{
-  "domain": "daze",
-  "name": "Daze",
-  "codeowners": ["@4ntec44", "@rdndnl", "@fabiovit"],
+  "domain": "daze_home",
+  "name": "Daze Home",
+  "codeowners": ["@4ntec44"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom"],
   "documentation": "https://github.com/4ntec44/Daze-Prev",
@@ -1111,13 +1111,13 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/Daze-Prev/issues",
   "requirements": [],
-  "version": "0.5.1"
+  "version": "0.6.0"
 }
 `,
   },
   {
     id: 'icons.json',
-    path: 'custom_components/daze/icons.json',
+    path: 'custom_components/daze_home/icons.json',
     language: 'json',
     status: 'modified',
     summary: 'Ajout des icônes MDI pour la nouvelle plateforme binary_sensor.',
@@ -1153,7 +1153,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     status: 'modified',
     summary: 'Alignement de la version minimale Home Assistant sur 2024.12.0 (OptionsFlow moderne).',
     content: `{
-  "name": "Daze",
+  "name": "Daze Home",
   "render_readme": true,
   "homeassistant": "2024.12.0"
 }
@@ -1166,8 +1166,8 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     status: 'modified',
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
-name = "daze"
-version = "0.5.1"
+name = "daze-home"
+version = "0.6.0"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"

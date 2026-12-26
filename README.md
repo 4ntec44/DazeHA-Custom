@@ -3,7 +3,7 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Intégration personnalisée Home Assistant pour piloter les bornes de recharge **DAZE (Dazebox Home)** avec le tableau de bord latéral intégré (issu de `DazeDashboard-Prev`).
+Intégration personnalisée Home Assistant pour piloter les bornes de recharge **DAZE (Dazebox Home)** avec le tableau de bord latéral intégré.
 
 ## Fonctionnalités
 
@@ -20,11 +20,16 @@ Intégration personnalisée Home Assistant pour piloter les bornes de recharge *
 .
 ├── .github/workflows/validate.yml
 ├── custom_components/
-│   └── daze/
+│   └── daze_home/
 │       ├── __init__.py
 │       ├── api.py
 │       ├── auth.py
 │       ├── binary_sensor.py
+│       ├── brand/
+│       │   ├── icon.png
+│       │   ├── icon@2x.png
+│       │   ├── logo.png
+│       │   └── logo@2x.png
 │       ├── button.py
 │       ├── config_flow.py
 │       ├── const.py
@@ -33,7 +38,7 @@ Intégration personnalisée Home Assistant pour piloter les bornes de recharge *
 │       ├── entity_map.py
 │       ├── exceptions.py
 │       ├── frontend/
-│       │   └── daze-dashboard-panel.js
+│       │   └── daze-home-panel.js
 │       ├── icons.json
 │       ├── manifest.json
 │       ├── models.py
@@ -57,19 +62,17 @@ Intégration personnalisée Home Assistant pour piloter les bornes de recharge *
 ## Installation
 
 ### Via HACS (dépôt personnalisé)
-1. HACS → menu `⋮` → **Dépôts personnalisés**.
-2. Ajouter l’URL du dépôt GitHub avec la catégorie **Intégration**.
-3. Installer **Daze** puis redémarrer Home Assistant.
+1. Si une autre intégration utilisant le dossier `custom_components/daze` est déjà installée, supprimez-la dans HACS, effacez `/config/custom_components/daze_home` puis redémarrez Home Assistant.
+2. HACS → menu `⋮` → **Dépôts personnalisés**.
+3. Ajouter `https://github.com/4ntec44/Daze-Prev` avec la catégorie **Intégration**.
+4. Installer **Daze** puis redémarrer Home Assistant.
 
 ### Manuelle
-1. Copier `custom_components/daze` dans `/config/custom_components/daze`.
+1. Copier `custom_components/daze` dans `/config/custom_components/daze_home`.
 2. Redémarrer Home Assistant.
 
 ## Configuration
 **Paramètres → Appareils et services → Ajouter une intégration → Daze**, puis saisir vos identifiants `webportal.dazeservice.com`.
-
-## Remerciements
-Basé sur [4ntec44/Daze-Prev](https://github.com/4ntec44/Daze-Prev) (fork de `rdndnl/ha-daze`) et [4ntec44/DazeDashboard-Prev](https://github.com/4ntec44/DazeDashboard-Prev) (par `@fabiovit`).
 
 ## Licence
 MIT — voir [LICENSE](LICENSE).

@@ -17,9 +17,9 @@ export interface AuditFinding {
 
 export const REPO_META = {
   url: 'https://github.com/4ntec44/Daze-Prev',
-  domain: 'daze',
+  domain: 'daze_home',
   versionOriginal: '0.3.1',
-  versionProposed: '0.5.1',
+  versionProposed: '0.6.0',
   commit: '0a0b179',
   haMinOriginal: '2024.1.0',
   haMinProposed: '2024.12.0',
@@ -33,7 +33,7 @@ export const AUDIT_FINDINGS: AuditFinding[] = [
   {
     id: 'auth-lock',
     title: 'Condition de course lors du renouvellement du token Cognito',
-    file: 'custom_components/daze/auth.py',
+    file: 'custom_components/daze_home/auth.py',
     lineRange: 'L233–L249',
     severity: 'critical',
     category: 'Fiabilité & API',
@@ -80,7 +80,7 @@ async def async_refresh(self, failed_token: str | None = None) -> TokenSet:
   {
     id: 'password-storage',
     title: 'Stockage du mot de passe en clair alors qu’il n’est jamais relu',
-    file: 'custom_components/daze/config_flow.py',
+    file: 'custom_components/daze_home/config_flow.py',
     lineRange: 'L81–L88, L116–L123',
     severity: 'critical',
     category: 'Sécurité',
@@ -117,7 +117,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bo
   {
     id: 'options-flow-reauth',
     title: 'OptionsFlow déprécié (HA 2024.12+) et reauth sans filet d’erreur',
-    file: 'custom_components/daze/config_flow.py',
+    file: 'custom_components/daze_home/config_flow.py',
     lineRange: 'L98–L142',
     severity: 'critical',
     category: 'Compatibilité HA',
@@ -151,7 +151,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bo
   {
     id: 'api-json-encoding',
     title: 'Décodage JSON non protégé et encodage d’URL incomplet',
-    file: 'custom_components/daze/api.py',
+    file: 'custom_components/daze_home/api.py',
     lineRange: 'L77–L78, L100–L162',
     severity: 'important',
     category: 'Fiabilité & API',
@@ -183,7 +183,7 @@ return payload.get("data") if isinstance(payload, dict) else None`,
   {
     id: 'coordinator-partial-failure',
     title: 'Une erreur sur une seule prise rend toute l’intégration unavailable',
-    file: 'custom_components/daze/coordinator.py',
+    file: 'custom_components/daze_home/coordinator.py',
     lineRange: 'L84–L121',
     severity: 'important',
     category: 'Résilience',
@@ -212,7 +212,7 @@ for result in results:
   {
     id: 'switch-optimistic-errors',
     title: 'Expiration optimiste non planifiée et erreurs de commande brutes',
-    file: 'custom_components/daze/switch.py · button.py',
+    file: 'custom_components/daze_home/switch.py · button.py',
     lineRange: 'switch.py L88–L131 · button.py L70–L75',
     severity: 'important',
     category: 'Contrôle borne',
@@ -243,7 +243,7 @@ for result in results:
   {
     id: 'sensor-energy-tariff-guards',
     title: 'Garde null manquante, tarif sans unité et énergie de session',
-    file: 'custom_components/daze/sensor.py · entity.py',
+    file: 'custom_components/daze_home/sensor.py · entity.py',
     lineRange: 'entity.py L55–L57 · sensor.py L94–L101, L372–L407',
     severity: 'important',
     category: 'Capteurs HA',
@@ -277,7 +277,7 @@ for result in results:
   {
     id: 'binary-sensors-new-fields',
     title: 'Données API déjà récupérées mais non exposées (binary_sensor)',
-    file: 'custom_components/daze/binary_sensor.py (nouveau)',
+    file: 'custom_components/daze_home/binary_sensor.py (nouveau)',
     lineRange: 'models.py · remote_info_charging.json',
     severity: 'enhancement',
     category: 'Fonctionnalités',
@@ -311,7 +311,7 @@ PLATFORMS: list[Platform] = [
   {
     id: 'runtime-data-modern-ha',
     title: 'Migration de hass.data[DOMAIN] vers entry.runtime_data',
-    file: 'custom_components/daze/__init__.py',
+    file: 'custom_components/daze_home/__init__.py',
     lineRange: 'L44, L79–L82',
     severity: 'enhancement',
     category: 'Architecture HA',
@@ -341,27 +341,31 @@ return True`,
     severity: 'enhancement',
     category: 'Intégration FR & HACS',
     summary:
-      'Seules les traductions en, es et it existent. Le README affirme toujours que la borne est en lecture seule alors que switch.py et button.py sont actifs. manifest.json pointe encore vers rdndnl/ha-daze.',
+      'Seules les traductions en, es et it étaient présentes à l’origine. Le README affirmait toujours que la borne était en lecture seule alors que switch.py et button.py sont actifs, et manifest.json référençait encore l’ancien dépôt amont.',
     impact:
-      'Interface entièrement en anglais pour un utilisateur francophone, confusion sur les capacités de pilotage et liens d’issues/docs pointant vers l’ancien dépôt.',
+      'Interface entièrement en anglais pour un utilisateur francophone, confusion sur les capacités de pilotage et risque de conflit ou de liens obsolètes lors du déploiement HACS.',
     fixSummary:
-      'Ajout d’un fichier translations/fr.json complet couvrant la configuration, les options, tous les capteurs, capteurs binaires, boutons et interrupteur, plus mise à jour cohérente de manifest.json.',
-    beforeCode: `custom_components/daze/translations/
+      'Ajout des traductions complètes en 6 langues (fr, en, it, es, zh-Hans, ja), suppression de toute référence à des dépôts tiers dans manifest.json et README.md, et alignement sur 4ntec44/Daze-Prev.',
+    beforeCode: `custom_components/daze_home/translations/
 ├── en.json
 ├── es.json
 └── it.json
-# manquant : fr.json
+# manquants : fr.json, ja.json, zh-Hans.json
 
-"documentation": "https://github.com/rdndnl/ha-daze",
+"codeowners": ["@ancien-mainteneur"],
+"documentation": "https://github.com/ancien-depot",
 "version": "0.3.1"`,
-    afterCode: `custom_components/daze/translations/
+    afterCode: `custom_components/daze_home/translations/
 ├── en.json
 ├── es.json
-├── fr.json  # ← ajouté (100% des entités & erreurs)
-└── it.json
+├── fr.json
+├── it.json
+├── ja.json
+└── zh-Hans.json
 
+"codeowners": ["@4ntec44"],
 "documentation": "https://github.com/4ntec44/Daze-Prev",
-"version": "0.4.0"`,
+"version": "0.6.0"`,
     targetFileId: 'translations/fr.json',
   },
 ];

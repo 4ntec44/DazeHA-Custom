@@ -6,8 +6,8 @@ from datetime import timedelta
 
 import aiohttp
 
-DOMAIN = "daze"
-VERSION = "0.5.1"
+DOMAIN = "daze_home"
+VERSION = "0.6.0"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -27,12 +27,12 @@ MAX_CONCURRENT_SOCKET_REQUESTS = 5
 TOKEN_REFRESH_LEEWAY_SECONDS = 300
 
 # --- Panneau latéral DAZE Dashboard intégré ---
-PANEL_URL = "daze-dashboard"
-PANEL_TITLE = "DAZE"
+PANEL_URL = "daze-home"
+PANEL_TITLE = "Daze Home"
 PANEL_ICON = "mdi:ev-station"
-PANEL_COMPONENT = "daze-dashboard-panel"
-STATIC_URL = "/daze_static"
-FRONTEND_FILE = "daze-dashboard-panel.js"
+PANEL_COMPONENT = "daze-home-panel"
+STATIC_URL = "/daze_home_static"
+FRONTEND_FILE = "daze-home-panel.js"
 
 OPTION_SHOW_DASHBOARD = "show_dashboard"
 OPTION_SHOW_CHART = "show_chart"

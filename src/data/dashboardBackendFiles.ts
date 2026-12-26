@@ -3,10 +3,10 @@ import type { FixedFile } from './fixedCoreFiles';
 export const DASHBOARD_BACKEND_FILES: FixedFile[] = [
   {
     id: 'panel.py',
-    path: 'custom_components/daze/panel.py',
+    path: 'custom_components/daze_home/panel.py',
     language: 'python',
     status: 'added',
-    summary: 'Enregistrement du panneau latéral DAZE et de l’API WebSocket (daze/dashboard_subscribe et daze/dashboard_action) directement dans l’intégration principale.',
+    summary: 'Enregistrement du panneau latéral DAZE et de l’API WebSocket (daze_home/dashboard_subscribe et daze_home/dashboard_action) directement dans l’intégration principale.',
     content: `"""Enregistrement du panneau latéral DAZE Dashboard et API WebSocket."""
 
 from __future__ import annotations
@@ -87,13 +87,13 @@ def _state_payload(hass: HomeAssistant, entity_map: DazeEntityMap) -> dict[str, 
 
     return {
         "available": bool(entity_map.entities),
-        "integration": "daze",
+        "integration": "daze_home",
         "values": values,
         "options": _dashboard_options(hass),
     }
 
 
-@websocket_api.websocket_command({vol.Required("type"): "daze/dashboard_subscribe"})
+@websocket_api.websocket_command({vol.Required("type"): "daze_home/dashboard_subscribe"})
 @websocket_api.async_response
 async def websocket_subscribe(
     hass: HomeAssistant,
@@ -121,7 +121,7 @@ async def websocket_subscribe(
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): "daze/dashboard_action",
+        vol.Required("type"): "daze_home/dashboard_action",
         vol.Required("action"): vol.In(ACTION_TO_ENTITY_KEY),
     }
 )
@@ -190,7 +190,7 @@ def async_unregister_dashboard(hass: HomeAssistant) -> None:
   },
   {
     id: 'entity_map.py',
-    path: 'custom_components/daze/entity_map.py',
+    path: 'custom_components/daze_home/entity_map.py',
     language: 'python',
     status: 'added',
     summary: 'Découverte automatique des entités de l’intégration Daze (capteurs, boutons, interrupteur et nouveaux binary_sensor).',

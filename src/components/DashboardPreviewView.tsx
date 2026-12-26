@@ -85,13 +85,13 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="text-xs font-medium text-slate-500">
-          Source intégrée : 4ntec44/DazeDashboard-Prev → custom_components/daze/frontend/daze-dashboard-panel.js
+          Panneau intégré : custom_components/daze_home/frontend/daze-home-panel.js
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Tableau de bord intégré et 6 langues
         </h1>
         <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-          Le panneau latéral de <span className="font-mono text-slate-800">DazeDashboard-Prev</span> est désormais embarqué directement dans <span className="font-mono text-slate-800">custom_components/daze</span> (sans seconde intégration à installer), raccordé via <span className="font-mono text-slate-800">panel.py</span> et <span className="font-mono text-slate-800">entity_map.py</span>, et traduit en français, anglais, italien, espagnol, chinois et japonais.
+          Le panneau latéral est embarqué directement dans <span className="font-mono text-slate-800">custom_components/daze_home</span> (sans seconde intégration à installer), raccordé via <span className="font-mono text-slate-800">panel.py</span> et <span className="font-mono text-slate-800">entity_map.py</span>, et traduit en français, anglais, italien, espagnol, chinois et japonais.
         </p>
       </section>
 
@@ -149,7 +149,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-teal-700 rounded-lg hover:bg-teal-800 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            daze-dashboard-panel.js
+            daze-home-panel.js
           </button>
         </div>
       </div>
@@ -164,7 +164,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
           <div>
             <div className="text-base font-bold tracking-tight">DAZE Dashboard</div>
             <div className={`text-xs ${mutedText}`}>
-              {tr('Wallbox · Charge Center')} · v0.5.1
+              {tr('Wallbox · Charge Center')} · v0.6.0
             </div>
           </div>
 
@@ -381,7 +381,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
                   </div>
                   <div>
                     <div className={`text-xs ${mutedText}`}>{tr('Integrazione')}</div>
-                    <div className="font-mono font-semibold mt-0.5">daze</div>
+                    <div className="font-mono font-semibold mt-0.5">daze_home</div>
                   </div>
                 </div>
               </div>

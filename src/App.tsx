@@ -117,10 +117,9 @@ export default function App() {
         </div>
 
         <div className="p-5 border-t border-slate-200 space-y-1.5 text-xs text-slate-500">
-          <div className="font-medium text-slate-700">Sources intégrées</div>
+          <div className="font-medium text-slate-700">Dépôt principal</div>
           <div className="font-mono text-slate-600 break-all">4ntec44/Daze-Prev</div>
-          <div className="font-mono text-slate-600 break-all">4ntec44/DazeDashboard-Prev</div>
-          <div>v0.5.1 · HACS / hassfest · 6 langues</div>
+          <div>v0.6.0 · HACS / hassfest · 6 langues</div>
         </div>
       </aside>
 
@@ -136,7 +135,7 @@ export default function App() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="text-sm text-slate-500 truncate">
-              <span className="hidden sm:inline">custom_components/daze</span>
+              <span className="hidden sm:inline">custom_components/daze_home</span>
               <span className="hidden sm:inline mx-2 text-slate-300">/</span>
               <span className="font-medium text-slate-900">{SECTION_TITLES[section]}</span>
             </div>

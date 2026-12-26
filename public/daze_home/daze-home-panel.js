@@ -67,7 +67,7 @@ const DAZE_DASHBOARD_I18N = {
     "Utente sessione": "Utilisateur de session",
     "Sessione attiva": "Session active",
     "Sessione corrente / ultima lettura": "Session actuelle / dernière lecture",
-    "Dato nativo ha-daze": "Donnée native ha-daze",
+    "Dato nativo daze": "Donnée native daze",
     "Tempo live": "Temps réel",
     "Media live": "Moyenne en direct",
     "Media campioni del pannello": "Moyenne des relevés du panneau",
@@ -76,7 +76,7 @@ const DAZE_DASHBOARD_I18N = {
     "Stato EVSE": "État EVSE",
     "Stato operativo della presa": "État de fonctionnement de la prise",
     "Ultimi 5 minuti · campione ogni 5 s": "5 dernières minutes · relevé toutes les 5 s",
-    "Nessuna entità compatibile con ha-daze è stata rilevata. Installa e configura prima l'integrazione ha-daze.": "Aucune entité Daze compatible détectée. Configurez d’abord votre borne dans Paramètres → Appareils et services."
+    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "Aucune entité Daze compatible détectée. Configurez d’abord votre borne dans Paramètres → Appareils et services."
   },
   "en": {
     "Panoramica": "Overview",
@@ -146,7 +146,7 @@ const DAZE_DASHBOARD_I18N = {
     "Utente sessione": "Session user",
     "Sessione attiva": "Active session",
     "Sessione corrente / ultima lettura": "Current session / latest reading",
-    "Dato nativo ha-daze": "Native ha-daze data",
+    "Dato nativo daze": "Native daze data",
     "Tempo live": "Live time",
     "Media live": "Live average",
     "Media campioni del pannello": "Average of panel samples",
@@ -155,7 +155,7 @@ const DAZE_DASHBOARD_I18N = {
     "Stato EVSE": "EVSE status",
     "Stato operativo della presa": "Socket operating state",
     "Ultimi 5 minuti · campione ogni 5 s": "Last 5 minutes · sample every 5 s",
-    "Nessuna entità compatibile con ha-daze è stata rilevata. Installa e configura prima l'integrazione ha-daze.": "No compatible Daze entities were detected. Configure the Daze integration first."
+    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "No compatible Daze entities were detected. Configure the Daze integration first."
   },
   "it": {
     "Panoramica": "Panoramica",
@@ -225,7 +225,7 @@ const DAZE_DASHBOARD_I18N = {
     "Utente sessione": "Utente sessione",
     "Sessione attiva": "Sessione attiva",
     "Sessione corrente / ultima lettura": "Sessione corrente / ultima lettura",
-    "Dato nativo ha-daze": "Dato nativo ha-daze",
+    "Dato nativo daze": "Dato nativo daze",
     "Tempo live": "Tempo live",
     "Media live": "Media live",
     "Media campioni del pannello": "Media campioni del pannello",
@@ -234,7 +234,7 @@ const DAZE_DASHBOARD_I18N = {
     "Stato EVSE": "Stato EVSE",
     "Stato operativo della presa": "Stato operativo della presa",
     "Ultimi 5 minuti · campione ogni 5 s": "Ultimi 5 minuti · campione ogni 5 s",
-    "Nessuna entità compatibile con ha-daze è stata rilevata. Installa e configura prima l'integrazione ha-daze.": "Nessuna entità compatibile con ha-daze è stata rilevata. Installa e configura prima l'integrazione Daze."
+    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione Daze."
   },
   "es": {
     "Panoramica": "Resumen",
@@ -304,7 +304,7 @@ const DAZE_DASHBOARD_I18N = {
     "Utente sessione": "Usuario de sesión",
     "Sessione attiva": "Sesión activa",
     "Sessione corrente / ultima lettura": "Sesión actual / última lectura",
-    "Dato nativo ha-daze": "Dato nativo ha-daze",
+    "Dato nativo daze": "Dato nativo daze",
     "Tempo live": "Tiempo real",
     "Media live": "Media en vivo",
     "Media campioni del pannello": "Media de muestras del panel",
@@ -313,7 +313,7 @@ const DAZE_DASHBOARD_I18N = {
     "Stato EVSE": "Estado EVSE",
     "Stato operativo della presa": "Estado operativo del conector",
     "Ultimi 5 minuti · campione ogni 5 s": "Últimos 5 minutos · muestra cada 5 s",
-    "Nessuna entità compatibile con ha-daze è stata rilevata. Installa e configura prima l'integrazione ha-daze.": "No se detectaron entidades compatibles de Daze. Configura primero la integración Daze."
+    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "No se detectaron entidades compatibles de Daze. Configura primero la integración Daze."
   },
   "zh": {
     "Panoramica": "概览",
@@ -383,7 +383,7 @@ const DAZE_DASHBOARD_I18N = {
     "Utente sessione": "会话用户",
     "Sessione attiva": "当前充电中",
     "Sessione corrente / ultima lettura": "当前会话 / 最新读数",
-    "Dato nativo ha-daze": "ha-daze 原生数据",
+    "Dato nativo daze": "daze 原生数据",
     "Tempo live": "实时计时",
     "Media live": "实时平均值",
     "Media campioni del pannello": "面板采样平均值",
@@ -392,7 +392,7 @@ const DAZE_DASHBOARD_I18N = {
     "Stato EVSE": "EVSE 状态",
     "Stato operativo della presa": "插座运行状态",
     "Ultimi 5 minuti · campione ogni 5 s": "最近 5 分钟 · 每 5 秒采样一次",
-    "Nessuna entità compatibile con ha-daze è stata rilevata. Installa e configura prima l'integrazione ha-daze.": "未检测到兼容的 Daze 实体，请先安装并配置 Daze 集成。"
+    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "未检测到兼容的 Daze 实体，请先安装并配置 Daze 集成。"
   },
   "ja": {
     "Panoramica": "概要",
@@ -462,7 +462,7 @@ const DAZE_DASHBOARD_I18N = {
     "Utente sessione": "ユーザー",
     "Sessione attiva": "充電中",
     "Sessione corrente / ultima lettura": "現在のセッション / 最新値",
-    "Dato nativo ha-daze": "ha-daze ネイティブデータ",
+    "Dato nativo daze": "daze ネイティブデータ",
     "Tempo live": "ライブ計測",
     "Media live": "ライブ平均",
     "Media campioni del pannello": "パネルサンプルの平均",
@@ -471,7 +471,7 @@ const DAZE_DASHBOARD_I18N = {
     "Stato EVSE": "EVSE 状態",
     "Stato operativo della presa": "ソケットの動作状態",
     "Ultimi 5 minuti · campione ogni 5 s": "直近 5 分間 · 5 秒ごとにサンプリング",
-    "Nessuna entità compatibile con ha-daze è stata rilevata. Installa e configura prima l'integrazione ha-daze.": "互換性のある Daze エンティティが見つかりません。先に Daze 統合を設定してください。"
+    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "互換性のある Daze エンティティが見つかりません。先に Daze 統合を設定してください。"
   }
 };
 
@@ -488,7 +488,7 @@ class DazeDashboardPanel extends HTMLElement {
     this._lastCharging = false;
     this._samples = [];
     this._lastSampleAt = 0;
-    this._language = localStorage.getItem("daze-dashboard-language") || "auto";
+    this._language = localStorage.getItem("daze-home-language") || "auto";
 
     this._timer = setInterval(() => {
       if (this._data) {
@@ -539,7 +539,7 @@ class DazeDashboardPanel extends HTMLElement {
           this._samplePower(true);
           this._render();
         },
-        { type: "daze/dashboard_subscribe" }
+        { type: "daze_home/dashboard_subscribe" }
       );
     } catch (err) {
       console.error("DAZE Dashboard subscription failed", err);
@@ -577,7 +577,7 @@ class DazeDashboardPanel extends HTMLElement {
 
   _setLanguage(language) {
     this._language = ["auto", "fr", "en", "it", "es", "zh", "ja"].includes(language) ? language : "auto";
-    localStorage.setItem("daze-dashboard-language", this._language);
+    localStorage.setItem("daze-home-language", this._language);
     this._render();
   }
 
@@ -900,7 +900,7 @@ class DazeDashboardPanel extends HTMLElement {
     this._actionPending = true;
     this._render();
     try {
-      await this._hass.callWS({ type: "daze/dashboard_action", action });
+      await this._hass.callWS({ type: "daze_home/dashboard_action", action });
       this._actionMessage = this._tr("Comando inviato");
     } catch (err) {
       console.error("DAZE Dashboard charge action failed", err);
@@ -1118,7 +1118,7 @@ class DazeDashboardPanel extends HTMLElement {
           <div class="session-card">
             <div class="feature-label">${this._tr("Durata sessione")}</div>
             <div class="feature-value medium">${this._hasValue("session_duration") ? this._sessionDuration() : (charging ? this._elapsed() : "—")}</div>
-            <div class="feature-caption">${this._hasValue("session_duration") ? this._tr("Dato nativo ha-daze") : this._tr("Tempo live")}</div>
+            <div class="feature-caption">${this._hasValue("session_duration") ? this._tr("Dato nativo daze") : this._tr("Tempo live")}</div>
           </div>
           <div class="session-card">
             <div class="feature-label">${this._tr("Media live")}</div>
@@ -1298,21 +1298,11 @@ class DazeDashboardPanel extends HTMLElement {
           ${this._hasValue("tariff") ? this._metric("mdi:cash", this._tr("Tariffa energetica"), this._tariff()) : ""}
           ${this._hasValue("firmware_version") ? this._metric("mdi:chip", this._tr("Firmware"), this._state("firmware_version")) : ""}
           ${this._hasValue("software_version") ? this._metric("mdi:application-cog-outline", this._tr("Software"), this._state("software_version")) : ""}
-          ${this._metric("mdi:shield-check-outline", this._tr("Integrazione"), "ha-daze")}
+          ${this._metric("mdi:shield-check-outline", this._tr("Integrazione"), "daze_home")}
         </div>
       </section>
 
-      <section class="section compact support-card">
-        <div class="section-title">
-          <ha-icon icon="mdi:coffee-outline"></ha-icon>
-          ${this._tr("Supporta DAZE Dashboard")}
-        </div>
-        <div class="project-note">${this._tr("Se DAZE Dashboard ti piace e vuoi supportarne lo sviluppo, puoi offrirmi un caffè su Ko-fi.")}</div>
-        <a class="support-link" href="https://ko-fi.com/fabvittori" target="_blank" rel="noopener noreferrer">
-          <ha-icon icon="mdi:coffee"></ha-icon>
-          ${this._tr("Offrimi un caffè")}
-        </a>
-      </section>
+      
 
       <section class="section compact">
         <div class="section-title">
@@ -1550,18 +1540,13 @@ ${this._data.available ? (
             : this._activeView === "info"
               ? this._renderInfo()
               : this._renderOverview(evse,error,charging)
-        ) : `<div class="notice">${this._tr("Nessuna entità compatibile con ha-daze è stata rilevata. Installa e configura prima l'integrazione ha-daze.")}</div>`}
+        ) : `<div class="notice">${this._tr("Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.")}</div>`}
 
         <div class="footer">
           <span>DAZE Dashboard v${this._dashboardVersion()}</span>
           <span>·</span>
-          <span>by Fabio Vittori</span>
-          <span>·</span>
-          <a href="https://ko-fi.com/fabvittori" target="_blank" rel="noopener noreferrer">
-            ${this._tr("Offrimi un caffè")}
-          </a>
-          <span>·</span>
-          <span>Powered by <strong>ha-daze</strong></span>
+          
+          <span>Powered by <strong>daze_home</strong></span>
         </div>
         </main>
       </div>
@@ -1571,6 +1556,6 @@ ${this._data.available ? (
   }
 }
 
-if (!customElements.get("daze-dashboard-panel")) {
-  customElements.define("daze-dashboard-panel", DazeDashboardPanel);
+if (!customElements.get("daze-home-panel")) {
+  customElements.define("daze-home-panel", DazeDashboardPanel);
 }

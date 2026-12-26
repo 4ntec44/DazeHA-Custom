@@ -10,7 +10,7 @@ export interface FixedFile {
 export const CORE_FIXED_FILES: FixedFile[] = [
   {
     id: '__init__.py',
-    path: 'custom_components/daze/__init__.py',
+    path: 'custom_components/daze_home/__init__.py',
     language: 'python',
     status: 'modified',
     summary: 'Migration entry.runtime_data typée, ajout Platform.BINARY_SENSOR et async_migrate_entry v1 → v2 (suppression de CONF_PASSWORD).',
@@ -132,7 +132,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> boo
   },
   {
     id: 'auth.py',
-    path: 'custom_components/daze/auth.py',
+    path: 'custom_components/daze_home/auth.py',
     language: 'python',
     status: 'modified',
     summary: 'Ajout d’un verrou asyncio.Lock et d’une déduplication failed_token pour éliminer les courses lors du refresh Cognito.',
@@ -360,7 +360,7 @@ class DazeAuth:
   },
   {
     id: 'api.py',
-    path: 'custom_components/daze/api.py',
+    path: 'custom_components/daze_home/api.py',
     language: 'python',
     status: 'modified',
     summary: 'Décodage JSON défensif (204 / corps vide / HTML), quote(..., safe="") sur tous les segments d’URL et passage de failed_token au refresh.',
@@ -528,7 +528,7 @@ class DazeApiClient:
   },
   {
     id: 'coordinator.py',
-    path: 'custom_components/daze/coordinator.py',
+    path: 'custom_components/daze_home/coordinator.py',
     language: 'python',
     status: 'modified',
     summary: 'Tolérance aux pannes partielles sur remoteInfo / commandAuthorizations et partage d’un asyncio.Semaphore unique.',
@@ -680,7 +680,7 @@ class DazeCoordinator(DataUpdateCoordinator[DazeAccountData]):
   },
   {
     id: 'config_flow.py',
-    path: 'custom_components/daze/config_flow.py',
+    path: 'custom_components/daze_home/config_flow.py',
     language: 'python',
     status: 'modified',
     summary: 'Suppression du mot de passe stocké en clair (VERSION = 2), OptionsFlow conforme HA 2024.12+, sélecteur PASSWORD masqué et filet d’erreur reauth.',
@@ -906,7 +906,7 @@ class DazeOptionsFlow(OptionsFlow):
   },
   {
     id: 'models.py',
-    path: 'custom_components/daze/models.py',
+    path: 'custom_components/daze_home/models.py',
     language: 'python',
     status: 'modified',
     summary: 'Modélisation des champs API déjà reçus (is_scheduled_paused, is_smart_tariff_paused, delivered_energy_wh, eco_mode_enabled, dpm, etc.) et helper copy_remote_info_from.',
@@ -1145,7 +1145,7 @@ class DazeAccountData:
   },
   {
     id: 'entity.py',
-    path: 'custom_components/daze/entity.py',
+    path: 'custom_components/daze_home/entity.py',
     language: 'python',
     status: 'modified',
     summary: 'Garde défensive coordinator.data is None dans _network_data pour éviter tout AttributeError.',

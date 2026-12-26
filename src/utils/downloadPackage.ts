@@ -21,10 +21,10 @@ export function downloadSingleFile(file: FixedFile): void {
 }
 
 export async function downloadDashboardPanelJs(): Promise<void> {
-  const response = await fetch('/daze/daze-dashboard-panel.js');
-  if (!response.ok) throw new Error('Impossible de charger daze-dashboard-panel.js');
+  const response = await fetch('/daze_home/daze-home-panel.js');
+  if (!response.ok) throw new Error('Impossible de charger daze-home-panel.js');
   const blob = await response.blob();
-  triggerDownload(blob, 'daze-dashboard-panel.js');
+  triggerDownload(blob, 'daze-home-panel.js');
 }
 
 export async function downloadComponentZip(): Promise<void> {
@@ -35,21 +35,21 @@ export async function downloadComponentZip(): Promise<void> {
   }
 
   // Panneau latéral multilingue (FR, EN, IT, ES, ZH, JA)
-  const panelRes = await fetch('/daze/daze-dashboard-panel.js');
+  const panelRes = await fetch('/daze_home/daze-home-panel.js');
   if (panelRes.ok) {
     const panelCode = await panelRes.text();
-    zip.file('custom_components/daze/frontend/daze-dashboard-panel.js', panelCode);
+    zip.file('custom_components/daze_home/frontend/daze-home-panel.js', panelCode);
   }
 
   // Icônes officielles brand/
   for (const asset of BRAND_FILES) {
-    const res = await fetch(`/daze/brand/${asset}`);
+    const res = await fetch(`/daze_home/brand/${asset}`);
     if (res.ok) {
       const buf = await res.arrayBuffer();
-      zip.file(`custom_components/daze/brand/${asset}`, buf);
+      zip.file(`custom_components/daze_home/brand/${asset}`, buf);
     }
   }
 
   const blob = await zip.generateAsync({ type: 'blob' });
-  triggerDownload(blob, 'daze-homeassistant-v0.5.1.zip');
+  triggerDownload(blob, 'daze-home-v0.6.0.zip');
 }

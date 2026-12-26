@@ -78,13 +78,13 @@ def _state_payload(hass: HomeAssistant, entity_map: DazeEntityMap) -> dict[str, 
 
     return {
         "available": bool(entity_map.entities),
-        "integration": "daze",
+        "integration": "daze_home",
         "values": values,
         "options": _dashboard_options(hass),
     }
 
 
-@websocket_api.websocket_command({vol.Required("type"): "daze/dashboard_subscribe"})
+@websocket_api.websocket_command({vol.Required("type"): "daze_home/dashboard_subscribe"})
 @websocket_api.async_response
 async def websocket_subscribe(
     hass: HomeAssistant,
@@ -112,7 +112,7 @@ async def websocket_subscribe(
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): "daze/dashboard_action",
+        vol.Required("type"): "daze_home/dashboard_action",
         vol.Required("action"): vol.In(ACTION_TO_ENTITY_KEY),
     }
 )

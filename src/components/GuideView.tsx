@@ -7,10 +7,11 @@ const INSTALL_COMMANDS = [
     id: 'clone-and-copy',
     title: '01. Déployer l’arborescence conforme HACS / Home Assistant',
     description:
-      'La racine du dépôt (et le ZIP v0.5.1) suit directement la structure officielle HACS : hacs.json, README.md, LICENSE, .github/workflows/validate.yml et custom_components/daze/ (avec strings.json, brand/, frontend/ et les 6 traductions).',
+      'La racine du dépôt (et le ZIP v0.6.0) ne contient plus aucune référence aux dépôts tiers. Si HACS indique qu’un ancien dépôt possède déjà le dossier daze, supprimez d’abord l’ancienne entrée HACS, effacez /config/custom_components/daze_home_home et redémarrez Home Assistant.',
     code: `# Option A : copie manuelle directe dans Home Assistant
-unzip daze-homeassistant-v0.5.1.zip -d /tmp/daze-ha
-cp -r /tmp/daze-ha/custom_components/daze /config/custom_components/daze
+rm -rf /config/custom_components/daze_home
+unzip daze-home-v0.6.0.zip -d /tmp/daze-ha
+cp -r /tmp/daze-ha/custom_components/daze_home /config/custom_components/daze_home
 
 # Option B : dépôt GitHub ajouté comme "Dépôt personnalisé" dans HACS (catégorie Intégration)`,
   },
@@ -21,7 +22,7 @@ cp -r /tmp/daze-ha/custom_components/daze /config/custom_components/daze
       'Avec requires-python = ">=3.12", la suite de tests tourne sur les versions de Python utilisées par Home Assistant. Mettez à jour les assertions qui vérifiaient CONF_PASSWORD dans entry.data et hass.data[DOMAIN].',
     code: `uv sync
 uv run python -m pytest tests/ -q
-uv run ruff check custom_components/daze tests/`,
+uv run ruff check custom_components/daze_home tests/`,
   },
   {
     id: 'restart-ha',
