@@ -40,6 +40,7 @@ from .const import (
     OPTION_TARIFF_MODE,
     OPTION_TARIFF_TEMPO_COLOR_ENTITY,
     TARIFF_MODE_TEMPO,
+    TARIFF_MODE_TOU,
 )
 from .coordinator import DazeCoordinator
 from .entity import (
@@ -52,7 +53,7 @@ from .entity import (
     sync_ensure_devices,
 )
 from .models import DazeEvse, DazeNetwork, DazeSocket
-from .tariff import resolve_tariff, scheduled_change_times
+from .tariff import configured_hc_entity_ids, resolve_tariff, scheduled_change_times
 
 
 def _ma_to_a(value: int | None) -> float | None:
@@ -469,6 +470,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
 
     @callback
     def _async_tariff_trigger(self, *_args: Any) -> None:
+        self._sync_tariff_trackers()
         self.async_write_ha_state()
 
     @callback
@@ -478,8 +480,13 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
         opts = self._entry.options
         mode = opts.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE)
         tempo_entity = opts.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
-        times = tuple(scheduled_change_times(opts))
-        sig = (mode, tempo_entity, times)
+        hc_entities = (
+            tuple(configured_hc_entity_ids(opts))
+            if mode in (TARIFF_MODE_TOU, TARIFF_MODE_TEMPO)
+            else ()
+        )
+        times = tuple(scheduled_change_times(opts, hass=self.hass))
+        sig = (mode, tempo_entity, hc_entities, times)
         if sig == self._tracker_sig:
             return
 
@@ -496,11 +503,19 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
                     second=0,
                 )
             )
-        if mode == TARIFF_MODE_TEMPO and isinstance(tempo_entity, str) and tempo_entity:
+        watched_entities: list[str] = list(hc_entities)
+        if (
+            mode == TARIFF_MODE_TEMPO
+            and isinstance(tempo_entity, str)
+            and tempo_entity
+            and tempo_entity not in watched_entities
+        ):
+            watched_entities.append(tempo_entity)
+        if watched_entities:
             self._tariff_unsubs.append(
                 async_track_state_change_event(
                     self.hass,
-                    [tempo_entity],
+                    watched_entities,
                     self._async_tariff_trigger,
                 )
             )

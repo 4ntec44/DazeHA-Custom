@@ -132,6 +132,7 @@ def _tariff_boundaries_between(
     options: Mapping[str, Any],
     tariff_states: list[Any],
     tariff_mode: str,
+    hass: HomeAssistant | None = None,
 ) -> list[datetime]:
     """Retourne les instants de changement tarifaire compris dans (start_dt, end_dt)."""
     boundaries: list[datetime] = []
@@ -139,7 +140,7 @@ def _tariff_boundaries_between(
         return boundaries
 
     if tariff_mode != TARIFF_MODE_API:
-        change_times = scheduled_change_times(options)
+        change_times = scheduled_change_times(options, hass=hass)
         if change_times:
             start_local = dt_util.as_local(start_dt)
             end_local = dt_util.as_local(end_dt)
@@ -260,7 +261,7 @@ def calculate_session_cost(
             continue
 
         boundaries = _tariff_boundaries_between(
-            seg_start, seg_end, entry_options, tariff_states, tariff_mode
+            seg_start, seg_end, entry_options, tariff_states, tariff_mode, hass=hass
         )
         points = [seg_start, *boundaries, seg_end]
         seg_seconds = (seg_end - seg_start).total_seconds()

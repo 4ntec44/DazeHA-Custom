@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.5)
+# Documentation complète — Daze Home (v1.3.6)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.5` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.6` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -99,15 +99,15 @@ Lorsque `tariff_mode` n’est pas `api`, l’assistant de configuration passe au
   - `tariff_currency` (`EUR`, `CHF`, `GBP`, `USD`, `JPY`, `CNY`) et `tariff_fixed_price` (pas `0.0001`).
 - **Mode `tou` (Heures Pleines / Heures Creuses)** :
   - `tariff_currency`, `tariff_hp_price`, `tariff_hc_price`.
-  - Plage HC principale : `tariff_hc_start` → `tariff_hc_end` (défaut `22:00:00` → `06:00:00`, gestion native du passage à minuit).
-  - Seconde plage HC optionnelle : `tariff_hc2_enabled`, `tariff_hc2_start` → `tariff_hc2_end` (défaut `12:30:00` → `14:30:00`).
+  - Plage HC principale : `tariff_hc_start` → `tariff_hc_end` (défaut `22:00:00` → `06:00:00`, gestion native du passage à minuit) et entités horaires optionnelles `tariff_hc_start_entity` / `tariff_hc_end_entity` (`input_datetime`, `time` ou `sensor`).
+  - Seconde plage HC optionnelle : `tariff_hc2_enabled`, `tariff_hc2_start` → `tariff_hc2_end` (défaut `12:30:00` → `14:30:00`) et entités optionnelles `tariff_hc2_start_entity` / `tariff_hc2_end_entity`.
 - **Mode `tempo` (Tarif EDF Tempo)** :
   - `tariff_tempo_color_entity` *(optionnel)* : sélecteur d’entité (`sensor` ou `input_select`, ex. `sensor.rte_tempo_couleur_actuelle`) reconnaissant automatiquement `bleu`/`blue`, `blanc`/`white` et `rouge`/`red`.
   - `tariff_tempo_default_color` : couleur de repli si l’entité est absente ou indisponible (`blue`, `white`, `red`).
-  - Plage HC Tempo : `tariff_hc_start` → `tariff_hc_end` (défaut `22:00:00` → `06:00:00`).
+  - Plage HC 1 et plage HC 2 optionnelle identiques au mode `tou` : `tariff_hc_start` / `tariff_hc_end`, `tariff_hc_start_entity` / `tariff_hc_end_entity`, `tariff_hc2_enabled`, `tariff_hc2_start` / `tariff_hc2_end`, `tariff_hc2_start_entity` / `tariff_hc2_end_entity`.
   - 6 tarifs configurables : `tariff_tempo_blue_hc`, `tariff_tempo_blue_hp`, `tariff_tempo_white_hc`, `tariff_tempo_white_hp`, `tariff_tempo_red_hc`, `tariff_tempo_red_hp`.
 
-L’entité `sensor.*_tariff` (`reseau_tarif_energie`) programme automatiquement des rappels à chaque minute de bascule HP/HC (`async_track_time_change`) et s’abonne aux changements de l’entité Tempo (`async_track_state_change_event`) afin de refléter le bon prix à la seconde près sans attendre le cycle de polling cloud. Elle expose en attributs : `tariff_mode`, `tariff_period` (`hp` / `hc`), `tempo_color`, `tariff_source` (`api` / `custom`) et `api_price_energy` (valeur brute API conservée à titre informatif).
+Lorsqu’une entité horaire (`input_datetime`, `time`, `sensor`) est renseignée et disponible, son état remplace automatiquement l’horaire manuel correspondant tout en conservant ce dernier comme valeur de repli si l’entité devient `unknown` ou `unavailable`. L’entité `sensor.*_tariff` (`reseau_tarif_energie`) programme dynamiquement des rappels à chaque minute de bascule HP/HC (`async_track_time_change`) et s’abonne aux changements des entités horaires et Tempo (`async_track_state_change_event`) afin de refléter le bon prix dès la modification d’un helper. Elle expose en attributs : `tariff_mode`, `tariff_period` (`hp` / `hc`), `tempo_color`, `tariff_source` (`api` / `custom`) et `api_price_energy` (valeur brute API conservée à titre informatif).
 
 ---
 
@@ -417,6 +417,10 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.6 — Entités horaires Home Assistant et 2e plage HC pour HP/HC et Tempo EDF
+- **`config_flow.py` & traductions (6 langues)** : ajout des sélecteurs d’entités Home Assistant optionnels (`input_datetime`, `time`, `sensor`) pour le début et la fin des plages Heures Creuses (`tariff_hc_start_entity`, `tariff_hc_end_entity`, `tariff_hc2_start_entity`, `tariff_hc2_end_entity`) et activation de la 2e plage HC optionnelle aussi bien en mode **EDF Tempo** qu’en mode **Heures Pleines / Heures Creuses**.
+- **`tariff.py`, `sensor.py` & `panel.py`** : résolution prioritaire de l’horaire depuis l’entité Home Assistant sélectionnée avec repli automatique sur la saisie manuelle si l’entité est `unknown` ou `unavailable` ; abonnement dynamique de `DazeNetworkTariffSensor` aux changements de ces entités horaires avec reprogrammation immédiate des déclencheurs quotidiens, et prise en compte dans le calcul des coûts par tranche horaire (`calculate_session_cost`).
 
 ### v1.3.5 — Fiabilité, sécurité WebSocket, tarification par tranche, Tempo 6 h–6 h et ajout dynamique
 - **`switch.py` & automatisations** : `DazeChargingSwitch.is_on` renvoie `None` (`unknown`) lorsque `available_charge_command` est inconnu au lieu de `False` ; exemples d’automatisation (dont l’arrêt à 06h30) adaptés avec `condition: not` sur `state: "off"`.

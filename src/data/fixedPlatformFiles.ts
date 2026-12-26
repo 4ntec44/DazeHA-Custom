@@ -619,6 +619,7 @@ from .const import (
     OPTION_TARIFF_MODE,
     OPTION_TARIFF_TEMPO_COLOR_ENTITY,
     TARIFF_MODE_TEMPO,
+    TARIFF_MODE_TOU,
 )
 from .coordinator import DazeCoordinator
 from .entity import (
@@ -631,7 +632,7 @@ from .entity import (
     sync_ensure_devices,
 )
 from .models import DazeEvse, DazeNetwork, DazeSocket
-from .tariff import resolve_tariff, scheduled_change_times
+from .tariff import configured_hc_entity_ids, resolve_tariff, scheduled_change_times
 
 
 def _ma_to_a(value: int | None) -> float | None:
@@ -1048,6 +1049,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
 
     @callback
     def _async_tariff_trigger(self, *_args: Any) -> None:
+        self._sync_tariff_trackers()
         self.async_write_ha_state()
 
     @callback
@@ -1057,8 +1059,13 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
         opts = self._entry.options
         mode = opts.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE)
         tempo_entity = opts.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
-        times = tuple(scheduled_change_times(opts))
-        sig = (mode, tempo_entity, times)
+        hc_entities = (
+            tuple(configured_hc_entity_ids(opts))
+            if mode in (TARIFF_MODE_TOU, TARIFF_MODE_TEMPO)
+            else ()
+        )
+        times = tuple(scheduled_change_times(opts, hass=self.hass))
+        sig = (mode, tempo_entity, hc_entities, times)
         if sig == self._tracker_sig:
             return
 
@@ -1075,11 +1082,19 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
                     second=0,
                 )
             )
-        if mode == TARIFF_MODE_TEMPO and isinstance(tempo_entity, str) and tempo_entity:
+        watched_entities: list[str] = list(hc_entities)
+        if (
+            mode == TARIFF_MODE_TEMPO
+            and isinstance(tempo_entity, str)
+            and tempo_entity
+            and tempo_entity not in watched_entities
+        ):
+            watched_entities.append(tempo_entity)
+        if watched_entities:
             self._tariff_unsubs.append(
                 async_track_state_change_event(
                     self.hass,
-                    [tempo_entity],
+                    watched_entities,
                     self._async_tariff_trigger,
                 )
             )
@@ -1197,37 +1212,52 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
       },
       "tariff_tou": {
         "title": "Tarif Heures Pleines / Heures Creuses",
-        "description": "Indiquez vos tarifs HP et HC ainsi que les horaires d'application des Heures Creuses.",
+        "description": "Indiquez vos tarifs HP et HC ainsi que les horaires d'application (saisie manuelle ou entités Home Assistant).",
         "data": {
           "tariff_currency": "Devise",
           "tariff_hp_price": "Prix Heures Pleines (HP)",
           "tariff_hc_price": "Prix Heures Creuses (HC)",
-          "tariff_hc_start": "Début des Heures Creuses",
-          "tariff_hc_end": "Fin des Heures Creuses",
+          "tariff_hc_start": "Début des Heures Creuses (manuel)",
+          "tariff_hc_start_entity": "Entité HA début des Heures Creuses (optionnel)",
+          "tariff_hc_end": "Fin des Heures Creuses (manuel)",
+          "tariff_hc_end_entity": "Entité HA fin des Heures Creuses (optionnel)",
           "tariff_hc2_enabled": "Ajouter une 2e plage d'Heures Creuses",
-          "tariff_hc2_start": "Début de la 2e plage HC",
-          "tariff_hc2_end": "Fin de la 2e plage HC"
+          "tariff_hc2_start": "Début de la 2e plage HC (manuel)",
+          "tariff_hc2_start_entity": "Entité HA début 2e plage HC (optionnel)",
+          "tariff_hc2_end": "Fin de la 2e plage HC (manuel)",
+          "tariff_hc2_end_entity": "Entité HA fin 2e plage HC (optionnel)"
         },
         "data_description": {
           "tariff_currency": "Devise appliquée au capteur tarif et aux coûts estimés.",
           "tariff_hp_price": "Prix par kWh appliqué en dehors des plages d'Heures Creuses.",
           "tariff_hc_price": "Prix réduit par kWh appliqué pendant les plages d'Heures Creuses.",
-          "tariff_hc_start": "Exemple : 22:00 pour une plage nocturne traversant minuit.",
-          "tariff_hc_end": "Exemple : 06:00 le lendemain matin.",
-          "tariff_hc2_enabled": "Activez si votre contrat Enedis dispose d'une seconde plage HC en journée.",
+          "tariff_hc_start": "Exemple : 22:00 (utilisé si aucune entité HA n'est sélectionnée ou si elle est indisponible).",
+          "tariff_hc_start_entity": "Ex. input_datetime.hc_debut. Remplace l'horaire manuel ci-dessus pour centraliser vos plages.",
+          "tariff_hc_end": "Exemple : 06:00 le lendemain matin (repli si aucune entité n'est définie).",
+          "tariff_hc_end_entity": "Ex. input_datetime.hc_fin. Remplace l'horaire manuel ci-dessus.",
+          "tariff_hc2_enabled": "Activez si votre contrat dispose d'une seconde plage HC (ex. méridienne).",
           "tariff_hc2_start": "Heure de début de la 2e plage HC (ex. 12:30), si activée.",
-          "tariff_hc2_end": "Heure de fin de la 2e plage HC (ex. 14:30), si activée."
+          "tariff_hc2_start_entity": "Entrée Home Assistant optionnelle (input_datetime, time, sensor) pour le début de la 2e plage.",
+          "tariff_hc2_end": "Heure de fin de la 2e plage HC (ex. 14:30), si activée.",
+          "tariff_hc2_end_entity": "Entrée Home Assistant optionnelle (input_datetime, time, sensor) pour la fin de la 2e plage."
         }
       },
       "tariff_tempo": {
         "title": "Tarif EDF Tempo",
-        "description": "Configurez les 6 tarifs Tempo (Bleu / Blanc / Rouge en HC et HP), les horaires HC et éventuellement l'entité couleur du jour.",
+        "description": "Configurez les 6 tarifs Tempo (Bleu / Blanc / Rouge en HC et HP), les plages HC (manuelles ou via entités HA) et éventuellement l'entité couleur du jour.",
         "data": {
           "tariff_currency": "Devise",
           "tariff_tempo_color_entity": "Entité couleur du jour Tempo (optionnel)",
           "tariff_tempo_default_color": "Couleur Tempo par défaut (repli)",
-          "tariff_hc_start": "Début des Heures Creuses",
-          "tariff_hc_end": "Fin des Heures Creuses",
+          "tariff_hc_start": "Début des Heures Creuses (manuel)",
+          "tariff_hc_start_entity": "Entité HA début des Heures Creuses (optionnel)",
+          "tariff_hc_end": "Fin des Heures Creuses (manuel)",
+          "tariff_hc_end_entity": "Entité HA fin des Heures Creuses (optionnel)",
+          "tariff_hc2_enabled": "Ajouter une 2e plage d'Heures Creuses",
+          "tariff_hc2_start": "Début de la 2e plage HC (manuel)",
+          "tariff_hc2_start_entity": "Entité HA début 2e plage HC (optionnel)",
+          "tariff_hc2_end": "Fin de la 2e plage HC (manuel)",
+          "tariff_hc2_end_entity": "Entité HA fin 2e plage HC (optionnel)",
           "tariff_tempo_blue_hc": "Jour Bleu — Heures Creuses",
           "tariff_tempo_blue_hp": "Jour Bleu — Heures Pleines",
           "tariff_tempo_white_hc": "Jour Blanc — Heures Creuses",
@@ -1239,8 +1269,15 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
           "tariff_currency": "Devise appliquée au capteur tarif et aux coûts estimés.",
           "tariff_tempo_color_entity": "Ex. sensor.rte_tempo_couleur_actuelle. Laissez vide pour piloter manuellement via la couleur ci-dessous.",
           "tariff_tempo_default_color": "Couleur utilisée si aucune entité n'est liée ou si elle est indisponible.",
-          "tariff_hc_start": "Horaire standard EDF Tempo : 22:00.",
-          "tariff_hc_end": "Horaire standard EDF Tempo : 06:00.",
+          "tariff_hc_start": "Horaire standard EDF Tempo : 22:00 (repli si aucune entité n'est sélectionnée).",
+          "tariff_hc_start_entity": "Ex. input_datetime.hc_debut pour centraliser l'heure de début avec vos automatisations.",
+          "tariff_hc_end": "Horaire standard EDF Tempo : 06:00 (repli si aucune entité n'est sélectionnée).",
+          "tariff_hc_end_entity": "Ex. input_datetime.hc_fin pour centraliser l'heure de fin avec vos automatisations.",
+          "tariff_hc2_enabled": "Activez si vous souhaitez définir une 2e plage HC supplémentaire.",
+          "tariff_hc2_start": "Heure de début de la 2e plage HC (ex. 12:30), si activée.",
+          "tariff_hc2_start_entity": "Entrée Home Assistant optionnelle (input_datetime, time, sensor) pour le début de la 2e plage.",
+          "tariff_hc2_end": "Heure de fin de la 2e plage HC (ex. 14:30), si activée.",
+          "tariff_hc2_end_entity": "Entrée Home Assistant optionnelle (input_datetime, time, sensor) pour la fin de la 2e plage.",
           "tariff_tempo_blue_hc": "Prix par kWh en jour Bleu pendant les Heures Creuses.",
           "tariff_tempo_blue_hp": "Prix par kWh en jour Bleu pendant les Heures Pleines.",
           "tariff_tempo_white_hc": "Prix par kWh en jour Blanc pendant les Heures Creuses.",
@@ -1404,7 +1441,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), liens publics DazeHA-Custom et version 1.3.5.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), liens publics DazeHA-Custom et version 1.3.6.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
@@ -1416,7 +1453,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/DazeHA-Custom/issues",
   "requirements": [],
-  "version": "1.3.5"
+  "version": "1.3.6"
 }
 `,
   },
@@ -1472,7 +1509,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze-home"
-version = "1.3.5"
+version = "1.3.6"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"

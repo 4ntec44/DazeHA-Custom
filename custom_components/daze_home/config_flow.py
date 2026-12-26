@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
+from datetime import time
 from typing import Any
 
 import aiohttp
@@ -75,10 +77,14 @@ from .const import (
     OPTION_TARIFF_FIXED_PRICE,
     OPTION_TARIFF_HC2_ENABLED,
     OPTION_TARIFF_HC2_END,
+    OPTION_TARIFF_HC2_END_ENTITY,
     OPTION_TARIFF_HC2_START,
+    OPTION_TARIFF_HC2_START_ENTITY,
     OPTION_TARIFF_HC_END,
+    OPTION_TARIFF_HC_END_ENTITY,
     OPTION_TARIFF_HC_PRICE,
     OPTION_TARIFF_HC_START,
+    OPTION_TARIFF_HC_START_ENTITY,
     OPTION_TARIFF_HP_PRICE,
     OPTION_TARIFF_MODE,
     OPTION_TARIFF_TEMPO_BLUE_HC,
@@ -96,6 +102,7 @@ from .const import (
     TARIFF_MODES,
 )
 from .exceptions import DazeCannotConnectError, DazeInvalidAuthError
+from .tariff import parse_entity_time, resolve_configured_time
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -137,6 +144,9 @@ TEMPO_COLOR_SELECTOR = SelectSelector(
 )
 TEMPO_ENTITY_SELECTOR = EntitySelector(
     EntitySelectorConfig(domain=["sensor", "input_select"])
+)
+TIME_ENTITY_SELECTOR = EntitySelector(
+    EntitySelectorConfig(domain=["input_datetime", "time", "sensor"])
 )
 THEME_SELECTOR = SelectSelector(
     SelectSelectorConfig(
@@ -268,6 +278,96 @@ class DazeOptionsFlow(OptionsFlow):
             **step_input,
         }
 
+    @staticmethod
+    def _optional_entity_field(opts: Mapping[str, Any], key: str) -> vol.Optional:
+        default_val = opts.get(key)
+        if isinstance(default_val, str) and default_val:
+            return vol.Optional(key, default=default_val)
+        return vol.Optional(key)
+
+    @staticmethod
+    def _normalize_optional_entities(
+        data: dict[str, Any], keys: tuple[str, ...]
+    ) -> dict[str, Any]:
+        cleaned = dict(data)
+        for key in keys:
+            val = cleaned.get(key)
+            cleaned[key] = val.strip() if isinstance(val, str) and val.strip() else None
+        return cleaned
+
+    def _hc_window_valid(
+        self,
+        data: Mapping[str, Any],
+        *,
+        start_key: str,
+        end_key: str,
+        start_entity_key: str,
+        end_entity_key: str,
+    ) -> bool:
+        start_ent = data.get(start_entity_key)
+        end_ent = data.get(end_entity_key)
+        if start_ent and end_ent and start_ent == end_ent:
+            return False
+        start_known = (not start_ent) or (
+            parse_entity_time(self.hass, start_ent) is not None
+        )
+        end_known = (not end_ent) or (parse_entity_time(self.hass, end_ent) is not None)
+        if not (start_known and end_known):
+            return True
+        eff_start = resolve_configured_time(
+            self.hass,
+            data,
+            time_key=start_key,
+            entity_key=start_entity_key,
+            fallback=time(0, 0),
+        )
+        eff_end = resolve_configured_time(
+            self.hass,
+            data,
+            time_key=end_key,
+            entity_key=end_entity_key,
+            fallback=time(0, 0),
+        )
+        return eff_start != eff_end
+
+    def _hc_windows_schema_fields(self, opts: Mapping[str, Any]) -> dict[Any, Any]:
+        return {
+            vol.Required(
+                OPTION_TARIFF_HC_START,
+                default=opts.get(OPTION_TARIFF_HC_START, DEFAULT_TARIFF_HC_START),
+            ): TIME_SELECTOR,
+            self._optional_entity_field(
+                opts, OPTION_TARIFF_HC_START_ENTITY
+            ): TIME_ENTITY_SELECTOR,
+            vol.Required(
+                OPTION_TARIFF_HC_END,
+                default=opts.get(OPTION_TARIFF_HC_END, DEFAULT_TARIFF_HC_END),
+            ): TIME_SELECTOR,
+            self._optional_entity_field(
+                opts, OPTION_TARIFF_HC_END_ENTITY
+            ): TIME_ENTITY_SELECTOR,
+            vol.Optional(
+                OPTION_TARIFF_HC2_ENABLED,
+                default=bool(
+                    opts.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED)
+                ),
+            ): bool,
+            vol.Optional(
+                OPTION_TARIFF_HC2_START,
+                default=opts.get(OPTION_TARIFF_HC2_START, DEFAULT_TARIFF_HC2_START),
+            ): TIME_SELECTOR,
+            self._optional_entity_field(
+                opts, OPTION_TARIFF_HC2_START_ENTITY
+            ): TIME_ENTITY_SELECTOR,
+            vol.Optional(
+                OPTION_TARIFF_HC2_END,
+                default=opts.get(OPTION_TARIFF_HC2_END, DEFAULT_TARIFF_HC2_END),
+            ): TIME_SELECTOR,
+            self._optional_entity_field(
+                opts, OPTION_TARIFF_HC2_END_ENTITY
+            ): TIME_ENTITY_SELECTOR,
+        }
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -371,19 +471,36 @@ class DazeOptionsFlow(OptionsFlow):
     async def async_step_tariff_tou(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Configuration Heures Pleines / Heures Creuses avec plages horaires."""
+        """Configuration Heures Pleines / Heures Creuses avec plages manuelles ou entités HA."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[OPTION_TARIFF_HC_START] == user_input[OPTION_TARIFF_HC_END]:
+            cleaned = self._normalize_optional_entities(
+                user_input,
+                (
+                    OPTION_TARIFF_HC_START_ENTITY,
+                    OPTION_TARIFF_HC_END_ENTITY,
+                    OPTION_TARIFF_HC2_START_ENTITY,
+                    OPTION_TARIFF_HC2_END_ENTITY,
+                ),
+            )
+            if not self._hc_window_valid(
+                cleaned,
+                start_key=OPTION_TARIFF_HC_START,
+                end_key=OPTION_TARIFF_HC_END,
+                start_entity_key=OPTION_TARIFF_HC_START_ENTITY,
+                end_entity_key=OPTION_TARIFF_HC_END_ENTITY,
+            ):
                 errors["base"] = "invalid_time_range"
-            elif (
-                user_input.get(OPTION_TARIFF_HC2_ENABLED)
-                and user_input.get(OPTION_TARIFF_HC2_START)
-                == user_input.get(OPTION_TARIFF_HC2_END)
+            elif cleaned.get(OPTION_TARIFF_HC2_ENABLED) and not self._hc_window_valid(
+                cleaned,
+                start_key=OPTION_TARIFF_HC2_START,
+                end_key=OPTION_TARIFF_HC2_END,
+                start_entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+                end_entity_key=OPTION_TARIFF_HC2_END_ENTITY,
             ):
                 errors["base"] = "invalid_time_range"
             else:
-                return self.async_create_entry(data=self._merged_options(user_input))
+                return self.async_create_entry(data=self._merged_options(cleaned))
 
         opts = self.config_entry.options
         return self.async_show_form(
@@ -406,32 +523,7 @@ class DazeOptionsFlow(OptionsFlow):
                             opts.get(OPTION_TARIFF_HC_PRICE, DEFAULT_TARIFF_HC_PRICE)
                         ),
                     ): PRICE_SELECTOR,
-                    vol.Required(
-                        OPTION_TARIFF_HC_START,
-                        default=opts.get(OPTION_TARIFF_HC_START, DEFAULT_TARIFF_HC_START),
-                    ): TIME_SELECTOR,
-                    vol.Required(
-                        OPTION_TARIFF_HC_END,
-                        default=opts.get(OPTION_TARIFF_HC_END, DEFAULT_TARIFF_HC_END),
-                    ): TIME_SELECTOR,
-                    vol.Optional(
-                        OPTION_TARIFF_HC2_ENABLED,
-                        default=bool(
-                            opts.get(
-                                OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED
-                            )
-                        ),
-                    ): bool,
-                    vol.Optional(
-                        OPTION_TARIFF_HC2_START,
-                        default=opts.get(
-                            OPTION_TARIFF_HC2_START, DEFAULT_TARIFF_HC2_START
-                        ),
-                    ): TIME_SELECTOR,
-                    vol.Optional(
-                        OPTION_TARIFF_HC2_END,
-                        default=opts.get(OPTION_TARIFF_HC2_END, DEFAULT_TARIFF_HC2_END),
-                    ): TIME_SELECTOR,
+                    **self._hc_windows_schema_fields(opts),
                 }
             ),
             errors=errors,
@@ -440,24 +532,39 @@ class DazeOptionsFlow(OptionsFlow):
     async def async_step_tariff_tempo(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Configuration EDF Tempo (Bleu / Blanc / Rouge × HP / HC + entité couleur)."""
+        """Configuration EDF Tempo (Bleu / Blanc / Rouge × HP / HC + entités couleur & horaires)."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[OPTION_TARIFF_HC_START] == user_input[OPTION_TARIFF_HC_END]:
+            cleaned = self._normalize_optional_entities(
+                user_input,
+                (
+                    OPTION_TARIFF_TEMPO_COLOR_ENTITY,
+                    OPTION_TARIFF_HC_START_ENTITY,
+                    OPTION_TARIFF_HC_END_ENTITY,
+                    OPTION_TARIFF_HC2_START_ENTITY,
+                    OPTION_TARIFF_HC2_END_ENTITY,
+                ),
+            )
+            if not self._hc_window_valid(
+                cleaned,
+                start_key=OPTION_TARIFF_HC_START,
+                end_key=OPTION_TARIFF_HC_END,
+                start_entity_key=OPTION_TARIFF_HC_START_ENTITY,
+                end_entity_key=OPTION_TARIFF_HC_END_ENTITY,
+            ):
+                errors["base"] = "invalid_time_range"
+            elif cleaned.get(OPTION_TARIFF_HC2_ENABLED) and not self._hc_window_valid(
+                cleaned,
+                start_key=OPTION_TARIFF_HC2_START,
+                end_key=OPTION_TARIFF_HC2_END,
+                start_entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+                end_entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+            ):
                 errors["base"] = "invalid_time_range"
             else:
-                cleaned = dict(user_input)
-                if not cleaned.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY):
-                    cleaned[OPTION_TARIFF_TEMPO_COLOR_ENTITY] = None
                 return self.async_create_entry(data=self._merged_options(cleaned))
 
         opts = self.config_entry.options
-        entity_default = opts.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
-        color_entity_field = (
-            vol.Optional(OPTION_TARIFF_TEMPO_COLOR_ENTITY, default=entity_default)
-            if entity_default
-            else vol.Optional(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
-        )
         return self.async_show_form(
             step_id="tariff_tempo",
             data_schema=vol.Schema(
@@ -466,7 +573,9 @@ class DazeOptionsFlow(OptionsFlow):
                         OPTION_TARIFF_CURRENCY,
                         default=opts.get(OPTION_TARIFF_CURRENCY, DEFAULT_TARIFF_CURRENCY),
                     ): CURRENCY_SELECTOR,
-                    color_entity_field: TEMPO_ENTITY_SELECTOR,
+                    self._optional_entity_field(
+                        opts, OPTION_TARIFF_TEMPO_COLOR_ENTITY
+                    ): TEMPO_ENTITY_SELECTOR,
                     vol.Required(
                         OPTION_TARIFF_TEMPO_DEFAULT_COLOR,
                         default=opts.get(
@@ -474,14 +583,7 @@ class DazeOptionsFlow(OptionsFlow):
                             DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR,
                         ),
                     ): TEMPO_COLOR_SELECTOR,
-                    vol.Required(
-                        OPTION_TARIFF_HC_START,
-                        default=opts.get(OPTION_TARIFF_HC_START, DEFAULT_TARIFF_HC_START),
-                    ): TIME_SELECTOR,
-                    vol.Required(
-                        OPTION_TARIFF_HC_END,
-                        default=opts.get(OPTION_TARIFF_HC_END, DEFAULT_TARIFF_HC_END),
-                    ): TIME_SELECTOR,
+                    **self._hc_windows_schema_fields(opts),
                     vol.Required(
                         OPTION_TARIFF_TEMPO_BLUE_HC,
                         default=float(

@@ -22,7 +22,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze_home"
-VERSION = "1.3.5"
+VERSION = "1.3.6"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -85,10 +85,14 @@ OPTION_TARIFF_FIXED_PRICE = "tariff_fixed_price"
 OPTION_TARIFF_HP_PRICE = "tariff_hp_price"
 OPTION_TARIFF_HC_PRICE = "tariff_hc_price"
 OPTION_TARIFF_HC_START = "tariff_hc_start"
+OPTION_TARIFF_HC_START_ENTITY = "tariff_hc_start_entity"
 OPTION_TARIFF_HC_END = "tariff_hc_end"
+OPTION_TARIFF_HC_END_ENTITY = "tariff_hc_end_entity"
 OPTION_TARIFF_HC2_ENABLED = "tariff_hc2_enabled"
 OPTION_TARIFF_HC2_START = "tariff_hc2_start"
+OPTION_TARIFF_HC2_START_ENTITY = "tariff_hc2_start_entity"
 OPTION_TARIFF_HC2_END = "tariff_hc2_end"
+OPTION_TARIFF_HC2_END_ENTITY = "tariff_hc2_end_entity"
 OPTION_TARIFF_TEMPO_COLOR_ENTITY = "tariff_tempo_color_entity"
 OPTION_TARIFF_TEMPO_DEFAULT_COLOR = "tariff_tempo_default_color"
 OPTION_TARIFF_TEMPO_BLUE_HC = "tariff_tempo_blue_hc"

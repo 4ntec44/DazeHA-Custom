@@ -29,10 +29,14 @@ from .const import (
     OPTION_TARIFF_FIXED_PRICE,
     OPTION_TARIFF_HC2_ENABLED,
     OPTION_TARIFF_HC2_END,
+    OPTION_TARIFF_HC2_END_ENTITY,
     OPTION_TARIFF_HC2_START,
+    OPTION_TARIFF_HC2_START_ENTITY,
     OPTION_TARIFF_HC_END,
+    OPTION_TARIFF_HC_END_ENTITY,
     OPTION_TARIFF_HC_PRICE,
     OPTION_TARIFF_HC_START,
+    OPTION_TARIFF_HC_START_ENTITY,
     OPTION_TARIFF_HP_PRICE,
     OPTION_TARIFF_MODE,
     OPTION_TARIFF_TEMPO_BLUE_HC,
@@ -72,22 +76,93 @@ class TariffResolution:
     source: str
 
 
-def parse_hhmm(raw: Any, fallback: time) -> time:
-    """Analyse une chaîne 'HH:MM[:SS]' en objet datetime.time."""
+def _parse_hhmm_optional(raw: Any) -> time | None:
+    """Analyse une chaîne 'HH:MM[:SS]' ou 'HHhMM' en objet datetime.time, sinon None."""
     if isinstance(raw, time):
         return raw.replace(tzinfo=None)
     if not isinstance(raw, str):
-        return fallback
-    parts = raw.strip().split(":")
-    if len(parts) < 2:
-        return fallback
+        return None
+    cleaned = raw.strip().lower().replace("h", ":")
+    parts = cleaned.split(":")
+    if len(parts) < 2 or len(parts) > 3:
+        return None
     try:
         hour = int(parts[0])
         minute = int(parts[1])
-        second = int(parts[2]) if len(parts) > 2 else 0
+        second = int(parts[2]) if len(parts) > 2 and parts[2] else 0
         return time(hour=hour, minute=minute, second=second)
     except ValueError:
-        return fallback
+        return None
+
+
+def parse_hhmm(raw: Any, fallback: time) -> time:
+    """Analyse une chaîne 'HH:MM[:SS]' en objet datetime.time."""
+    parsed = _parse_hhmm_optional(raw)
+    return parsed if parsed is not None else fallback
+
+
+def parse_entity_time(hass: HomeAssistant | None, entity_id: Any) -> time | None:
+    """Extrait un horaire depuis une entité Home Assistant (input_datetime, time, sensor)."""
+    if hass is None or not isinstance(entity_id, str) or not entity_id:
+        return None
+    state_obj = hass.states.get(entity_id)
+    if state_obj is None:
+        return None
+
+    raw_state = getattr(state_obj, "state", None)
+    if raw_state not in (None, "unknown", "unavailable", "", "None"):
+        direct = _parse_hhmm_optional(raw_state)
+        if direct is not None:
+            return direct
+        if isinstance(raw_state, str):
+            try:
+                parsed_dt = dt_util.parse_datetime(raw_state)
+            except (TypeError, ValueError):
+                parsed_dt = None
+            if parsed_dt is not None:
+                if parsed_dt.tzinfo is not None:
+                    return dt_util.as_local(parsed_dt).time().replace(tzinfo=None)
+                return parsed_dt.time()
+
+    attrs = getattr(state_obj, "attributes", None) or {}
+    hour = attrs.get("hour")
+    minute = attrs.get("minute")
+    second = attrs.get("second", 0)
+    if isinstance(hour, int) and isinstance(minute, int):
+        try:
+            sec = second if isinstance(second, int) else 0
+            return time(hour=hour, minute=minute, second=sec)
+        except ValueError:
+            return None
+    return None
+
+
+def resolve_configured_time(
+    hass: HomeAssistant | None,
+    options: Mapping[str, Any],
+    *,
+    time_key: str,
+    entity_key: str,
+    fallback: time,
+) -> time:
+    """Résout un horaire via son entité HA si disponible, sinon via la saisie manuelle."""
+    entity_time = parse_entity_time(hass, options.get(entity_key))
+    if entity_time is not None:
+        return entity_time
+    return parse_hhmm(options.get(time_key), fallback)
+
+
+def configured_hc_entity_ids(options: Mapping[str, Any]) -> list[str]:
+    """Liste dédupliquée des entités horaires HC configurées dans les options."""
+    keys: list[str] = [OPTION_TARIFF_HC_START_ENTITY, OPTION_TARIFF_HC_END_ENTITY]
+    if options.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED):
+        keys.extend([OPTION_TARIFF_HC2_START_ENTITY, OPTION_TARIFF_HC2_END_ENTITY])
+    seen: list[str] = []
+    for key in keys:
+        val = options.get(key)
+        if isinstance(val, str) and val and val not in seen:
+            seen.append(val)
+    return seen
 
 
 def is_time_in_window(current: time, start: time, end: time) -> bool:
@@ -99,37 +174,94 @@ def is_time_in_window(current: time, start: time, end: time) -> bool:
     return current >= start or current < end
 
 
-def is_offpeak_at(local_dt: datetime, options: Mapping[str, Any]) -> bool:
+def is_offpeak_at(
+    local_dt: datetime,
+    options: Mapping[str, Any],
+    hass: HomeAssistant | None = None,
+) -> bool:
     """Détermine si local_dt appartient aux heures creuses configurées."""
     now_t = local_dt.time().replace(tzinfo=None)
-    hc_start = parse_hhmm(options.get(OPTION_TARIFF_HC_START), time(22, 0))
-    hc_end = parse_hhmm(options.get(OPTION_TARIFF_HC_END), time(6, 0))
+    hc_start = resolve_configured_time(
+        hass,
+        options,
+        time_key=OPTION_TARIFF_HC_START,
+        entity_key=OPTION_TARIFF_HC_START_ENTITY,
+        fallback=time(22, 0),
+    )
+    hc_end = resolve_configured_time(
+        hass,
+        options,
+        time_key=OPTION_TARIFF_HC_END,
+        entity_key=OPTION_TARIFF_HC_END_ENTITY,
+        fallback=time(6, 0),
+    )
     if is_time_in_window(now_t, hc_start, hc_end):
         return True
     if options.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED):
-        hc2_start = parse_hhmm(options.get(OPTION_TARIFF_HC2_START), time(12, 30))
-        hc2_end = parse_hhmm(options.get(OPTION_TARIFF_HC2_END), time(14, 30))
+        hc2_start = resolve_configured_time(
+            hass,
+            options,
+            time_key=OPTION_TARIFF_HC2_START,
+            entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+            fallback=time(12, 30),
+        )
+        hc2_end = resolve_configured_time(
+            hass,
+            options,
+            time_key=OPTION_TARIFF_HC2_END,
+            entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+            fallback=time(14, 30),
+        )
         if is_time_in_window(now_t, hc2_start, hc2_end):
             return True
     return False
 
 
-def scheduled_change_times(options: Mapping[str, Any]) -> list[time]:
+def scheduled_change_times(
+    options: Mapping[str, Any],
+    hass: HomeAssistant | None = None,
+) -> list[time]:
     """Liste des horaires quotidiens où le tarif bascule (HP <-> HC / journée Tempo)."""
     mode = options.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE)
     if mode not in (TARIFF_MODE_TOU, TARIFF_MODE_TEMPO):
         return []
     candidates = [
-        parse_hhmm(options.get(OPTION_TARIFF_HC_START), time(22, 0)),
-        parse_hhmm(options.get(OPTION_TARIFF_HC_END), time(6, 0)),
+        resolve_configured_time(
+            hass,
+            options,
+            time_key=OPTION_TARIFF_HC_START,
+            entity_key=OPTION_TARIFF_HC_START_ENTITY,
+            fallback=time(22, 0),
+        ),
+        resolve_configured_time(
+            hass,
+            options,
+            time_key=OPTION_TARIFF_HC_END,
+            entity_key=OPTION_TARIFF_HC_END_ENTITY,
+            fallback=time(6, 0),
+        ),
     ]
     if mode == TARIFF_MODE_TEMPO:
         candidates.append(time(6, 0))
-    if mode == TARIFF_MODE_TOU and options.get(
-        OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED
-    ):
-        candidates.append(parse_hhmm(options.get(OPTION_TARIFF_HC2_START), time(12, 30)))
-        candidates.append(parse_hhmm(options.get(OPTION_TARIFF_HC2_END), time(14, 30)))
+    if options.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED):
+        candidates.append(
+            resolve_configured_time(
+                hass,
+                options,
+                time_key=OPTION_TARIFF_HC2_START,
+                entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+                fallback=time(12, 30),
+            )
+        )
+        candidates.append(
+            resolve_configured_time(
+                hass,
+                options,
+                time_key=OPTION_TARIFF_HC2_END,
+                entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+                fallback=time(14, 30),
+            )
+        )
 
     unique: list[time] = []
     for item in candidates:
@@ -269,7 +401,7 @@ def resolve_tariff(
         )
 
     local_dt = dt_util.as_local(at_dt) if at_dt is not None else dt_util.now()
-    is_hc = is_offpeak_at(local_dt, options)
+    is_hc = is_offpeak_at(local_dt, options, hass=hass)
     period = "hc" if is_hc else "hp"
 
     if mode == TARIFF_MODE_TOU:

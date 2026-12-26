@@ -720,6 +720,8 @@ class DazeCoordinator(DataUpdateCoordinator[DazeAccountData]):
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
+from datetime import time
 from typing import Any
 
 import aiohttp
@@ -792,10 +794,14 @@ from .const import (
     OPTION_TARIFF_FIXED_PRICE,
     OPTION_TARIFF_HC2_ENABLED,
     OPTION_TARIFF_HC2_END,
+    OPTION_TARIFF_HC2_END_ENTITY,
     OPTION_TARIFF_HC2_START,
+    OPTION_TARIFF_HC2_START_ENTITY,
     OPTION_TARIFF_HC_END,
+    OPTION_TARIFF_HC_END_ENTITY,
     OPTION_TARIFF_HC_PRICE,
     OPTION_TARIFF_HC_START,
+    OPTION_TARIFF_HC_START_ENTITY,
     OPTION_TARIFF_HP_PRICE,
     OPTION_TARIFF_MODE,
     OPTION_TARIFF_TEMPO_BLUE_HC,
@@ -813,6 +819,7 @@ from .const import (
     TARIFF_MODES,
 )
 from .exceptions import DazeCannotConnectError, DazeInvalidAuthError
+from .tariff import parse_entity_time, resolve_configured_time
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -854,6 +861,9 @@ TEMPO_COLOR_SELECTOR = SelectSelector(
 )
 TEMPO_ENTITY_SELECTOR = EntitySelector(
     EntitySelectorConfig(domain=["sensor", "input_select"])
+)
+TIME_ENTITY_SELECTOR = EntitySelector(
+    EntitySelectorConfig(domain=["input_datetime", "time", "sensor"])
 )
 THEME_SELECTOR = SelectSelector(
     SelectSelectorConfig(
@@ -985,6 +995,96 @@ class DazeOptionsFlow(OptionsFlow):
             **step_input,
         }
 
+    @staticmethod
+    def _optional_entity_field(opts: Mapping[str, Any], key: str) -> vol.Optional:
+        default_val = opts.get(key)
+        if isinstance(default_val, str) and default_val:
+            return vol.Optional(key, default=default_val)
+        return vol.Optional(key)
+
+    @staticmethod
+    def _normalize_optional_entities(
+        data: dict[str, Any], keys: tuple[str, ...]
+    ) -> dict[str, Any]:
+        cleaned = dict(data)
+        for key in keys:
+            val = cleaned.get(key)
+            cleaned[key] = val.strip() if isinstance(val, str) and val.strip() else None
+        return cleaned
+
+    def _hc_window_valid(
+        self,
+        data: Mapping[str, Any],
+        *,
+        start_key: str,
+        end_key: str,
+        start_entity_key: str,
+        end_entity_key: str,
+    ) -> bool:
+        start_ent = data.get(start_entity_key)
+        end_ent = data.get(end_entity_key)
+        if start_ent and end_ent and start_ent == end_ent:
+            return False
+        start_known = (not start_ent) or (
+            parse_entity_time(self.hass, start_ent) is not None
+        )
+        end_known = (not end_ent) or (parse_entity_time(self.hass, end_ent) is not None)
+        if not (start_known and end_known):
+            return True
+        eff_start = resolve_configured_time(
+            self.hass,
+            data,
+            time_key=start_key,
+            entity_key=start_entity_key,
+            fallback=time(0, 0),
+        )
+        eff_end = resolve_configured_time(
+            self.hass,
+            data,
+            time_key=end_key,
+            entity_key=end_entity_key,
+            fallback=time(0, 0),
+        )
+        return eff_start != eff_end
+
+    def _hc_windows_schema_fields(self, opts: Mapping[str, Any]) -> dict[Any, Any]:
+        return {
+            vol.Required(
+                OPTION_TARIFF_HC_START,
+                default=opts.get(OPTION_TARIFF_HC_START, DEFAULT_TARIFF_HC_START),
+            ): TIME_SELECTOR,
+            self._optional_entity_field(
+                opts, OPTION_TARIFF_HC_START_ENTITY
+            ): TIME_ENTITY_SELECTOR,
+            vol.Required(
+                OPTION_TARIFF_HC_END,
+                default=opts.get(OPTION_TARIFF_HC_END, DEFAULT_TARIFF_HC_END),
+            ): TIME_SELECTOR,
+            self._optional_entity_field(
+                opts, OPTION_TARIFF_HC_END_ENTITY
+            ): TIME_ENTITY_SELECTOR,
+            vol.Optional(
+                OPTION_TARIFF_HC2_ENABLED,
+                default=bool(
+                    opts.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED)
+                ),
+            ): bool,
+            vol.Optional(
+                OPTION_TARIFF_HC2_START,
+                default=opts.get(OPTION_TARIFF_HC2_START, DEFAULT_TARIFF_HC2_START),
+            ): TIME_SELECTOR,
+            self._optional_entity_field(
+                opts, OPTION_TARIFF_HC2_START_ENTITY
+            ): TIME_ENTITY_SELECTOR,
+            vol.Optional(
+                OPTION_TARIFF_HC2_END,
+                default=opts.get(OPTION_TARIFF_HC2_END, DEFAULT_TARIFF_HC2_END),
+            ): TIME_SELECTOR,
+            self._optional_entity_field(
+                opts, OPTION_TARIFF_HC2_END_ENTITY
+            ): TIME_ENTITY_SELECTOR,
+        }
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -1088,19 +1188,36 @@ class DazeOptionsFlow(OptionsFlow):
     async def async_step_tariff_tou(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Configuration Heures Pleines / Heures Creuses avec plages horaires."""
+        """Configuration Heures Pleines / Heures Creuses avec plages manuelles ou entités HA."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[OPTION_TARIFF_HC_START] == user_input[OPTION_TARIFF_HC_END]:
+            cleaned = self._normalize_optional_entities(
+                user_input,
+                (
+                    OPTION_TARIFF_HC_START_ENTITY,
+                    OPTION_TARIFF_HC_END_ENTITY,
+                    OPTION_TARIFF_HC2_START_ENTITY,
+                    OPTION_TARIFF_HC2_END_ENTITY,
+                ),
+            )
+            if not self._hc_window_valid(
+                cleaned,
+                start_key=OPTION_TARIFF_HC_START,
+                end_key=OPTION_TARIFF_HC_END,
+                start_entity_key=OPTION_TARIFF_HC_START_ENTITY,
+                end_entity_key=OPTION_TARIFF_HC_END_ENTITY,
+            ):
                 errors["base"] = "invalid_time_range"
-            elif (
-                user_input.get(OPTION_TARIFF_HC2_ENABLED)
-                and user_input.get(OPTION_TARIFF_HC2_START)
-                == user_input.get(OPTION_TARIFF_HC2_END)
+            elif cleaned.get(OPTION_TARIFF_HC2_ENABLED) and not self._hc_window_valid(
+                cleaned,
+                start_key=OPTION_TARIFF_HC2_START,
+                end_key=OPTION_TARIFF_HC2_END,
+                start_entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+                end_entity_key=OPTION_TARIFF_HC2_END_ENTITY,
             ):
                 errors["base"] = "invalid_time_range"
             else:
-                return self.async_create_entry(data=self._merged_options(user_input))
+                return self.async_create_entry(data=self._merged_options(cleaned))
 
         opts = self.config_entry.options
         return self.async_show_form(
@@ -1123,32 +1240,7 @@ class DazeOptionsFlow(OptionsFlow):
                             opts.get(OPTION_TARIFF_HC_PRICE, DEFAULT_TARIFF_HC_PRICE)
                         ),
                     ): PRICE_SELECTOR,
-                    vol.Required(
-                        OPTION_TARIFF_HC_START,
-                        default=opts.get(OPTION_TARIFF_HC_START, DEFAULT_TARIFF_HC_START),
-                    ): TIME_SELECTOR,
-                    vol.Required(
-                        OPTION_TARIFF_HC_END,
-                        default=opts.get(OPTION_TARIFF_HC_END, DEFAULT_TARIFF_HC_END),
-                    ): TIME_SELECTOR,
-                    vol.Optional(
-                        OPTION_TARIFF_HC2_ENABLED,
-                        default=bool(
-                            opts.get(
-                                OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED
-                            )
-                        ),
-                    ): bool,
-                    vol.Optional(
-                        OPTION_TARIFF_HC2_START,
-                        default=opts.get(
-                            OPTION_TARIFF_HC2_START, DEFAULT_TARIFF_HC2_START
-                        ),
-                    ): TIME_SELECTOR,
-                    vol.Optional(
-                        OPTION_TARIFF_HC2_END,
-                        default=opts.get(OPTION_TARIFF_HC2_END, DEFAULT_TARIFF_HC2_END),
-                    ): TIME_SELECTOR,
+                    **self._hc_windows_schema_fields(opts),
                 }
             ),
             errors=errors,
@@ -1157,24 +1249,39 @@ class DazeOptionsFlow(OptionsFlow):
     async def async_step_tariff_tempo(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Configuration EDF Tempo (Bleu / Blanc / Rouge × HP / HC + entité couleur)."""
+        """Configuration EDF Tempo (Bleu / Blanc / Rouge × HP / HC + entités couleur & horaires)."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[OPTION_TARIFF_HC_START] == user_input[OPTION_TARIFF_HC_END]:
+            cleaned = self._normalize_optional_entities(
+                user_input,
+                (
+                    OPTION_TARIFF_TEMPO_COLOR_ENTITY,
+                    OPTION_TARIFF_HC_START_ENTITY,
+                    OPTION_TARIFF_HC_END_ENTITY,
+                    OPTION_TARIFF_HC2_START_ENTITY,
+                    OPTION_TARIFF_HC2_END_ENTITY,
+                ),
+            )
+            if not self._hc_window_valid(
+                cleaned,
+                start_key=OPTION_TARIFF_HC_START,
+                end_key=OPTION_TARIFF_HC_END,
+                start_entity_key=OPTION_TARIFF_HC_START_ENTITY,
+                end_entity_key=OPTION_TARIFF_HC_END_ENTITY,
+            ):
+                errors["base"] = "invalid_time_range"
+            elif cleaned.get(OPTION_TARIFF_HC2_ENABLED) and not self._hc_window_valid(
+                cleaned,
+                start_key=OPTION_TARIFF_HC2_START,
+                end_key=OPTION_TARIFF_HC2_END,
+                start_entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+                end_entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+            ):
                 errors["base"] = "invalid_time_range"
             else:
-                cleaned = dict(user_input)
-                if not cleaned.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY):
-                    cleaned[OPTION_TARIFF_TEMPO_COLOR_ENTITY] = None
                 return self.async_create_entry(data=self._merged_options(cleaned))
 
         opts = self.config_entry.options
-        entity_default = opts.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
-        color_entity_field = (
-            vol.Optional(OPTION_TARIFF_TEMPO_COLOR_ENTITY, default=entity_default)
-            if entity_default
-            else vol.Optional(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
-        )
         return self.async_show_form(
             step_id="tariff_tempo",
             data_schema=vol.Schema(
@@ -1183,7 +1290,9 @@ class DazeOptionsFlow(OptionsFlow):
                         OPTION_TARIFF_CURRENCY,
                         default=opts.get(OPTION_TARIFF_CURRENCY, DEFAULT_TARIFF_CURRENCY),
                     ): CURRENCY_SELECTOR,
-                    color_entity_field: TEMPO_ENTITY_SELECTOR,
+                    self._optional_entity_field(
+                        opts, OPTION_TARIFF_TEMPO_COLOR_ENTITY
+                    ): TEMPO_ENTITY_SELECTOR,
                     vol.Required(
                         OPTION_TARIFF_TEMPO_DEFAULT_COLOR,
                         default=opts.get(
@@ -1191,14 +1300,7 @@ class DazeOptionsFlow(OptionsFlow):
                             DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR,
                         ),
                     ): TEMPO_COLOR_SELECTOR,
-                    vol.Required(
-                        OPTION_TARIFF_HC_START,
-                        default=opts.get(OPTION_TARIFF_HC_START, DEFAULT_TARIFF_HC_START),
-                    ): TIME_SELECTOR,
-                    vol.Required(
-                        OPTION_TARIFF_HC_END,
-                        default=opts.get(OPTION_TARIFF_HC_END, DEFAULT_TARIFF_HC_END),
-                    ): TIME_SELECTOR,
+                    **self._hc_windows_schema_fields(opts),
                     vol.Required(
                         OPTION_TARIFF_TEMPO_BLUE_HC,
                         default=float(
@@ -1294,10 +1396,14 @@ from .const import (
     OPTION_TARIFF_FIXED_PRICE,
     OPTION_TARIFF_HC2_ENABLED,
     OPTION_TARIFF_HC2_END,
+    OPTION_TARIFF_HC2_END_ENTITY,
     OPTION_TARIFF_HC2_START,
+    OPTION_TARIFF_HC2_START_ENTITY,
     OPTION_TARIFF_HC_END,
+    OPTION_TARIFF_HC_END_ENTITY,
     OPTION_TARIFF_HC_PRICE,
     OPTION_TARIFF_HC_START,
+    OPTION_TARIFF_HC_START_ENTITY,
     OPTION_TARIFF_HP_PRICE,
     OPTION_TARIFF_MODE,
     OPTION_TARIFF_TEMPO_BLUE_HC,
@@ -1337,22 +1443,93 @@ class TariffResolution:
     source: str
 
 
-def parse_hhmm(raw: Any, fallback: time) -> time:
-    """Analyse une chaîne 'HH:MM[:SS]' en objet datetime.time."""
+def _parse_hhmm_optional(raw: Any) -> time | None:
+    """Analyse une chaîne 'HH:MM[:SS]' ou 'HHhMM' en objet datetime.time, sinon None."""
     if isinstance(raw, time):
         return raw.replace(tzinfo=None)
     if not isinstance(raw, str):
-        return fallback
-    parts = raw.strip().split(":")
-    if len(parts) < 2:
-        return fallback
+        return None
+    cleaned = raw.strip().lower().replace("h", ":")
+    parts = cleaned.split(":")
+    if len(parts) < 2 or len(parts) > 3:
+        return None
     try:
         hour = int(parts[0])
         minute = int(parts[1])
-        second = int(parts[2]) if len(parts) > 2 else 0
+        second = int(parts[2]) if len(parts) > 2 and parts[2] else 0
         return time(hour=hour, minute=minute, second=second)
     except ValueError:
-        return fallback
+        return None
+
+
+def parse_hhmm(raw: Any, fallback: time) -> time:
+    """Analyse une chaîne 'HH:MM[:SS]' en objet datetime.time."""
+    parsed = _parse_hhmm_optional(raw)
+    return parsed if parsed is not None else fallback
+
+
+def parse_entity_time(hass: HomeAssistant | None, entity_id: Any) -> time | None:
+    """Extrait un horaire depuis une entité Home Assistant (input_datetime, time, sensor)."""
+    if hass is None or not isinstance(entity_id, str) or not entity_id:
+        return None
+    state_obj = hass.states.get(entity_id)
+    if state_obj is None:
+        return None
+
+    raw_state = getattr(state_obj, "state", None)
+    if raw_state not in (None, "unknown", "unavailable", "", "None"):
+        direct = _parse_hhmm_optional(raw_state)
+        if direct is not None:
+            return direct
+        if isinstance(raw_state, str):
+            try:
+                parsed_dt = dt_util.parse_datetime(raw_state)
+            except (TypeError, ValueError):
+                parsed_dt = None
+            if parsed_dt is not None:
+                if parsed_dt.tzinfo is not None:
+                    return dt_util.as_local(parsed_dt).time().replace(tzinfo=None)
+                return parsed_dt.time()
+
+    attrs = getattr(state_obj, "attributes", None) or {}
+    hour = attrs.get("hour")
+    minute = attrs.get("minute")
+    second = attrs.get("second", 0)
+    if isinstance(hour, int) and isinstance(minute, int):
+        try:
+            sec = second if isinstance(second, int) else 0
+            return time(hour=hour, minute=minute, second=sec)
+        except ValueError:
+            return None
+    return None
+
+
+def resolve_configured_time(
+    hass: HomeAssistant | None,
+    options: Mapping[str, Any],
+    *,
+    time_key: str,
+    entity_key: str,
+    fallback: time,
+) -> time:
+    """Résout un horaire via son entité HA si disponible, sinon via la saisie manuelle."""
+    entity_time = parse_entity_time(hass, options.get(entity_key))
+    if entity_time is not None:
+        return entity_time
+    return parse_hhmm(options.get(time_key), fallback)
+
+
+def configured_hc_entity_ids(options: Mapping[str, Any]) -> list[str]:
+    """Liste dédupliquée des entités horaires HC configurées dans les options."""
+    keys: list[str] = [OPTION_TARIFF_HC_START_ENTITY, OPTION_TARIFF_HC_END_ENTITY]
+    if options.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED):
+        keys.extend([OPTION_TARIFF_HC2_START_ENTITY, OPTION_TARIFF_HC2_END_ENTITY])
+    seen: list[str] = []
+    for key in keys:
+        val = options.get(key)
+        if isinstance(val, str) and val and val not in seen:
+            seen.append(val)
+    return seen
 
 
 def is_time_in_window(current: time, start: time, end: time) -> bool:
@@ -1364,37 +1541,94 @@ def is_time_in_window(current: time, start: time, end: time) -> bool:
     return current >= start or current < end
 
 
-def is_offpeak_at(local_dt: datetime, options: Mapping[str, Any]) -> bool:
+def is_offpeak_at(
+    local_dt: datetime,
+    options: Mapping[str, Any],
+    hass: HomeAssistant | None = None,
+) -> bool:
     """Détermine si local_dt appartient aux heures creuses configurées."""
     now_t = local_dt.time().replace(tzinfo=None)
-    hc_start = parse_hhmm(options.get(OPTION_TARIFF_HC_START), time(22, 0))
-    hc_end = parse_hhmm(options.get(OPTION_TARIFF_HC_END), time(6, 0))
+    hc_start = resolve_configured_time(
+        hass,
+        options,
+        time_key=OPTION_TARIFF_HC_START,
+        entity_key=OPTION_TARIFF_HC_START_ENTITY,
+        fallback=time(22, 0),
+    )
+    hc_end = resolve_configured_time(
+        hass,
+        options,
+        time_key=OPTION_TARIFF_HC_END,
+        entity_key=OPTION_TARIFF_HC_END_ENTITY,
+        fallback=time(6, 0),
+    )
     if is_time_in_window(now_t, hc_start, hc_end):
         return True
     if options.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED):
-        hc2_start = parse_hhmm(options.get(OPTION_TARIFF_HC2_START), time(12, 30))
-        hc2_end = parse_hhmm(options.get(OPTION_TARIFF_HC2_END), time(14, 30))
+        hc2_start = resolve_configured_time(
+            hass,
+            options,
+            time_key=OPTION_TARIFF_HC2_START,
+            entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+            fallback=time(12, 30),
+        )
+        hc2_end = resolve_configured_time(
+            hass,
+            options,
+            time_key=OPTION_TARIFF_HC2_END,
+            entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+            fallback=time(14, 30),
+        )
         if is_time_in_window(now_t, hc2_start, hc2_end):
             return True
     return False
 
 
-def scheduled_change_times(options: Mapping[str, Any]) -> list[time]:
+def scheduled_change_times(
+    options: Mapping[str, Any],
+    hass: HomeAssistant | None = None,
+) -> list[time]:
     """Liste des horaires quotidiens où le tarif bascule (HP <-> HC / journée Tempo)."""
     mode = options.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE)
     if mode not in (TARIFF_MODE_TOU, TARIFF_MODE_TEMPO):
         return []
     candidates = [
-        parse_hhmm(options.get(OPTION_TARIFF_HC_START), time(22, 0)),
-        parse_hhmm(options.get(OPTION_TARIFF_HC_END), time(6, 0)),
+        resolve_configured_time(
+            hass,
+            options,
+            time_key=OPTION_TARIFF_HC_START,
+            entity_key=OPTION_TARIFF_HC_START_ENTITY,
+            fallback=time(22, 0),
+        ),
+        resolve_configured_time(
+            hass,
+            options,
+            time_key=OPTION_TARIFF_HC_END,
+            entity_key=OPTION_TARIFF_HC_END_ENTITY,
+            fallback=time(6, 0),
+        ),
     ]
     if mode == TARIFF_MODE_TEMPO:
         candidates.append(time(6, 0))
-    if mode == TARIFF_MODE_TOU and options.get(
-        OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED
-    ):
-        candidates.append(parse_hhmm(options.get(OPTION_TARIFF_HC2_START), time(12, 30)))
-        candidates.append(parse_hhmm(options.get(OPTION_TARIFF_HC2_END), time(14, 30)))
+    if options.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED):
+        candidates.append(
+            resolve_configured_time(
+                hass,
+                options,
+                time_key=OPTION_TARIFF_HC2_START,
+                entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+                fallback=time(12, 30),
+            )
+        )
+        candidates.append(
+            resolve_configured_time(
+                hass,
+                options,
+                time_key=OPTION_TARIFF_HC2_END,
+                entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+                fallback=time(14, 30),
+            )
+        )
 
     unique: list[time] = []
     for item in candidates:
@@ -1534,7 +1768,7 @@ def resolve_tariff(
         )
 
     local_dt = dt_util.as_local(at_dt) if at_dt is not None else dt_util.now()
-    is_hc = is_offpeak_at(local_dt, options)
+    is_hc = is_offpeak_at(local_dt, options, hass=hass)
     period = "hc" if is_hc else "hp"
 
     if mode == TARIFF_MODE_TOU:

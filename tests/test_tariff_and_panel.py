@@ -2,20 +2,37 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from datetime import datetime, time, timezone
 from pathlib import Path
 
-from tests.ha_compat import FakeConnection, FakeHass, FakeState, FakeUser  # noqa: E402
+from tests.ha_compat import (  # noqa: E402
+    FakeConfigEntry,
+    FakeConnection,
+    FakeHass,
+    FakeState,
+    FakeUser,
+)
 from homeassistant.components import websocket_api  # noqa: E402
 from homeassistant.helpers import device_registry as dr  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402
 
+from custom_components.daze_home.config_flow import DazeOptionsFlow  # noqa: E402
 from custom_components.daze_home.const import (  # noqa: E402
+    CONF_SCAN_INTERVAL,
     DOMAIN,
+    OPTION_TARIFF_CURRENCY,
+    OPTION_TARIFF_HC2_ENABLED,
+    OPTION_TARIFF_HC2_END,
+    OPTION_TARIFF_HC2_END_ENTITY,
+    OPTION_TARIFF_HC2_START,
+    OPTION_TARIFF_HC2_START_ENTITY,
     OPTION_TARIFF_HC_END,
+    OPTION_TARIFF_HC_END_ENTITY,
     OPTION_TARIFF_HC_PRICE,
     OPTION_TARIFF_HC_START,
+    OPTION_TARIFF_HC_START_ENTITY,
     OPTION_TARIFF_HP_PRICE,
     OPTION_TARIFF_MODE,
     OPTION_TARIFF_TEMPO_BLUE_HC,
@@ -24,14 +41,19 @@ from custom_components.daze_home.const import (  # noqa: E402
     OPTION_TARIFF_TEMPO_DEFAULT_COLOR,
     OPTION_TARIFF_TEMPO_RED_HC,
     OPTION_TARIFF_TEMPO_RED_HP,
+    OPTION_TARIFF_TEMPO_WHITE_HC,
+    OPTION_TARIFF_TEMPO_WHITE_HP,
     TARIFF_MODE_TEMPO,
     TARIFF_MODE_TOU,
 )
+from custom_components.daze_home.models import DazeNetwork  # noqa: E402
 from custom_components.daze_home.panel import (  # noqa: E402
     calculate_session_cost,
     websocket_action,
 )
+from custom_components.daze_home.sensor import DazeNetworkTariffSensor  # noqa: E402
 from custom_components.daze_home.tariff import (  # noqa: E402
+    parse_entity_time,
     resolve_tariff,
     scheduled_change_times,
     tempo_effective_date,
@@ -91,6 +113,234 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res_morning.period, "hp")
         self.assertEqual(res_morning.price, 0.16)
 
+    def test_hc_entity_times_tou_and_tempo_with_plage2_and_fallback(self) -> None:
+        hass = FakeHass()
+        hass.states.async_set("input_datetime.hc1_start", "23:00:00")
+        hass.states.async_set(
+            "input_datetime.hc1_end",
+            "has_time",
+            attributes={"hour": 7, "minute": 0, "second": 0},
+        )
+        hass.states.async_set("time.hc2_start", "13:00")
+        hass.states.async_set("sensor.hc2_end", "15h00")
+        hass.states.async_set("sensor.tempo_color", "Blanc")
+
+        hass.states.async_set("sensor.invalid_time", "not-a-time")
+        self.assertEqual(parse_entity_time(hass, "input_datetime.hc1_start"), time(23, 0, 0))
+        self.assertEqual(parse_entity_time(hass, "input_datetime.hc1_end"), time(7, 0, 0))
+        self.assertEqual(parse_entity_time(hass, "time.hc2_start"), time(13, 0, 0))
+        self.assertEqual(parse_entity_time(hass, "sensor.hc2_end"), time(15, 0, 0))
+        self.assertIsNone(parse_entity_time(hass, "sensor.invalid_time"))
+
+        base_window_opts = {
+            OPTION_TARIFF_HC_START: "22:00:00",
+            OPTION_TARIFF_HC_END: "06:00:00",
+            OPTION_TARIFF_HC_START_ENTITY: "input_datetime.hc1_start",
+            OPTION_TARIFF_HC_END_ENTITY: "input_datetime.hc1_end",
+            OPTION_TARIFF_HC2_ENABLED: True,
+            OPTION_TARIFF_HC2_START: "12:00:00",
+            OPTION_TARIFF_HC2_END: "14:00:00",
+            OPTION_TARIFF_HC2_START_ENTITY: "time.hc2_start",
+            OPTION_TARIFF_HC2_END_ENTITY: "sensor.hc2_end",
+        }
+
+        tou_opts = {
+            **base_window_opts,
+            OPTION_TARIFF_MODE: TARIFF_MODE_TOU,
+            OPTION_TARIFF_HP_PRICE: 0.30,
+            OPTION_TARIFF_HC_PRICE: 0.15,
+        }
+        self.assertEqual(
+            set(scheduled_change_times(tou_opts, hass=hass)),
+            {time(23, 0), time(7, 0), time(13, 0), time(15, 0)},
+        )
+        # 22:30 -> HP car hc1_start vient de l'entité (23:00), pas du manuel (22:00)
+        self.assertEqual(
+            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 22, 30, tzinfo=timezone.utc)).period,
+            "hp",
+        )
+        # 06:30 -> HC car hc1_end vient de l'entité (07:00)
+        self.assertEqual(
+            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 6, 30, tzinfo=timezone.utc)).period,
+            "hc",
+        )
+        # 14:30 -> HC via Plage 2 entité (13:00-15:00)
+        self.assertEqual(
+            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=timezone.utc)).period,
+            "hc",
+        )
+
+        # Tempo EDF supporte aussi Plage 1 + Plage 2 via entités HA
+        tempo_opts = {
+            **base_window_opts,
+            OPTION_TARIFF_MODE: TARIFF_MODE_TEMPO,
+            OPTION_TARIFF_TEMPO_COLOR_ENTITY: "sensor.tempo_color",
+            OPTION_TARIFF_TEMPO_DEFAULT_COLOR: "blue",
+            OPTION_TARIFF_TEMPO_WHITE_HC: 0.1486,
+            OPTION_TARIFF_TEMPO_WHITE_HP: 0.1894,
+        }
+        self.assertIn(time(13, 0), scheduled_change_times(tempo_opts, hass=hass))
+        self.assertIn(time(15, 0), scheduled_change_times(tempo_opts, hass=hass))
+        res_tempo_hc2 = resolve_tariff(
+            hass,
+            tempo_opts,
+            None,
+            at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=timezone.utc),
+        )
+        self.assertEqual(res_tempo_hc2.tempo_color, "white")
+        self.assertEqual(res_tempo_hc2.period, "hc")
+        self.assertEqual(res_tempo_hc2.price, 0.1486)
+
+        # Repli sur l'horaire manuel si l'entité devient unavailable / unknown
+        hass.states.async_set("input_datetime.hc1_start", "unavailable")
+        hass.states.async_set("sensor.hc2_end", "unknown")
+        self.assertEqual(
+            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 22, 30, tzinfo=timezone.utc)).period,
+            "hc",
+        )
+        self.assertEqual(
+            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=timezone.utc)).period,
+            "hp",
+        )
+
+    async def test_tariff_sensor_reschedules_when_hc_entity_changes(self) -> None:
+        hass = FakeHass()
+        hass.states.async_set("input_datetime.hc_start", "22:30:00")
+        hass.states.async_set("input_datetime.hc_end", "06:30:00")
+
+        entry = FakeConfigEntry(
+            options={
+                OPTION_TARIFF_MODE: TARIFF_MODE_TOU,
+                OPTION_TARIFF_HC_START: "22:00:00",
+                OPTION_TARIFF_HC_END: "06:00:00",
+                OPTION_TARIFF_HC_START_ENTITY: "input_datetime.hc_start",
+                OPTION_TARIFF_HC_END_ENTITY: "input_datetime.hc_end",
+                OPTION_TARIFF_HP_PRICE: 0.27,
+                OPTION_TARIFF_HC_PRICE: 0.20,
+            }
+        )
+
+        class _DummyCoordinator:
+            def __init__(self, h: FakeHass) -> None:
+                self.hass = h
+                self.data = None
+                self.last_update_success = True
+
+        network = DazeNetwork.from_dict(
+            {
+                "uid": "net-1",
+                "name": "Home",
+                "priceEnergy": 0.25,
+                "energyCost": 0.0,
+                "isPhotovoltaic": False,
+                "currency": {"code": "EUR", "symbol": "€"},
+            }
+        )
+        sensor = DazeNetworkTariffSensor(_DummyCoordinator(hass), entry, "net-1", network)  # type: ignore[arg-type]
+        await sensor.async_added_to_hass()
+
+        initial_hours = {(kw["hour"], kw["minute"]) for kw, _ in hass._time_trackers}
+        self.assertEqual(initial_hours, {(22, 30), (6, 30)})
+        self.assertTrue(
+            any("input_datetime.hc_start" in ids for ids, _ in hass._state_trackers)
+        )
+
+        # Modification du helper HA -> reprogramme immédiatement les déclencheurs quotidiens
+        hass.states.async_set("input_datetime.hc_start", "21:15:00")
+        updated_hours = {(kw["hour"], kw["minute"]) for kw, _ in hass._time_trackers}
+        self.assertEqual(updated_hours, {(21, 15), (6, 30)})
+
+        await sensor.async_will_remove_from_hass()
+        self.assertEqual(hass._time_trackers, [])
+        self.assertEqual(hass._state_trackers, [])
+
+    async def test_options_flow_hc_entities_validation_and_clearing(self) -> None:
+        hass = FakeHass()
+        hass.states.async_set("input_datetime.hc_start", "22:00:00")
+        hass.states.async_set("input_datetime.hc_end", "06:00:00")
+        entry = FakeConfigEntry(
+            options={
+                OPTION_TARIFF_MODE: TARIFF_MODE_TOU,
+                OPTION_TARIFF_HC_START_ENTITY: "input_datetime.old_start",
+                OPTION_TARIFF_HC2_END_ENTITY: "sensor.old_hc2_end",
+            }
+        )
+        flow = DazeOptionsFlow()
+        flow.hass = hass
+        flow.config_entry = entry
+
+        step2 = await flow.async_step_init(
+            {
+                CONF_SCAN_INTERVAL: 60,
+                OPTION_TARIFF_MODE: TARIFF_MODE_TOU,
+            }
+        )
+        self.assertEqual(step2["step_id"], "tariff_tou")
+
+        # Erreur si début == fin via entités
+        err_res = await flow.async_step_tariff_tou(
+            {
+                OPTION_TARIFF_CURRENCY: "EUR",
+                OPTION_TARIFF_HP_PRICE: 0.27,
+                OPTION_TARIFF_HC_PRICE: 0.20,
+                OPTION_TARIFF_HC_START: "22:00:00",
+                OPTION_TARIFF_HC_END: "06:00:00",
+                OPTION_TARIFF_HC_START_ENTITY: "input_datetime.hc_start",
+                OPTION_TARIFF_HC_END_ENTITY: "input_datetime.hc_start",
+            }
+        )
+        self.assertEqual(err_res["errors"].get("base"), "invalid_time_range")
+
+        # Soumission sans les entités optionnelles -> efface les anciennes entités (None)
+        ok_res = await flow.async_step_tariff_tou(
+            {
+                OPTION_TARIFF_CURRENCY: "EUR",
+                OPTION_TARIFF_HP_PRICE: 0.27,
+                OPTION_TARIFF_HC_PRICE: 0.20,
+                OPTION_TARIFF_HC_START: "22:00:00",
+                OPTION_TARIFF_HC_END: "06:00:00",
+                OPTION_TARIFF_HC2_ENABLED: True,
+                OPTION_TARIFF_HC2_START: "12:30:00",
+                OPTION_TARIFF_HC2_END: "14:30:00",
+            }
+        )
+        self.assertEqual(ok_res["type"], "create_entry")
+        self.assertIsNone(ok_res["data"][OPTION_TARIFF_HC_START_ENTITY])
+        self.assertIsNone(ok_res["data"][OPTION_TARIFF_HC2_END_ENTITY])
+
+        # Vérifie aussi Tempo EDF avec Plage 2 et entités horaires
+        step_tempo = await flow.async_step_init(
+            {
+                CONF_SCAN_INTERVAL: 60,
+                OPTION_TARIFF_MODE: TARIFF_MODE_TEMPO,
+            }
+        )
+        self.assertEqual(step_tempo["step_id"], "tariff_tempo")
+        tempo_res = await flow.async_step_tariff_tempo(
+            {
+                OPTION_TARIFF_CURRENCY: "EUR",
+                OPTION_TARIFF_TEMPO_DEFAULT_COLOR: "blue",
+                OPTION_TARIFF_HC_START: "22:00:00",
+                OPTION_TARIFF_HC_END: "06:00:00",
+                OPTION_TARIFF_HC_START_ENTITY: "input_datetime.hc_start",
+                OPTION_TARIFF_HC_END_ENTITY: "input_datetime.hc_end",
+                OPTION_TARIFF_HC2_ENABLED: True,
+                OPTION_TARIFF_HC2_START: "12:30:00",
+                OPTION_TARIFF_HC2_END: "14:30:00",
+                OPTION_TARIFF_TEMPO_BLUE_HC: 0.13,
+                OPTION_TARIFF_TEMPO_BLUE_HP: 0.16,
+                OPTION_TARIFF_TEMPO_WHITE_HC: 0.15,
+                OPTION_TARIFF_TEMPO_WHITE_HP: 0.19,
+                OPTION_TARIFF_TEMPO_RED_HC: 0.16,
+                OPTION_TARIFF_TEMPO_RED_HP: 0.76,
+            }
+        )
+        self.assertEqual(tempo_res["type"], "create_entry")
+        self.assertEqual(
+            tempo_res["data"][OPTION_TARIFF_HC_START_ENTITY], "input_datetime.hc_start"
+        )
+        self.assertTrue(tempo_res["data"][OPTION_TARIFF_HC2_ENABLED])
+
     def test_session_cost_calculated_per_timeslot(self) -> None:
         hass = FakeHass()
         opts = {
@@ -121,6 +371,58 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         cost_interp, _ = calculate_session_cost(hass, t0, t1, 10.0, [], [], opts)
         # 50% en HC (0.20) + 50% en HP (0.40) => 5*0.20 + 5*0.40 = 3.00
         self.assertEqual(cost_interp, 3.00)
+
+        # Frontières pilotées par une entité HA (fin HC à 05:30 au lieu de 06:00)
+        hass.states.async_set("input_datetime.hc_end", "05:30:00")
+        ent_opts = {
+            **opts,
+            OPTION_TARIFF_HC_END_ENTITY: "input_datetime.hc_end",
+        }
+        cost_ent, _ = calculate_session_cost(
+            hass,
+            datetime(2026, 12, 26, 5, 0, tzinfo=timezone.utc),
+            datetime(2026, 12, 26, 6, 0, tzinfo=timezone.utc),
+            2.0,
+            [],
+            [],
+            ent_opts,
+        )
+        # 30 min HC (1 kWh * 0.20) + 30 min HP (1 kWh * 0.40) = 0.60
+        self.assertEqual(cost_ent, 0.60)
+
+    def test_translations_parity_for_tariff_steps(self) -> None:
+        base = ROOT / "custom_components/daze_home"
+        files = [base / "strings.json"] + sorted((base / "translations").glob("*.json"))
+        self.assertEqual(len(files), 7)
+
+        expected_hc_keys = {
+            OPTION_TARIFF_HC_START_ENTITY,
+            OPTION_TARIFF_HC_END_ENTITY,
+            OPTION_TARIFF_HC2_ENABLED,
+            OPTION_TARIFF_HC2_START,
+            OPTION_TARIFF_HC2_START_ENTITY,
+            OPTION_TARIFF_HC2_END,
+            OPTION_TARIFF_HC2_END_ENTITY,
+        }
+        ref_keys: dict[tuple[str, str], set[str]] = {}
+        for path in files:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            for step_id in ("tariff_tou", "tariff_tempo"):
+                step = payload["options"]["step"][step_id]
+                for section in ("data", "data_description"):
+                    keys = set(step[section].keys())
+                    self.assertTrue(
+                        expected_hc_keys.issubset(keys),
+                        f"Clés manquantes dans {path.name} ({step_id}.{section}): {expected_hc_keys - keys}",
+                    )
+                    if (step_id, section) not in ref_keys:
+                        ref_keys[(step_id, section)] = keys
+                    else:
+                        self.assertEqual(
+                            keys,
+                            ref_keys[(step_id, section)],
+                            f"Divergence de clés dans {path.name} ({step_id}.{section})",
+                        )
 
     async def test_websocket_action_enforces_permissions_and_passes_context(self) -> None:
         hass = FakeHass()

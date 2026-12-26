@@ -7,10 +7,10 @@ const INSTALL_COMMANDS = [
     id: 'clone-and-copy',
     title: '01. Déployer l’arborescence conforme HACS / Home Assistant',
     description:
-      'La racine du dépôt (et le ZIP v1.3.5) embarque les 8 icônes/logos brand/ clairs et sombres, la tarification personnalisée (Fixe, HP/HC, Tempo EDF), le tableau de bord multi-bornes, l’historique Recorder et la carte Lovelace recto-verso custom:daze-home-card.',
+      'La racine du dépôt (et le ZIP v1.3.6) embarque les 8 icônes/logos brand/ clairs et sombres, la tarification personnalisée (Fixe, HP/HC, Tempo EDF avec entités horaires HA), le tableau de bord multi-bornes, l’historique Recorder et la carte Lovelace recto-verso custom:daze-home-card.',
     code: `# Option A : copie manuelle directe dans Home Assistant
 rm -rf /config/custom_components/daze_home
-unzip daze-home-v1.3.5.zip -d /tmp/daze-ha
+unzip daze-home-v1.3.6.zip -d /tmp/daze-ha
 cp -r /tmp/daze-ha/custom_components/daze_home /config/custom_components/daze_home
 
 # Option B : dépôt GitHub ajouté comme "Dépôt personnalisé" dans HACS (catégorie Intégration)`,

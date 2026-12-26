@@ -249,7 +249,15 @@ def _install_homeassistant_shim() -> None:
     dt_mod.UTC = timezone.utc  # type: ignore[attr-defined]
     dt_mod.now = lambda tz=None: datetime.now(tz or timezone.utc).astimezone()  # type: ignore[attr-defined]
     dt_mod.as_local = lambda value: value.astimezone() if value.tzinfo else value.replace(tzinfo=timezone.utc).astimezone()  # type: ignore[attr-defined]
-    dt_mod.parse_datetime = lambda val: datetime.fromisoformat(val.replace("Z", "+00:00")) if val else None  # type: ignore[attr-defined]
+    def _parse_datetime(val: str) -> datetime | None:
+        if not val:
+            return None
+        try:
+            return datetime.fromisoformat(val.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+
+    dt_mod.parse_datetime = _parse_datetime  # type: ignore[attr-defined]
 
     # config_entries
     ce = _ensure_pkg("homeassistant.config_entries")
@@ -264,6 +272,26 @@ def _install_homeassistant_shim() -> None:
 
     class OptionsFlow:
         config_entry: Any
+        hass: Any = None
+
+        def async_show_form(
+            self,
+            *,
+            step_id: str,
+            data_schema: Any = None,
+            errors: dict[str, str] | None = None,
+        ) -> dict[str, Any]:
+            return {
+                "type": "form",
+                "step_id": step_id,
+                "data_schema": data_schema,
+                "errors": errors or {},
+            }
+
+        def async_create_entry(
+            self, *, title: str = "", data: dict[str, Any]
+        ) -> dict[str, Any]:
+            return {"type": "create_entry", "title": title, "data": data}
 
     ce.ConfigEntry = ConfigEntry  # type: ignore[attr-defined]
     ce.ConfigFlow = ConfigFlow  # type: ignore[attr-defined]
@@ -286,8 +314,34 @@ def _install_homeassistant_shim() -> None:
 
     ev_mod = _ensure_pkg("homeassistant.helpers.event")
     ev_mod.async_call_later = lambda hass, delay, action: (lambda: None)  # type: ignore[attr-defined]
-    ev_mod.async_track_time_change = lambda hass, action, **kwargs: (lambda: None)  # type: ignore[attr-defined]
-    ev_mod.async_track_state_change_event = lambda hass, entity_ids, action: (lambda: None)  # type: ignore[attr-defined]
+
+    def _track_time_change(hass: Any, action: Any, **kwargs: Any) -> Any:
+        rec = (kwargs, action)
+        lst = getattr(hass, "_time_trackers", None)
+        if isinstance(lst, list):
+            lst.append(rec)
+
+        def _unsub() -> None:
+            if isinstance(lst, list) and rec in lst:
+                lst.remove(rec)
+
+        return _unsub
+
+    def _track_state_change_event(hass: Any, entity_ids: Any, action: Any) -> Any:
+        ids = {entity_ids} if isinstance(entity_ids, str) else set(entity_ids)
+        rec = (ids, action)
+        lst = getattr(hass, "_state_trackers", None)
+        if isinstance(lst, list):
+            lst.append(rec)
+
+        def _unsub() -> None:
+            if isinstance(lst, list) and rec in lst:
+                lst.remove(rec)
+
+        return _unsub
+
+    ev_mod.async_track_time_change = _track_time_change  # type: ignore[attr-defined]
+    ev_mod.async_track_state_change_event = _track_state_change_event  # type: ignore[attr-defined]
 
     dr_mod = _ensure_pkg("homeassistant.helpers.device_registry")
 
@@ -411,8 +465,8 @@ def _install_homeassistant_shim() -> None:
     sel_mod = _ensure_pkg("homeassistant.helpers.selector")
 
     class _BaseSelector:
-        def __init__(self, config: Any = None) -> None:
-            self.config = config
+        def __init__(self, config: Any = None, **kwargs: Any) -> None:
+            self.config = config if config is not None else kwargs
 
         def __call__(self, value: Any) -> Any:
             return value
@@ -674,7 +728,8 @@ class FakeState:
 
 
 class FakeStates:
-    def __init__(self) -> None:
+    def __init__(self, hass: FakeHass | None = None) -> None:
+        self._hass = hass
         self._states: dict[str, FakeState] = {}
 
     def get(self, entity_id: str) -> FakeState | None:
@@ -695,6 +750,10 @@ class FakeStates:
             last_changed=last_changed or datetime.now(timezone.utc),
         )
         self._states[entity_id] = st
+        if self._hass is not None:
+            for tracked_ids, action in list(self._hass._state_trackers):
+                if entity_id in tracked_ids:
+                    action({"entity_id": entity_id, "new_state": st})
         return st
 
 
@@ -822,7 +881,9 @@ class FakeHass:
     def __init__(self, session: Any = None) -> None:
         self._clientsession = session
         self.data: dict[str, Any] = {}
-        self.states = FakeStates()
+        self._time_trackers: list[tuple[dict[str, Any], Any]] = []
+        self._state_trackers: list[tuple[set[str], Any]] = []
+        self.states = FakeStates(self)
         self.services = FakeServices()
         self.http = FakeHttp()
         self.config = types.SimpleNamespace(components=set())
