@@ -37,14 +37,17 @@ from .const import (
     OPTION_SHOW_CHART,
     OPTION_SHOW_DIAGNOSTICS,
     OPTION_SHOW_SESSION_STATS,
+    OPTION_TARIFF_MODE,
     PANEL_COMPONENT,
     PANEL_ICON,
     PANEL_TITLE,
     PANEL_URL,
     STATIC_URL,
+    TARIFF_MODE_API,
     VERSION,
 )
 from .entity_map import DazeChargerMap, discover_daze_chargers
+from .tariff import resolve_tariff
 
 _DATA_WS = f"{DOMAIN}_dashboard_ws_registered"
 _DATA_STATIC = f"{DOMAIN}_dashboard_static_registered"
@@ -88,6 +91,10 @@ def _extract_values(hass: HomeAssistant, charger: DazeChargerMap) -> dict[str, A
         if logical_key == "tariff":
             item["currency_symbol"] = state.attributes.get("currency_symbol")
             item["currency_code"] = state.attributes.get("currency_code")
+            item["tariff_mode"] = state.attributes.get("tariff_mode")
+            item["tariff_period"] = state.attributes.get("tariff_period")
+            item["tempo_color"] = state.attributes.get("tempo_color")
+            item["tariff_source"] = state.attributes.get("tariff_source")
         values[logical_key] = item
     return values
 
@@ -254,9 +261,18 @@ def _build_session_history_sync(
             if user_raw in ("unknown", "unavailable", "", "None"):
                 user_raw = None
 
+            entries = hass.config_entries.async_entries(DOMAIN)
+            entry_options = entries[0].options if entries else {}
+            tariff_mode = entry_options.get(OPTION_TARIFF_MODE, TARIFF_MODE_API)
+
             tariff_raw, tariff_attrs = _value_at(tariff_entity, end_dt)
             tariff_num = _to_float(tariff_raw)
             currency_symbol = tariff_attrs.get("currency_symbol") or "€"
+            if tariff_mode != TARIFF_MODE_API or tariff_num is None:
+                resolved = resolve_tariff(hass, entry_options, None, at_dt=end_dt)
+                if resolved.price is not None:
+                    tariff_num = resolved.price
+                    currency_symbol = resolved.currency_symbol
             cost = (
                 round(energy * tariff_num, 2)
                 if energy is not None and tariff_num is not None

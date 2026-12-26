@@ -26,10 +26,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Daze 与面板设置",
-        "description": "轮询间隔与侧边栏仪表板偏好设置（无需 YAML）。",
+        "title": "Daze、电价与面板设置",
+        "description": "轮询间隔、自定义电价（固定、峰谷 HP/HC、EDF Tempo）及侧边栏面板偏好设置。",
         "data": {
           "scan_interval": "刷新间隔（秒）",
+          "tariff_mode": "电价来源模式",
           "show_dashboard": "启用侧边栏仪表板",
           "show_chart": "显示实时功率图表",
           "show_session_stats": "显示充电会话统计",
@@ -37,6 +38,65 @@
           "dashboard_theme": "面板主题",
           "dashboard_language": "面板默认语言"
         }
+      },
+      "tariff_fixed": {
+        "title": "固定手动电价",
+        "description": "使用手动固定单价替代 Daze 云端 API 返回的电价。",
+        "data": {
+          "tariff_currency": "货币",
+          "tariff_fixed_price": "固定电价（每 kWh）"
+        }
+      },
+      "tariff_tou": {
+        "title": "峰谷分时电价 (HP / HC)",
+        "description": "设置高峰时段 (HP) 与低谷时段 (HC) 电价及每日低谷时间段。",
+        "data": {
+          "tariff_currency": "货币",
+          "tariff_hp_price": "高峰电价 (HP) / kWh",
+          "tariff_hc_price": "低谷电价 (HC) / kWh",
+          "tariff_hc_start": "低谷开始时间",
+          "tariff_hc_end": "低谷结束时间",
+          "tariff_hc2_enabled": "启用第二段低谷时间",
+          "tariff_hc2_start": "第二段低谷开始",
+          "tariff_hc2_end": "第二段低谷结束"
+        }
+      },
+      "tariff_tempo": {
+        "title": "EDF Tempo 电价",
+        "description": "设置蓝/白/红日的峰谷电价，并可关联 Home Assistant 中的当日颜色实体。",
+        "data": {
+          "tariff_currency": "货币",
+          "tariff_tempo_color_entity": "Tempo 当日颜色实体（可选）",
+          "tariff_tempo_default_color": "默认 Tempo 颜色",
+          "tariff_hc_start": "低谷开始时间（标准 22:00）",
+          "tariff_hc_end": "低谷结束时间（标准 06:00）",
+          "tariff_tempo_blue_hc": "蓝日低谷电价 (kWh)",
+          "tariff_tempo_blue_hp": "蓝日高峰电价 (kWh)",
+          "tariff_tempo_white_hc": "白日低谷电价 (kWh)",
+          "tariff_tempo_white_hp": "白日高峰电价 (kWh)",
+          "tariff_tempo_red_hc": "红日低谷电价 (kWh)",
+          "tariff_tempo_red_hp": "红日高峰电价 (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "开始时间与结束时间不能相同。"
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "Daze 云端 API（默认）",
+        "fixed": "固定手动电价",
+        "tou": "峰谷分时电价 (HP / HC)",
+        "tempo": "EDF Tempo（蓝 / 白 / 红）"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "蓝色",
+        "white": "白色",
+        "red": "红色"
       }
     }
   },

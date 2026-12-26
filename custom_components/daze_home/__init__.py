@@ -98,6 +98,9 @@ async def _async_update_listener(hass: HomeAssistant, entry: DazeConfigEntry) ->
     if coordinator.update_interval != scan_interval:
         coordinator.update_interval = scan_interval
         await coordinator.async_request_refresh()
+    else:
+        # Notifie immédiatement les entités (notamment le capteur tarif) des nouvelles options.
+        coordinator.async_update_listeners()
 
     await async_register_frontend_assets(hass)
     if entry.options.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD):

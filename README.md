@@ -1,10 +1,10 @@
 # Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.2.0-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.1-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec un tableau de bord latéral intégré et une carte Lovelace native, entièrement configurables sans YAML.
+Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
 
 ## Fonctionnalités
 
@@ -14,10 +14,18 @@ Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettan
 - **État optimiste fiable** avec expiration planifiée (`async_call_later`) pour masquer la latence cloud (10–16 s) sans jamais figer l’interface.
 - **Erreurs explicites** dans Home Assistant et les automatisations (`HomeAssistantError`).
 
+### Tarification personnalisée (API, Fixe, HP/HC, EDF Tempo)
+Remplacez à tout moment le tarif issu de l’API cloud Daze sur le capteur réseau (`tariff` / `reseau_tarif_energie`) directement depuis **Configurer** :
+- **Tarif API Daze** : tarif automatique remonté par le cloud Daze (comportement par défaut).
+- **Tarif fixe manuel** : saisie directe du prix au kWh et de la devise (`EUR`, `CHF`, `GBP`, `USD`, `JPY`, `CNY`).
+- **Heures Pleines / Heures Creuses (HP / HC)** : prix HP et HC distincts avec plage horaire principale (supporte le passage à minuit, ex. `22:00` → `06:00`) et seconde plage HC méridienne optionnelle (ex. `12:30` → `14:30`).
+- **Tarif EDF Tempo** : saisie des 6 tarifs (**Bleu HC/HP**, **Blanc HC/HP**, **Rouge HC/HP**), sélection des horaires HC/HP, liaison optionnelle à une entité Home Assistant de couleur du jour (ex. intégration RTE Tempo) et couleur par défaut de repli.
+- **Basculement automatique à l’heure exacte** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC ou changement de couleur Tempo, et les coûts affichés dans le tableau de bord et la carte Lovelace utilisent immédiatement le tarif actif.
+
 ### Télémétrie complète et capteurs binaires
 - **Par prise** : puissance instantanée (W), énergie de session (`lastEnergy` et `deliveredEnergyAsWattHour` en kWh), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
 - **Par borne** : SSID Wi-Fi, versions logicielle et firmware, courant réseau par phase (L1/L2/L3).
-- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. `EUR/kWh`).
+- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. `EUR/kWh`), piloté par l’API ou par la tarification personnalisée configurée.
 - **9 capteurs binaires natifs (`binary_sensor`)** : charge en cours, charge en pause, pause programmée, pause tarif intelligent, problème détecté, connectivité borne, mode éco / solaire, délestage dynamique (DPM) et installation photovoltaïque.
 
 ### Tableau de bord latéral moderne, multi-bornes et historique
@@ -28,10 +36,11 @@ Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettan
 - **Icônes locales complètes** : pack `brand/` light et dark (`icon`, `dark_icon`, `logo`, `dark_logo` + `@2x`) pour Home Assistant 2026.3+.
 - **Thème adaptable** (auto, clair, sombre) et préférences modifiables directement dans **Options**, sans YAML.
 
-### Carte Lovelace native (`custom:daze-home-card`)
+### Carte Lovelace native recto-verso (`custom:daze-home-card`)
 - **Enregistrement automatique** dans Lovelace via `add_extra_js_url` : aucun ajout manuel de ressource requis.
-- **Éditeur visuel intégré** (`<daze-home-card-editor>`) pour choisir le titre, la borne cible (`auto` avec sélecteur multi-bornes intégré ou borne dédiée), la langue et les options d’affichage (`compact`, `show_controls`, `show_phases`).
-- **Télémétrie essentielle et pilotage direct** : puissance temps réel et barre de limite, énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
+- **Éditeur visuel intégré** (`<daze-home-card-editor>`) pour choisir le titre, la borne cible (`auto` avec sélecteur multi-bornes intégré ou borne dédiée), la langue et les options d’affichage (`compact`, `show_controls`, `show_phases`, `show_history`).
+- **Recto (pilotage et temps réel)** : puissance temps réel et barre de limite, énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
+- **Verso (historique des sessions et coûts)** : bascule directe depuis le lien **Historique** avec sélecteur 7 / 30 / 90 jours, totaux (nombre de sessions, énergie kWh et coût total) et détail des recharges.
 
 ### Multilingue (6 langues)
 Interface Home Assistant **et** tableau de bord intégralement traduits avec détection automatique :

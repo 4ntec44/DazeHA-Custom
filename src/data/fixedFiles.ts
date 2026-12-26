@@ -22,7 +22,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze_home"
-VERSION = "1.2.0"
+VERSION = "1.3.1"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -66,6 +66,64 @@ DEFAULT_DASHBOARD_LANGUAGE = "auto"
 
 SUPPORTED_DASHBOARD_LANGUAGES = ("auto", "fr", "en", "it", "es", "zh", "ja")
 SUPPORTED_DASHBOARD_THEMES = ("auto", "dark", "light")
+
+# --- Tarification personnalisée (Fixe, HP/HC, EDF Tempo) ---
+TARIFF_MODE_API = "api"
+TARIFF_MODE_FIXED = "fixed"
+TARIFF_MODE_TOU = "tou"
+TARIFF_MODE_TEMPO = "tempo"
+TARIFF_MODES = (
+    TARIFF_MODE_API,
+    TARIFF_MODE_FIXED,
+    TARIFF_MODE_TOU,
+    TARIFF_MODE_TEMPO,
+)
+
+OPTION_TARIFF_MODE = "tariff_mode"
+OPTION_TARIFF_CURRENCY = "tariff_currency"
+OPTION_TARIFF_FIXED_PRICE = "tariff_fixed_price"
+OPTION_TARIFF_HP_PRICE = "tariff_hp_price"
+OPTION_TARIFF_HC_PRICE = "tariff_hc_price"
+OPTION_TARIFF_HC_START = "tariff_hc_start"
+OPTION_TARIFF_HC_END = "tariff_hc_end"
+OPTION_TARIFF_HC2_ENABLED = "tariff_hc2_enabled"
+OPTION_TARIFF_HC2_START = "tariff_hc2_start"
+OPTION_TARIFF_HC2_END = "tariff_hc2_end"
+OPTION_TARIFF_TEMPO_COLOR_ENTITY = "tariff_tempo_color_entity"
+OPTION_TARIFF_TEMPO_DEFAULT_COLOR = "tariff_tempo_default_color"
+OPTION_TARIFF_TEMPO_BLUE_HC = "tariff_tempo_blue_hc"
+OPTION_TARIFF_TEMPO_BLUE_HP = "tariff_tempo_blue_hp"
+OPTION_TARIFF_TEMPO_WHITE_HC = "tariff_tempo_white_hc"
+OPTION_TARIFF_TEMPO_WHITE_HP = "tariff_tempo_white_hp"
+OPTION_TARIFF_TEMPO_RED_HC = "tariff_tempo_red_hc"
+OPTION_TARIFF_TEMPO_RED_HP = "tariff_tempo_red_hp"
+
+DEFAULT_TARIFF_MODE = TARIFF_MODE_API
+DEFAULT_TARIFF_CURRENCY = "EUR"
+DEFAULT_TARIFF_FIXED_PRICE = 0.2516
+DEFAULT_TARIFF_HP_PRICE = 0.2700
+DEFAULT_TARIFF_HC_PRICE = 0.2068
+DEFAULT_TARIFF_HC_START = "22:00:00"
+DEFAULT_TARIFF_HC_END = "06:00:00"
+DEFAULT_TARIFF_HC2_ENABLED = False
+DEFAULT_TARIFF_HC2_START = "12:30:00"
+DEFAULT_TARIFF_HC2_END = "14:30:00"
+DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR = "blue"
+DEFAULT_TARIFF_TEMPO_BLUE_HC = 0.1296
+DEFAULT_TARIFF_TEMPO_BLUE_HP = 0.1609
+DEFAULT_TARIFF_TEMPO_WHITE_HC = 0.1486
+DEFAULT_TARIFF_TEMPO_WHITE_HP = 0.1894
+DEFAULT_TARIFF_TEMPO_RED_HC = 0.1568
+DEFAULT_TARIFF_TEMPO_RED_HP = 0.7562
+
+CURRENCY_SYMBOLS: dict[str, str] = {
+    "EUR": "€",
+    "CHF": "CHF",
+    "GBP": "£",
+    "USD": "$",
+    "JPY": "¥",
+    "CNY": "¥",
+}
 
 EVSE_STATE_LABELS: dict[int, str] = {
     0: "unknown",
@@ -233,6 +291,7 @@ actions:
 charger_id: auto
 show_controls: true
 show_phases: true
+show_history: true
 compact: false`,
   },
 ];

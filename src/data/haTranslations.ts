@@ -35,10 +35,11 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   "options": {
     "step": {
       "init": {
-        "title": "Daze & dashboard options",
-        "description": "Polling interval and sidebar dashboard preferences (no YAML required).",
+        "title": "Daze, tariff & dashboard options",
+        "description": "Polling interval, custom electricity tariff (Fixed, Peak/Off-Peak, EDF Tempo) and dashboard preferences.",
         "data": {
           "scan_interval": "Scan interval (seconds)",
+          "tariff_mode": "Electricity tariff source",
           "show_dashboard": "Enable sidebar dashboard",
           "show_chart": "Show live power chart",
           "show_session_stats": "Show session statistics",
@@ -46,6 +47,65 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "dashboard_theme": "Dashboard theme",
           "dashboard_language": "Default dashboard language"
         }
+      },
+      "tariff_fixed": {
+        "title": "Fixed manual tariff",
+        "description": "Replaces the energy tariff from the Daze cloud API with a fixed manual price.",
+        "data": {
+          "tariff_currency": "Currency",
+          "tariff_fixed_price": "Fixed price per kWh"
+        }
+      },
+      "tariff_tou": {
+        "title": "Peak / Off-Peak tariff (HP / HC)",
+        "description": "Define Peak and Off-Peak rates along with daily Off-Peak time windows.",
+        "data": {
+          "tariff_currency": "Currency",
+          "tariff_hp_price": "Peak rate (HP) per kWh",
+          "tariff_hc_price": "Off-Peak rate (HC) per kWh",
+          "tariff_hc_start": "Off-Peak start time",
+          "tariff_hc_end": "Off-Peak end time",
+          "tariff_hc2_enabled": "Enable second Off-Peak window",
+          "tariff_hc2_start": "Second Off-Peak start",
+          "tariff_hc2_end": "Second Off-Peak end"
+        }
+      },
+      "tariff_tempo": {
+        "title": "EDF Tempo tariff",
+        "description": "Set Blue / White / Red rates for Off-Peak and Peak hours, plus an optional Home Assistant entity for today's color.",
+        "data": {
+          "tariff_currency": "Currency",
+          "tariff_tempo_color_entity": "Tempo color entity (optional, e.g. RTE Tempo)",
+          "tariff_tempo_default_color": "Fallback Tempo color",
+          "tariff_hc_start": "Off-Peak start time (standard 22:00)",
+          "tariff_hc_end": "Off-Peak end time (standard 06:00)",
+          "tariff_tempo_blue_hc": "Blue Off-Peak rate (kWh)",
+          "tariff_tempo_blue_hp": "Blue Peak rate (kWh)",
+          "tariff_tempo_white_hc": "White Off-Peak rate (kWh)",
+          "tariff_tempo_white_hp": "White Peak rate (kWh)",
+          "tariff_tempo_red_hc": "Red Off-Peak rate (kWh)",
+          "tariff_tempo_red_hp": "Red Peak rate (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "Start and end times cannot be identical."
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "Daze cloud API (default)",
+        "fixed": "Fixed manual tariff",
+        "tou": "Peak / Off-Peak (HP / HC)",
+        "tempo": "EDF Tempo (Blue / White / Red)"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "Blue",
+        "white": "White",
+        "red": "Red"
       }
     }
   },
@@ -137,10 +197,11 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   "options": {
     "step": {
       "init": {
-        "title": "Opzioni Daze e plancia",
-        "description": "Intervallo di aggiornamento e preferenze del pannello laterale (nessun YAML richiesto).",
+        "title": "Opzioni Daze, tariffa e plancia",
+        "description": "Intervallo di aggiornamento, tariffa elettrica personalizzata (Fissa, F1/F23, EDF Tempo) e preferenze della plancia.",
         "data": {
           "scan_interval": "Intervallo di scansione (secondi)",
+          "tariff_mode": "Fonte della tariffa elettrica",
           "show_dashboard": "Abilita pannello laterale",
           "show_chart": "Mostra grafico potenza live",
           "show_session_stats": "Mostra statistiche sessione",
@@ -148,6 +209,65 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "dashboard_theme": "Tema pannello",
           "dashboard_language": "Lingua predefinita pannello"
         }
+      },
+      "tariff_fixed": {
+        "title": "Tariffa fissa manuale",
+        "description": "Sostituisce la tariffa dell'API cloud Daze con un prezzo fisso manuale.",
+        "data": {
+          "tariff_currency": "Valuta",
+          "tariff_fixed_price": "Prezzo fisso per kWh"
+        }
+      },
+      "tariff_tou": {
+        "title": "Tariffa Bioraria (HP / HC)",
+        "description": "Configura i prezzi di punta e fuori punta con le relative fasce orarie.",
+        "data": {
+          "tariff_currency": "Valuta",
+          "tariff_hp_price": "Tariffa ore di punta (HP) / kWh",
+          "tariff_hc_price": "Tariffa ore fuori punta (HC) / kWh",
+          "tariff_hc_start": "Inizio fascia fuori punta",
+          "tariff_hc_end": "Fine fascia fuori punta",
+          "tariff_hc2_enabled": "Attiva seconda fascia fuori punta",
+          "tariff_hc2_start": "Inizio seconda fascia",
+          "tariff_hc2_end": "Fine seconda fascia"
+        }
+      },
+      "tariff_tempo": {
+        "title": "Tariffa EDF Tempo",
+        "description": "Configura i prezzi Blu / Bianco / Rosso per HP e HC e un'entità opzionale per il colore del giorno.",
+        "data": {
+          "tariff_currency": "Valuta",
+          "tariff_tempo_color_entity": "Entità colore Tempo (opzionale)",
+          "tariff_tempo_default_color": "Colore Tempo predefinito",
+          "tariff_hc_start": "Inizio fascia fuori punta (22:00)",
+          "tariff_hc_end": "Fine fascia fuori punta (06:00)",
+          "tariff_tempo_blue_hc": "Blu fuori punta (kWh)",
+          "tariff_tempo_blue_hp": "Blu ore di punta (kWh)",
+          "tariff_tempo_white_hc": "Bianco fuori punta (kWh)",
+          "tariff_tempo_white_hp": "Bianco ore di punta (kWh)",
+          "tariff_tempo_red_hc": "Rosso fuori punta (kWh)",
+          "tariff_tempo_red_hp": "Rosso ore di punta (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "L'ora di inizio e quella di fine non possono coincidere."
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "API cloud Daze (predefinita)",
+        "fixed": "Tariffa fissa manuale",
+        "tou": "Ore di punta / fuori punta (HP / HC)",
+        "tempo": "EDF Tempo (Blu / Bianco / Rosso)"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "Blu",
+        "white": "Bianco",
+        "red": "Rosso"
       }
     }
   },
@@ -239,10 +359,11 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   "options": {
     "step": {
       "init": {
-        "title": "Opciones de Daze y panel",
-        "description": "Intervalo de actualización y preferencias del panel lateral (sin YAML).",
+        "title": "Opciones de Daze, tarifa y panel",
+        "description": "Intervalo de sondeo, tarifa eléctrica personalizada (Fija, Punta/Valle, EDF Tempo) y preferencias del panel.",
         "data": {
           "scan_interval": "Intervalo de sondeo (segundos)",
+          "tariff_mode": "Origen de la tarifa eléctrica",
           "show_dashboard": "Activar panel lateral",
           "show_chart": "Mostrar gráfico de potencia en vivo",
           "show_session_stats": "Mostrar estadísticas de sesión",
@@ -250,6 +371,65 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "dashboard_theme": "Tema del panel",
           "dashboard_language": "Idioma predeterminado del panel"
         }
+      },
+      "tariff_fixed": {
+        "title": "Tarifa fija manual",
+        "description": "Sustituye la tarifa de la API de Daze por un precio fijo manual.",
+        "data": {
+          "tariff_currency": "Moneda",
+          "tariff_fixed_price": "Precio fijo por kWh"
+        }
+      },
+      "tariff_tou": {
+        "title": "Tarifa Punta / Valle (HP / HC)",
+        "description": "Configura los precios de horas punta y horas valle junto con sus franjas horarias.",
+        "data": {
+          "tariff_currency": "Moneda",
+          "tariff_hp_price": "Precio hora punta (HP) / kWh",
+          "tariff_hc_price": "Precio hora valle (HC) / kWh",
+          "tariff_hc_start": "Inicio de hora valle",
+          "tariff_hc_end": "Fin de hora valle",
+          "tariff_hc2_enabled": "Activar segunda franja valle",
+          "tariff_hc2_start": "Inicio segunda franja",
+          "tariff_hc2_end": "Fin segunda franja"
+        }
+      },
+      "tariff_tempo": {
+        "title": "Tarifa EDF Tempo",
+        "description": "Configura los precios Azul / Blanco / Rojo en HC y HP, además de una entidad opcional para el color del día.",
+        "data": {
+          "tariff_currency": "Moneda",
+          "tariff_tempo_color_entity": "Entidad de color Tempo (opcional)",
+          "tariff_tempo_default_color": "Color Tempo predeterminado",
+          "tariff_hc_start": "Inicio hora valle (22:00)",
+          "tariff_hc_end": "Fin hora valle (06:00)",
+          "tariff_tempo_blue_hc": "Azul valle (kWh)",
+          "tariff_tempo_blue_hp": "Azul punta (kWh)",
+          "tariff_tempo_white_hc": "Blanco valle (kWh)",
+          "tariff_tempo_white_hp": "Blanco punta (kWh)",
+          "tariff_tempo_red_hc": "Rojo valle (kWh)",
+          "tariff_tempo_red_hp": "Rojo punta (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "La hora de inicio y la de fin no pueden ser iguales."
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "API en la nube Daze (predeterminada)",
+        "fixed": "Tarifa fija manual",
+        "tou": "Horas punta / valle (HP / HC)",
+        "tempo": "EDF Tempo (Azul / Blanco / Rojo)"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "Azul",
+        "white": "Blanco",
+        "red": "Rojo"
       }
     }
   },
@@ -341,10 +521,11 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   "options": {
     "step": {
       "init": {
-        "title": "Daze 与面板设置",
-        "description": "轮询间隔与侧边栏仪表板偏好设置（无需 YAML）。",
+        "title": "Daze、电价与面板设置",
+        "description": "轮询间隔、自定义电价（固定、峰谷 HP/HC、EDF Tempo）及侧边栏面板偏好设置。",
         "data": {
           "scan_interval": "刷新间隔（秒）",
+          "tariff_mode": "电价来源模式",
           "show_dashboard": "启用侧边栏仪表板",
           "show_chart": "显示实时功率图表",
           "show_session_stats": "显示充电会话统计",
@@ -352,6 +533,65 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "dashboard_theme": "面板主题",
           "dashboard_language": "面板默认语言"
         }
+      },
+      "tariff_fixed": {
+        "title": "固定手动电价",
+        "description": "使用手动固定单价替代 Daze 云端 API 返回的电价。",
+        "data": {
+          "tariff_currency": "货币",
+          "tariff_fixed_price": "固定电价（每 kWh）"
+        }
+      },
+      "tariff_tou": {
+        "title": "峰谷分时电价 (HP / HC)",
+        "description": "设置高峰时段 (HP) 与低谷时段 (HC) 电价及每日低谷时间段。",
+        "data": {
+          "tariff_currency": "货币",
+          "tariff_hp_price": "高峰电价 (HP) / kWh",
+          "tariff_hc_price": "低谷电价 (HC) / kWh",
+          "tariff_hc_start": "低谷开始时间",
+          "tariff_hc_end": "低谷结束时间",
+          "tariff_hc2_enabled": "启用第二段低谷时间",
+          "tariff_hc2_start": "第二段低谷开始",
+          "tariff_hc2_end": "第二段低谷结束"
+        }
+      },
+      "tariff_tempo": {
+        "title": "EDF Tempo 电价",
+        "description": "设置蓝/白/红日的峰谷电价，并可关联 Home Assistant 中的当日颜色实体。",
+        "data": {
+          "tariff_currency": "货币",
+          "tariff_tempo_color_entity": "Tempo 当日颜色实体（可选）",
+          "tariff_tempo_default_color": "默认 Tempo 颜色",
+          "tariff_hc_start": "低谷开始时间（标准 22:00）",
+          "tariff_hc_end": "低谷结束时间（标准 06:00）",
+          "tariff_tempo_blue_hc": "蓝日低谷电价 (kWh)",
+          "tariff_tempo_blue_hp": "蓝日高峰电价 (kWh)",
+          "tariff_tempo_white_hc": "白日低谷电价 (kWh)",
+          "tariff_tempo_white_hp": "白日高峰电价 (kWh)",
+          "tariff_tempo_red_hc": "红日低谷电价 (kWh)",
+          "tariff_tempo_red_hp": "红日高峰电价 (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "开始时间与结束时间不能相同。"
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "Daze 云端 API（默认）",
+        "fixed": "固定手动电价",
+        "tou": "峰谷分时电价 (HP / HC)",
+        "tempo": "EDF Tempo（蓝 / 白 / 红）"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "蓝色",
+        "white": "白色",
+        "red": "红色"
       }
     }
   },
@@ -443,10 +683,11 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
   "options": {
     "step": {
       "init": {
-        "title": "Daze とダッシュボードの設定",
-        "description": "ポーリング間隔とサイドバーダッシュボードの設定（YAML 不要）。",
+        "title": "Daze・電気料金・パネル設定",
+        "description": "更新間隔、カスタム電気料金（固定・ピーク/オフピーク・EDF Tempo）およびダッシュボード設定。",
         "data": {
           "scan_interval": "更新間隔（秒）",
+          "tariff_mode": "電気料金の取得元",
           "show_dashboard": "サイドバーパネルを有効化",
           "show_chart": "ライブ電力グラフを表示",
           "show_session_stats": "セッション統計を表示",
@@ -454,6 +695,65 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
           "dashboard_theme": "パネルテーマ",
           "dashboard_language": "デフォルト表示言語"
         }
+      },
+      "tariff_fixed": {
+        "title": "固定料金（手動入力）",
+        "description": "Daze クラウド API の料金を固定の手動単価に置き換えます。",
+        "data": {
+          "tariff_currency": "通貨",
+          "tariff_fixed_price": "固定単価（kWh あたり）"
+        }
+      },
+      "tariff_tou": {
+        "title": "ピーク / オフピーク料金 (HP / HC)",
+        "description": "ピーク時間帯 (HP) とオフピーク時間帯 (HC) の単価および適用時間帯を設定します。",
+        "data": {
+          "tariff_currency": "通貨",
+          "tariff_hp_price": "ピーク単価 (HP) / kWh",
+          "tariff_hc_price": "オフピーク単価 (HC) / kWh",
+          "tariff_hc_start": "オフピーク開始時刻",
+          "tariff_hc_end": "オフピーク終了時刻",
+          "tariff_hc2_enabled": "第 2 オフピーク時間帯を有効化",
+          "tariff_hc2_start": "第 2 オフピーク開始",
+          "tariff_hc2_end": "第 2 オフピーク終了"
+        }
+      },
+      "tariff_tempo": {
+        "title": "EDF Tempo 料金",
+        "description": "青 / 白 / 赤の日の HP・HC 単価と、今日のカラーを取得する任意のエンティティを設定します。",
+        "data": {
+          "tariff_currency": "通貨",
+          "tariff_tempo_color_entity": "Tempo カラーエンティティ（任意）",
+          "tariff_tempo_default_color": "既定の Tempo カラー",
+          "tariff_hc_start": "オフピーク開始時刻（標準 22:00）",
+          "tariff_hc_end": "オフピーク終了時刻（標準 06:00）",
+          "tariff_tempo_blue_hc": "青 オフピーク単価 (kWh)",
+          "tariff_tempo_blue_hp": "青 ピーク単価 (kWh)",
+          "tariff_tempo_white_hc": "白 オフピーク単価 (kWh)",
+          "tariff_tempo_white_hp": "白 ピーク単価 (kWh)",
+          "tariff_tempo_red_hc": "赤 オフピーク単価 (kWh)",
+          "tariff_tempo_red_hp": "赤 ピーク単価 (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "開始時刻と終了時刻を同じにすることはできません。"
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "Daze クラウド API（既定）",
+        "fixed": "固定料金（手動）",
+        "tou": "ピーク / オフピーク (HP / HC)",
+        "tempo": "EDF Tempo（青 / 白 / 赤）"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "青",
+        "white": "白",
+        "red": "赤"
       }
     }
   },

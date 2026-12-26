@@ -21,16 +21,24 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import (
+    async_track_state_change_event,
+    async_track_time_change,
+)
 from homeassistant.helpers.typing import StateType
 from homeassistant.util import dt as dt_util
 
 from . import DazeConfigEntry
 from .const import (
     CHARGE_COMMAND_LABELS,
+    DEFAULT_TARIFF_MODE,
     EVSE_STATE_LABELS,
     EVSE_SYSTEM_ERROR_LABELS,
+    OPTION_TARIFF_MODE,
+    OPTION_TARIFF_TEMPO_COLOR_ENTITY,
+    TARIFF_MODE_TEMPO,
 )
 from .coordinator import DazeCoordinator
 from .entity import (
@@ -42,6 +50,7 @@ from .entity import (
     socket_device_info,
 )
 from .models import DazeEvse, DazeNetwork, DazeSocket
+from .tariff import resolve_tariff, scheduled_change_times
 
 
 def _ma_to_a(value: int | None) -> float | None:
@@ -308,7 +317,9 @@ async def async_setup_entry(
 
     for network_uid, network_data in coordinator.data.networks.items():
         entities.append(
-            DazeNetworkTariffSensor(coordinator, network_uid, network_data.network)
+            DazeNetworkTariffSensor(
+                coordinator, entry, network_uid, network_data.network
+            )
         )
         for evse in network_data.evses:
             for description in EVSE_SENSOR_DESCRIPTIONS:
@@ -395,37 +406,107 @@ class DazeEvseSensor(DazeEvseEntity, SensorEntity):
 class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     _attr_translation_key = "tariff"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_suggested_display_precision = 3
+    _attr_suggested_display_precision = 4
 
     def __init__(
         self,
         coordinator: DazeCoordinator,
+        entry: DazeConfigEntry,
         network_uid: str,
         network: DazeNetwork,
     ) -> None:
         super().__init__(coordinator, network_uid)
+        self._entry = entry
         self._attr_unique_id = f"{network_uid}_tariff"
         self._attr_device_info = network_device_info(network)
+        self._tariff_unsubs: list[CALLBACK_TYPE] = []
+        self._tracker_sig: tuple[Any, ...] | None = None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self._sync_tariff_trackers()
+
+    async def async_will_remove_from_hass(self) -> None:
+        self._clear_tariff_trackers()
+        await super().async_will_remove_from_hass()
+
+    @callback
+    def _clear_tariff_trackers(self) -> None:
+        for unsub in self._tariff_unsubs:
+            unsub()
+        self._tariff_unsubs.clear()
+        self._tracker_sig = None
+
+    @callback
+    def _async_tariff_trigger(self, *_args: Any) -> None:
+        self.async_write_ha_state()
+
+    @callback
+    def _sync_tariff_trackers(self) -> None:
+        if self.hass is None:
+            return
+        opts = self._entry.options
+        mode = opts.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE)
+        tempo_entity = opts.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
+        times = tuple(scheduled_change_times(opts))
+        sig = (mode, tempo_entity, times)
+        if sig == self._tracker_sig:
+            return
+
+        self._clear_tariff_trackers()
+        self._tracker_sig = sig
+
+        for change_time in times:
+            self._tariff_unsubs.append(
+                async_track_time_change(
+                    self.hass,
+                    self._async_tariff_trigger,
+                    hour=change_time.hour,
+                    minute=change_time.minute,
+                    second=0,
+                )
+            )
+        if mode == TARIFF_MODE_TEMPO and isinstance(tempo_entity, str) and tempo_entity:
+            self._tariff_unsubs.append(
+                async_track_state_change_event(
+                    self.hass,
+                    [tempo_entity],
+                    self._async_tariff_trigger,
+                )
+            )
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._sync_tariff_trackers()
+        super()._handle_coordinator_update()
+
+    def _resolved(self):
+        return resolve_tariff(self.hass, self._entry.options, self._network)
 
     @property
     def native_unit_of_measurement(self) -> str | None:
-        network = self._network
-        if network is None or not network.currency.code:
+        resolved = self._resolved()
+        if not resolved.currency_code:
             return None
-        return f"{network.currency.code}/kWh"
+        return f"{resolved.currency_code}/kWh"
 
     @property
     def native_value(self) -> StateType:
-        network = self._network
-        return network.price_energy if network is not None else None
+        return self._resolved().price
 
     @property
     def extra_state_attributes(self) -> dict[str, StateType]:
         network = self._network
         if network is None:
             return {}
+        resolved = self._resolved()
         return {
-            "currency_code": network.currency.code,
-            "currency_symbol": network.currency.symbol,
+            "currency_code": resolved.currency_code,
+            "currency_symbol": resolved.currency_symbol,
             "energy_cost": network.energy_cost,
+            "tariff_mode": resolved.mode,
+            "tariff_period": resolved.period,
+            "tempo_color": resolved.tempo_color,
+            "tariff_source": resolved.source,
+            "api_price_energy": network.price_energy,
         }

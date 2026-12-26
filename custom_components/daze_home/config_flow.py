@@ -17,9 +17,18 @@ from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
+    TimeSelector,
 )
 
 from .auth import CognitoDirectAuthStrategy, DazeAuth, TokenSet
@@ -27,6 +36,7 @@ from .api import DazeApiClient
 from .const import (
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,
+    CURRENCY_SYMBOLS,
     DEFAULT_DASHBOARD_LANGUAGE,
     DEFAULT_DASHBOARD_THEME,
     DEFAULT_SCAN_INTERVAL,
@@ -34,6 +44,23 @@ from .const import (
     DEFAULT_SHOW_DASHBOARD,
     DEFAULT_SHOW_DIAGNOSTICS,
     DEFAULT_SHOW_SESSION_STATS,
+    DEFAULT_TARIFF_CURRENCY,
+    DEFAULT_TARIFF_FIXED_PRICE,
+    DEFAULT_TARIFF_HC2_ENABLED,
+    DEFAULT_TARIFF_HC2_END,
+    DEFAULT_TARIFF_HC2_START,
+    DEFAULT_TARIFF_HC_END,
+    DEFAULT_TARIFF_HC_PRICE,
+    DEFAULT_TARIFF_HC_START,
+    DEFAULT_TARIFF_HP_PRICE,
+    DEFAULT_TARIFF_MODE,
+    DEFAULT_TARIFF_TEMPO_BLUE_HC,
+    DEFAULT_TARIFF_TEMPO_BLUE_HP,
+    DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR,
+    DEFAULT_TARIFF_TEMPO_RED_HC,
+    DEFAULT_TARIFF_TEMPO_RED_HP,
+    DEFAULT_TARIFF_TEMPO_WHITE_HC,
+    DEFAULT_TARIFF_TEMPO_WHITE_HP,
     DOMAIN,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
@@ -43,12 +70,62 @@ from .const import (
     OPTION_SHOW_DASHBOARD,
     OPTION_SHOW_DIAGNOSTICS,
     OPTION_SHOW_SESSION_STATS,
+    OPTION_TARIFF_CURRENCY,
+    OPTION_TARIFF_FIXED_PRICE,
+    OPTION_TARIFF_HC2_ENABLED,
+    OPTION_TARIFF_HC2_END,
+    OPTION_TARIFF_HC2_START,
+    OPTION_TARIFF_HC_END,
+    OPTION_TARIFF_HC_PRICE,
+    OPTION_TARIFF_HC_START,
+    OPTION_TARIFF_HP_PRICE,
+    OPTION_TARIFF_MODE,
+    OPTION_TARIFF_TEMPO_BLUE_HC,
+    OPTION_TARIFF_TEMPO_BLUE_HP,
+    OPTION_TARIFF_TEMPO_COLOR_ENTITY,
+    OPTION_TARIFF_TEMPO_DEFAULT_COLOR,
+    OPTION_TARIFF_TEMPO_RED_HC,
+    OPTION_TARIFF_TEMPO_RED_HP,
+    OPTION_TARIFF_TEMPO_WHITE_HC,
+    OPTION_TARIFF_TEMPO_WHITE_HP,
+    TARIFF_MODE_API,
+    TARIFF_MODE_FIXED,
+    TARIFF_MODE_TEMPO,
+    TARIFF_MODE_TOU,
+    TARIFF_MODES,
 )
 from .exceptions import DazeCannotConnectError, DazeInvalidAuthError
 
 _LOGGER = logging.getLogger(__name__)
 
 PASSWORD_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+PRICE_SELECTOR = NumberSelector(
+    NumberSelectorConfig(min=0.0, max=10.0, step=0.0001, mode=NumberSelectorMode.BOX)
+)
+TIME_SELECTOR = TimeSelector()
+CURRENCY_SELECTOR = SelectSelector(
+    SelectSelectorConfig(
+        options=list(CURRENCY_SYMBOLS.keys()),
+        mode=SelectSelectorMode.DROPDOWN,
+    )
+)
+TARIFF_MODE_SELECTOR = SelectSelector(
+    SelectSelectorConfig(
+        options=list(TARIFF_MODES),
+        mode=SelectSelectorMode.DROPDOWN,
+        translation_key="tariff_mode",
+    )
+)
+TEMPO_COLOR_SELECTOR = SelectSelector(
+    SelectSelectorConfig(
+        options=["blue", "white", "red"],
+        mode=SelectSelectorMode.DROPDOWN,
+        translation_key="tempo_color",
+    )
+)
+TEMPO_ENTITY_SELECTOR = EntitySelector(
+    EntitySelectorConfig(domain=["sensor", "input_select"])
+)
 
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {
@@ -153,15 +230,33 @@ class DazeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class DazeOptionsFlow(OptionsFlow):
-    """Options utilisateur (intervalle de rafraîchissement et tableau de bord)."""
+    """Options utilisateur : intervalle, tableau de bord et tarification personnalisée."""
+
+    def __init__(self) -> None:
+        self._pending_options: dict[str, Any] = {}
+
+    def _merged_options(self, step_input: dict[str, Any]) -> dict[str, Any]:
+        return {
+            **self.config_entry.options,
+            **self._pending_options,
+            **step_input,
+        }
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        if user_input is not None:
-            return self.async_create_entry(data=user_input)
-
         opts = self.config_entry.options
+        if user_input is not None:
+            self._pending_options = dict(user_input)
+            mode = user_input.get(OPTION_TARIFF_MODE, TARIFF_MODE_API)
+            if mode == TARIFF_MODE_FIXED:
+                return await self.async_step_tariff_fixed()
+            if mode == TARIFF_MODE_TOU:
+                return await self.async_step_tariff_tou()
+            if mode == TARIFF_MODE_TEMPO:
+                return await self.async_step_tariff_tempo()
+            return self.async_create_entry(data=self._merged_options({}))
+
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
@@ -181,6 +276,10 @@ class DazeOptionsFlow(OptionsFlow):
                             max=int(MAX_SCAN_INTERVAL.total_seconds()),
                         ),
                     ),
+                    vol.Required(
+                        OPTION_TARIFF_MODE,
+                        default=opts.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE),
+                    ): TARIFF_MODE_SELECTOR,
                     vol.Optional(
                         OPTION_SHOW_DASHBOARD,
                         default=opts.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD),
@@ -215,4 +314,201 @@ class DazeOptionsFlow(OptionsFlow):
                     ): vol.In(["auto", "fr", "en", "it", "es", "zh", "ja"]),
                 }
             ),
+        )
+
+    async def async_step_tariff_fixed(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configuration d'un tarif fixe manuel (€/kWh)."""
+        if user_input is not None:
+            return self.async_create_entry(data=self._merged_options(user_input))
+
+        opts = self.config_entry.options
+        return self.async_show_form(
+            step_id="tariff_fixed",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        OPTION_TARIFF_CURRENCY,
+                        default=opts.get(OPTION_TARIFF_CURRENCY, DEFAULT_TARIFF_CURRENCY),
+                    ): CURRENCY_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_FIXED_PRICE,
+                        default=float(
+                            opts.get(OPTION_TARIFF_FIXED_PRICE, DEFAULT_TARIFF_FIXED_PRICE)
+                        ),
+                    ): PRICE_SELECTOR,
+                }
+            ),
+        )
+
+    async def async_step_tariff_tou(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configuration Heures Pleines / Heures Creuses avec plages horaires."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input[OPTION_TARIFF_HC_START] == user_input[OPTION_TARIFF_HC_END]:
+                errors["base"] = "invalid_time_range"
+            elif (
+                user_input.get(OPTION_TARIFF_HC2_ENABLED)
+                and user_input.get(OPTION_TARIFF_HC2_START)
+                == user_input.get(OPTION_TARIFF_HC2_END)
+            ):
+                errors["base"] = "invalid_time_range"
+            else:
+                return self.async_create_entry(data=self._merged_options(user_input))
+
+        opts = self.config_entry.options
+        return self.async_show_form(
+            step_id="tariff_tou",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        OPTION_TARIFF_CURRENCY,
+                        default=opts.get(OPTION_TARIFF_CURRENCY, DEFAULT_TARIFF_CURRENCY),
+                    ): CURRENCY_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_HP_PRICE,
+                        default=float(
+                            opts.get(OPTION_TARIFF_HP_PRICE, DEFAULT_TARIFF_HP_PRICE)
+                        ),
+                    ): PRICE_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_HC_PRICE,
+                        default=float(
+                            opts.get(OPTION_TARIFF_HC_PRICE, DEFAULT_TARIFF_HC_PRICE)
+                        ),
+                    ): PRICE_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_HC_START,
+                        default=opts.get(OPTION_TARIFF_HC_START, DEFAULT_TARIFF_HC_START),
+                    ): TIME_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_HC_END,
+                        default=opts.get(OPTION_TARIFF_HC_END, DEFAULT_TARIFF_HC_END),
+                    ): TIME_SELECTOR,
+                    vol.Optional(
+                        OPTION_TARIFF_HC2_ENABLED,
+                        default=bool(
+                            opts.get(
+                                OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED
+                            )
+                        ),
+                    ): bool,
+                    vol.Optional(
+                        OPTION_TARIFF_HC2_START,
+                        default=opts.get(
+                            OPTION_TARIFF_HC2_START, DEFAULT_TARIFF_HC2_START
+                        ),
+                    ): TIME_SELECTOR,
+                    vol.Optional(
+                        OPTION_TARIFF_HC2_END,
+                        default=opts.get(OPTION_TARIFF_HC2_END, DEFAULT_TARIFF_HC2_END),
+                    ): TIME_SELECTOR,
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_tariff_tempo(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configuration EDF Tempo (Bleu / Blanc / Rouge × HP / HC + entité couleur)."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            if user_input[OPTION_TARIFF_HC_START] == user_input[OPTION_TARIFF_HC_END]:
+                errors["base"] = "invalid_time_range"
+            else:
+                cleaned = dict(user_input)
+                if not cleaned.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY):
+                    cleaned[OPTION_TARIFF_TEMPO_COLOR_ENTITY] = None
+                return self.async_create_entry(data=self._merged_options(cleaned))
+
+        opts = self.config_entry.options
+        entity_default = opts.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
+        color_entity_field = (
+            vol.Optional(OPTION_TARIFF_TEMPO_COLOR_ENTITY, default=entity_default)
+            if entity_default
+            else vol.Optional(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
+        )
+        return self.async_show_form(
+            step_id="tariff_tempo",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        OPTION_TARIFF_CURRENCY,
+                        default=opts.get(OPTION_TARIFF_CURRENCY, DEFAULT_TARIFF_CURRENCY),
+                    ): CURRENCY_SELECTOR,
+                    color_entity_field: TEMPO_ENTITY_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_TEMPO_DEFAULT_COLOR,
+                        default=opts.get(
+                            OPTION_TARIFF_TEMPO_DEFAULT_COLOR,
+                            DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR,
+                        ),
+                    ): TEMPO_COLOR_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_HC_START,
+                        default=opts.get(OPTION_TARIFF_HC_START, DEFAULT_TARIFF_HC_START),
+                    ): TIME_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_HC_END,
+                        default=opts.get(OPTION_TARIFF_HC_END, DEFAULT_TARIFF_HC_END),
+                    ): TIME_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_TEMPO_BLUE_HC,
+                        default=float(
+                            opts.get(
+                                OPTION_TARIFF_TEMPO_BLUE_HC,
+                                DEFAULT_TARIFF_TEMPO_BLUE_HC,
+                            )
+                        ),
+                    ): PRICE_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_TEMPO_BLUE_HP,
+                        default=float(
+                            opts.get(
+                                OPTION_TARIFF_TEMPO_BLUE_HP,
+                                DEFAULT_TARIFF_TEMPO_BLUE_HP,
+                            )
+                        ),
+                    ): PRICE_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_TEMPO_WHITE_HC,
+                        default=float(
+                            opts.get(
+                                OPTION_TARIFF_TEMPO_WHITE_HC,
+                                DEFAULT_TARIFF_TEMPO_WHITE_HC,
+                            )
+                        ),
+                    ): PRICE_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_TEMPO_WHITE_HP,
+                        default=float(
+                            opts.get(
+                                OPTION_TARIFF_TEMPO_WHITE_HP,
+                                DEFAULT_TARIFF_TEMPO_WHITE_HP,
+                            )
+                        ),
+                    ): PRICE_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_TEMPO_RED_HC,
+                        default=float(
+                            opts.get(
+                                OPTION_TARIFF_TEMPO_RED_HC, DEFAULT_TARIFF_TEMPO_RED_HC
+                            )
+                        ),
+                    ): PRICE_SELECTOR,
+                    vol.Required(
+                        OPTION_TARIFF_TEMPO_RED_HP,
+                        default=float(
+                            opts.get(
+                                OPTION_TARIFF_TEMPO_RED_HP, DEFAULT_TARIFF_TEMPO_RED_HP
+                            )
+                        ),
+                    ): PRICE_SELECTOR,
+                }
+            ),
+            errors=errors,
         )

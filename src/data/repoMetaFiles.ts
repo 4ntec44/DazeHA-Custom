@@ -18,14 +18,14 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.2.0 (sans arborescence).',
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.1 (sans arborescence).',
     content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.2.0-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.1-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec un tableau de bord latéral intégré et une carte Lovelace native, entièrement configurables sans YAML.
+Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
 
 ## Fonctionnalités
 
@@ -35,10 +35,18 @@ Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permett
 - **État optimiste fiable** avec expiration planifiée (\`async_call_later\`) pour masquer la latence cloud (10–16 s) sans jamais figer l’interface.
 - **Erreurs explicites** dans Home Assistant et les automatisations (\`HomeAssistantError\`).
 
+### Tarification personnalisée (API, Fixe, HP/HC, EDF Tempo)
+Remplacez à tout moment le tarif issu de l’API cloud Daze sur le capteur réseau (\`tariff\` / \`reseau_tarif_energie\`) directement depuis **Configurer** :
+- **Tarif API Daze** : tarif automatique remonté par le cloud Daze (comportement par défaut).
+- **Tarif fixe manuel** : saisie directe du prix au kWh et de la devise (\`EUR\`, \`CHF\`, \`GBP\`, \`USD\`, \`JPY\`, \`CNY\`).
+- **Heures Pleines / Heures Creuses (HP / HC)** : prix HP et HC distincts avec plage horaire principale (supporte le passage à minuit, ex. \`22:00\` → \`06:00\`) et seconde plage HC méridienne optionnelle (ex. \`12:30\` → \`14:30\`).
+- **Tarif EDF Tempo** : saisie des 6 tarifs (**Bleu HC/HP**, **Blanc HC/HP**, **Rouge HC/HP**), sélection des horaires HC/HP, liaison optionnelle à une entité Home Assistant de couleur du jour (ex. intégration RTE Tempo) et couleur par défaut de repli.
+- **Basculement automatique à l’heure exacte** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC ou changement de couleur Tempo, et les coûts affichés dans le tableau de bord et la carte Lovelace utilisent immédiatement le tarif actif.
+
 ### Télémétrie complète et capteurs binaires
 - **Par prise** : puissance instantanée (W), énergie de session (\`lastEnergy\` et \`deliveredEnergyAsWattHour\` en kWh), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
 - **Par borne** : SSID Wi-Fi, versions logicielle et firmware, courant réseau par phase (L1/L2/L3).
-- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. \`EUR/kWh\`).
+- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. \`EUR/kWh\`), piloté par l’API ou par la tarification personnalisée configurée.
 - **9 capteurs binaires natifs (\`binary_sensor\`)** : charge en cours, charge en pause, pause programmée, pause tarif intelligent, problème détecté, connectivité borne, mode éco / solaire, délestage dynamique (DPM) et installation photovoltaïque.
 
 ### Tableau de bord latéral moderne, multi-bornes et historique
@@ -49,10 +57,11 @@ Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permett
 - **Icônes locales complètes** : pack \`brand/\` light et dark (\`icon\`, \`dark_icon\`, \`logo\`, \`dark_logo\` + \`@2x\`) pour Home Assistant 2026.3+.
 - **Thème adaptable** (auto, clair, sombre) et préférences modifiables directement dans **Options**, sans YAML.
 
-### Carte Lovelace native (\`custom:daze-home-card\`)
+### Carte Lovelace native recto-verso (\`custom:daze-home-card\`)
 - **Enregistrement automatique** dans Lovelace via \`add_extra_js_url\` : aucun ajout manuel de ressource requis.
-- **Éditeur visuel intégré** (\`<daze-home-card-editor>\`) pour choisir le titre, la borne cible (\`auto\` avec sélecteur multi-bornes intégré ou borne dédiée), la langue et les options d’affichage (\`compact\`, \`show_controls\`, \`show_phases\`).
-- **Télémétrie essentielle et pilotage direct** : puissance temps réel et barre de limite, énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
+- **Éditeur visuel intégré** (\`<daze-home-card-editor>\`) pour choisir le titre, la borne cible (\`auto\` avec sélecteur multi-bornes intégré ou borne dédiée), la langue et les options d’affichage (\`compact\`, \`show_controls\`, \`show_phases\`, \`show_history\`).
+- **Recto (pilotage et temps réel)** : puissance temps réel et barre de limite, énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
+- **Verso (historique des sessions et coûts)** : bascule directe depuis le lien **Historique** avec sélecteur 7 / 30 / 90 jours, totaux (nombre de sessions, énergie kWh et coût total) et détail des recharges.
 
 ### Multilingue (6 langues)
 Interface Home Assistant **et** tableau de bord intégralement traduits avec détection automatique :
@@ -95,11 +104,11 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE).
     path: 'DOCUMENTATION.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation exhaustive de l’intégration Daze Home v1.2.0 (architecture, entités, panneau multi-bornes, carte Lovelace, historique, icônes, YAML, dépannage).',
-    content: `# Documentation complète — Daze Home (v1.2.0)
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.1 (architecture, tarification personnalisée, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.3.1)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : \`daze_home\` · Version : \`1.2.0\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+> Domaine : \`daze_home\` · Version : \`1.3.1\` · Classe IoT : \`cloud_polling\` · Licence : MIT
 
 ---
 
@@ -182,12 +191,30 @@ Depuis **Paramètres → Appareils et services → Daze Home → Configurer** :
 | Clé | Type | Défaut | Plage / Valeurs | Effet |
 | --- | --- | --- | --- | --- |
 | \`scan_interval\` | entier (s) | \`60\` | \`30\` à \`300\` | Fréquence d’interrogation du backend cloud. Appliquée à chaud sans recharger les entités. |
+| \`tariff_mode\` | choix | \`api\` | \`api\`, \`fixed\`, \`tou\`, \`tempo\` | Source de calcul du capteur tarif réseau (\`tariff\` / \`reseau_tarif_energie\`) et des coûts estimés. |
 | \`show_dashboard\` | booléen | \`true\` | \`true\` / \`false\` | Active ou retire dynamiquement le panneau latéral **Daze Home**. |
 | \`show_chart\` | booléen | \`true\` | \`true\` / \`false\` | Affiche le graphique de puissance temps réel (5 min). |
 | \`show_session_stats\` | booléen | \`true\` | \`true\` / \`false\` | Affiche les cartes de statistiques de session. |
 | \`show_diagnostics\` | booléen | \`true\` | \`true\` / \`false\` | Affiche l’onglet Diagnostics avancés. |
 | \`dashboard_theme\` | choix | \`auto\` | \`auto\`, \`dark\`, \`light\` | Thème du panneau latéral. |
 | \`dashboard_language\` | choix | \`auto\` | \`auto\`, \`fr\`, \`en\`, \`it\`, \`es\`, \`zh\`, \`ja\` | Langue par défaut du panneau latéral. |
+
+### 4.4 Tarification personnalisée (\`Fixed\`, \`HP/HC\`, \`EDF Tempo\`)
+Lorsque \`tariff_mode\` n’est pas \`api\`, l’assistant de configuration passe automatiquement à l’étape correspondant au mode choisi :
+
+- **Mode \`fixed\` (Tarif fixe manuel)** :
+  - \`tariff_currency\` (\`EUR\`, \`CHF\`, \`GBP\`, \`USD\`, \`JPY\`, \`CNY\`) et \`tariff_fixed_price\` (pas \`0.0001\`).
+- **Mode \`tou\` (Heures Pleines / Heures Creuses)** :
+  - \`tariff_currency\`, \`tariff_hp_price\`, \`tariff_hc_price\`.
+  - Plage HC principale : \`tariff_hc_start\` → \`tariff_hc_end\` (défaut \`22:00:00\` → \`06:00:00\`, gestion native du passage à minuit).
+  - Seconde plage HC optionnelle : \`tariff_hc2_enabled\`, \`tariff_hc2_start\` → \`tariff_hc2_end\` (défaut \`12:30:00\` → \`14:30:00\`).
+- **Mode \`tempo\` (Tarif EDF Tempo)** :
+  - \`tariff_tempo_color_entity\` *(optionnel)* : sélecteur d’entité (\`sensor\` ou \`input_select\`, ex. \`sensor.rte_tempo_couleur_actuelle\`) reconnaissant automatiquement \`bleu\`/\`blue\`, \`blanc\`/\`white\` et \`rouge\`/\`red\`.
+  - \`tariff_tempo_default_color\` : couleur de repli si l’entité est absente ou indisponible (\`blue\`, \`white\`, \`red\`).
+  - Plage HC Tempo : \`tariff_hc_start\` → \`tariff_hc_end\` (défaut \`22:00:00\` → \`06:00:00\`).
+  - 6 tarifs configurables : \`tariff_tempo_blue_hc\`, \`tariff_tempo_blue_hp\`, \`tariff_tempo_white_hc\`, \`tariff_tempo_white_hp\`, \`tariff_tempo_red_hc\`, \`tariff_tempo_red_hp\`.
+
+L’entité \`sensor.*_tariff\` (\`reseau_tarif_energie\`) programme automatiquement des rappels à chaque minute de bascule HP/HC (\`async_track_time_change\`) et s’abonne aux changements de l’entité Tempo (\`async_track_state_change_event\`) afin de refléter le bon prix à la seconde près sans attendre le cycle de polling cloud. Elle expose en attributs : \`tariff_mode\`, \`tariff_period\` (\`hp\` / \`hc\`), \`tempo_color\`, \`tariff_source\` (\`api\` / \`custom\`) et \`api_price_energy\` (valeur brute API conservée à titre informatif).
 
 ---
 
@@ -247,7 +274,7 @@ Home Assistant crée trois niveaux d’appareils liés par \`via_device\` :
 #### Niveau Réseau
 | Clé | Unité | Attributs | Catégorie |
 | --- | --- | --- | --- |
-| \`tariff\` | \`<devise>/kWh\` (ex. \`EUR/kWh\`) | \`currency_code\`, \`currency_symbol\`, \`energy_cost\` | diagnostic |
+| \`tariff\` | \`<devise>/kWh\` (ex. \`EUR/kWh\`) | \`currency_code\`, \`currency_symbol\`, \`energy_cost\`, \`tariff_mode\`, \`tariff_period\`, \`tempo_color\`, \`tariff_source\`, \`api_price_energy\` | diagnostic |
 
 ### 5.3 Capteurs binaires (\`binary_sensor\`)
 
@@ -275,15 +302,19 @@ Home Assistant crée trois niveaux d’appareils liés par \`via_device\` :
 
 Le panneau **Daze Home** (\`/daze-home\`) est servi directement depuis \`/daze_home_static/daze-home-panel.js\` et découvre automatiquement les entités de la plateforme \`daze_home\` grâce à \`entity_map.py\`, quels que soient les \`entity_id\` personnalisés par l’utilisateur.
 
-### Carte Lovelace native (\`custom:daze-home-card\`)
+### Carte Lovelace native recto-verso (\`custom:daze-home-card\`)
 La carte \`custom:daze-home-card\` (\`/daze_home_static/daze-home-card.js\`) est enregistrée automatiquement via \`frontend.add_extra_js_url\` (même si le panneau latéral \`show_dashboard\` est désactivé).
 - **Ajout graphique** : dans n’importe quelle vue Lovelace → *Modifier le tableau de bord* → *Ajouter une carte* → rechercher **Daze Home — Borne de recharge**. L’éditeur visuel (\`<daze-home-card-editor>\`) permet de tout régler sans écrire de YAML.
+- **Double face Recto / Verso** :
+  - **Recto** : puissance instantanée et barre de limite, énergie, durée, coût estimé, charge réseau, phases L1/L2/L3, températures, code erreur et boutons **Démarrer / Reprendre / Arrêter**, avec un lien **Historique** pour retourner la carte.
+  - **Verso** : sélecteur de période (\`7 j\` / \`30 j\` / \`90 j\`), synthèse KPI (**Sessions**, **Énergie totale**, **Coût total**) et liste détaillée des sessions (date, statut, durée, utilisateur, coût estimé et kWh) chargées depuis \`daze_home/dashboard_history\`, avec lien **Retour** vers le recto.
 - **Options YAML disponibles** :
   - \`type: custom:daze-home-card\` *(obligatoire)*
   - \`title\` : titre personnalisé *(optionnel, par défaut nom de la borne)*
   - \`charger_id\` : \`auto\` (affiche un sélecteur si plusieurs bornes existent) ou l’identifiant précis d’une borne
   - \`show_controls\` : \`true\` / \`false\` (boutons **Démarrer / Reprendre / Arrêter**)
   - \`show_phases\` : \`true\` / \`false\` (détail L1/L2/L3, températures carte/boîtier et code erreur)
+  - \`show_history\` : \`true\` / \`false\` (lien **Historique** et face verso historique/coûts)
   - \`compact\` : \`true\` / \`false\` (mode dense pour les vues chargées)
   - \`language\` : \`auto\`, \`fr\`, \`en\`, \`it\`, \`es\`, \`zh\`, \`ja\`
 
@@ -292,6 +323,7 @@ type: custom:daze-home-card
 charger_id: auto
 show_controls: true
 show_phases: true
+show_history: true
 compact: false
 language: auto
 \`\`\`
@@ -468,6 +500,16 @@ Vérifiez la stabilité réseau vers \`cognito-idp.eu-central-1.amazonaws.com\` 
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.1 — Tarification personnalisée (Fixe, Heures Pleines / Creuses et EDF Tempo)
+- Ajout du module \`tariff.py\` et d’un assistant d’options multi-étapes dans \`config_flow.py\` pour remplacer le tarif cloud API (\`sensor.*_tariff\` / \`reseau_tarif_energie\`) par un tarif personnalisé : **Fixe**, **Heures Pleines / Heures Creuses (HP/HC)** avec 1 ou 2 plages horaires configurables (dont passage à minuit) ou **EDF Tempo** (6 tarifs Bleu/Blanc/Rouge × HC/HP, horaires HC et entité Home Assistant de couleur du jour optionnelle).
+- Mise à jour instantanée de \`DazeNetworkTariffSensor\` aux heures exactes de transition HP/HC (\`async_track_time_change\`), sur changement d’entité Tempo (\`async_track_state_change_event\`) et dès la validation des options sans recharger l’intégration.
+- Prise en compte du tarif personnalisé dans les coûts estimés du panneau latéral, de l’historique \`daze_home/dashboard_history\` et de la carte Lovelace \`custom:daze-home-card\`, avec traductions complètes dans les 6 langues.
+
+### v1.3.0 — Carte Lovelace recto-verso (historique des sessions et coûts)
+- Ajout d'un lien **Historique** sur la carte \`custom:daze-home-card\` basculant vers une face **Verso** dédiée aux sessions et aux coûts (avec bouton **Retour** vers le recto).
+- Affichage au verso des KPI par borne (**Sessions**, **Énergie totale**, **Coût total**), du filtre temporel **7 j / 30 j / 90 j** et du détail par session (date, durée, utilisateur, kWh et coût estimé via \`daze_home/dashboard_history\`).
+- Ajout de l'option \`show_history\` dans l'éditeur visuel \`<daze-home-card-editor>\` et traduction dans les 6 langues.
 
 ### v1.2.0 — Carte Lovelace native (\`custom:daze-home-card\`)
 - Ajout de la carte Lovelace personnalisée \`custom:daze-home-card\` (\`frontend/daze-home-card.js\`) enregistrée automatiquement dans Home Assistant via \`add_extra_js_url\`, même si le panneau latéral est désactivé.

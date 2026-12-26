@@ -26,10 +26,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Opzioni Daze e plancia",
-        "description": "Intervallo di aggiornamento e preferenze del pannello laterale (nessun YAML richiesto).",
+        "title": "Opzioni Daze, tariffa e plancia",
+        "description": "Intervallo di aggiornamento, tariffa elettrica personalizzata (Fissa, F1/F23, EDF Tempo) e preferenze della plancia.",
         "data": {
           "scan_interval": "Intervallo di scansione (secondi)",
+          "tariff_mode": "Fonte della tariffa elettrica",
           "show_dashboard": "Abilita pannello laterale",
           "show_chart": "Mostra grafico potenza live",
           "show_session_stats": "Mostra statistiche sessione",
@@ -37,6 +38,65 @@
           "dashboard_theme": "Tema pannello",
           "dashboard_language": "Lingua predefinita pannello"
         }
+      },
+      "tariff_fixed": {
+        "title": "Tariffa fissa manuale",
+        "description": "Sostituisce la tariffa dell'API cloud Daze con un prezzo fisso manuale.",
+        "data": {
+          "tariff_currency": "Valuta",
+          "tariff_fixed_price": "Prezzo fisso per kWh"
+        }
+      },
+      "tariff_tou": {
+        "title": "Tariffa Bioraria (HP / HC)",
+        "description": "Configura i prezzi di punta e fuori punta con le relative fasce orarie.",
+        "data": {
+          "tariff_currency": "Valuta",
+          "tariff_hp_price": "Tariffa ore di punta (HP) / kWh",
+          "tariff_hc_price": "Tariffa ore fuori punta (HC) / kWh",
+          "tariff_hc_start": "Inizio fascia fuori punta",
+          "tariff_hc_end": "Fine fascia fuori punta",
+          "tariff_hc2_enabled": "Attiva seconda fascia fuori punta",
+          "tariff_hc2_start": "Inizio seconda fascia",
+          "tariff_hc2_end": "Fine seconda fascia"
+        }
+      },
+      "tariff_tempo": {
+        "title": "Tariffa EDF Tempo",
+        "description": "Configura i prezzi Blu / Bianco / Rosso per HP e HC e un'entità opzionale per il colore del giorno.",
+        "data": {
+          "tariff_currency": "Valuta",
+          "tariff_tempo_color_entity": "Entità colore Tempo (opzionale)",
+          "tariff_tempo_default_color": "Colore Tempo predefinito",
+          "tariff_hc_start": "Inizio fascia fuori punta (22:00)",
+          "tariff_hc_end": "Fine fascia fuori punta (06:00)",
+          "tariff_tempo_blue_hc": "Blu fuori punta (kWh)",
+          "tariff_tempo_blue_hp": "Blu ore di punta (kWh)",
+          "tariff_tempo_white_hc": "Bianco fuori punta (kWh)",
+          "tariff_tempo_white_hp": "Bianco ore di punta (kWh)",
+          "tariff_tempo_red_hc": "Rosso fuori punta (kWh)",
+          "tariff_tempo_red_hp": "Rosso ore di punta (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "L'ora di inizio e quella di fine non possono coincidere."
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "API cloud Daze (predefinita)",
+        "fixed": "Tariffa fissa manuale",
+        "tou": "Ore di punta / fuori punta (HP / HC)",
+        "tempo": "EDF Tempo (Blu / Bianco / Rosso)"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "Blu",
+        "white": "Bianco",
+        "red": "Rosso"
       }
     }
   },

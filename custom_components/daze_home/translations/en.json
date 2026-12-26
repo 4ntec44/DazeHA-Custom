@@ -26,10 +26,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Daze & dashboard options",
-        "description": "Polling interval and sidebar dashboard preferences (no YAML required).",
+        "title": "Daze, tariff & dashboard options",
+        "description": "Polling interval, custom electricity tariff (Fixed, Peak/Off-Peak, EDF Tempo) and dashboard preferences.",
         "data": {
           "scan_interval": "Scan interval (seconds)",
+          "tariff_mode": "Electricity tariff source",
           "show_dashboard": "Enable sidebar dashboard",
           "show_chart": "Show live power chart",
           "show_session_stats": "Show session statistics",
@@ -37,6 +38,65 @@
           "dashboard_theme": "Dashboard theme",
           "dashboard_language": "Default dashboard language"
         }
+      },
+      "tariff_fixed": {
+        "title": "Fixed manual tariff",
+        "description": "Replaces the energy tariff from the Daze cloud API with a fixed manual price.",
+        "data": {
+          "tariff_currency": "Currency",
+          "tariff_fixed_price": "Fixed price per kWh"
+        }
+      },
+      "tariff_tou": {
+        "title": "Peak / Off-Peak tariff (HP / HC)",
+        "description": "Define Peak and Off-Peak rates along with daily Off-Peak time windows.",
+        "data": {
+          "tariff_currency": "Currency",
+          "tariff_hp_price": "Peak rate (HP) per kWh",
+          "tariff_hc_price": "Off-Peak rate (HC) per kWh",
+          "tariff_hc_start": "Off-Peak start time",
+          "tariff_hc_end": "Off-Peak end time",
+          "tariff_hc2_enabled": "Enable second Off-Peak window",
+          "tariff_hc2_start": "Second Off-Peak start",
+          "tariff_hc2_end": "Second Off-Peak end"
+        }
+      },
+      "tariff_tempo": {
+        "title": "EDF Tempo tariff",
+        "description": "Set Blue / White / Red rates for Off-Peak and Peak hours, plus an optional Home Assistant entity for today's color.",
+        "data": {
+          "tariff_currency": "Currency",
+          "tariff_tempo_color_entity": "Tempo color entity (optional, e.g. RTE Tempo)",
+          "tariff_tempo_default_color": "Fallback Tempo color",
+          "tariff_hc_start": "Off-Peak start time (standard 22:00)",
+          "tariff_hc_end": "Off-Peak end time (standard 06:00)",
+          "tariff_tempo_blue_hc": "Blue Off-Peak rate (kWh)",
+          "tariff_tempo_blue_hp": "Blue Peak rate (kWh)",
+          "tariff_tempo_white_hc": "White Off-Peak rate (kWh)",
+          "tariff_tempo_white_hp": "White Peak rate (kWh)",
+          "tariff_tempo_red_hc": "Red Off-Peak rate (kWh)",
+          "tariff_tempo_red_hp": "Red Peak rate (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "Start and end times cannot be identical."
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "Daze cloud API (default)",
+        "fixed": "Fixed manual tariff",
+        "tou": "Peak / Off-Peak (HP / HC)",
+        "tempo": "EDF Tempo (Blue / White / Red)"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "Blue",
+        "white": "White",
+        "red": "Red"
       }
     }
   },

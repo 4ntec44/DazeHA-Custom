@@ -26,10 +26,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Opciones de Daze y panel",
-        "description": "Intervalo de actualización y preferencias del panel lateral (sin YAML).",
+        "title": "Opciones de Daze, tarifa y panel",
+        "description": "Intervalo de sondeo, tarifa eléctrica personalizada (Fija, Punta/Valle, EDF Tempo) y preferencias del panel.",
         "data": {
           "scan_interval": "Intervalo de sondeo (segundos)",
+          "tariff_mode": "Origen de la tarifa eléctrica",
           "show_dashboard": "Activar panel lateral",
           "show_chart": "Mostrar gráfico de potencia en vivo",
           "show_session_stats": "Mostrar estadísticas de sesión",
@@ -37,6 +38,65 @@
           "dashboard_theme": "Tema del panel",
           "dashboard_language": "Idioma predeterminado del panel"
         }
+      },
+      "tariff_fixed": {
+        "title": "Tarifa fija manual",
+        "description": "Sustituye la tarifa de la API de Daze por un precio fijo manual.",
+        "data": {
+          "tariff_currency": "Moneda",
+          "tariff_fixed_price": "Precio fijo por kWh"
+        }
+      },
+      "tariff_tou": {
+        "title": "Tarifa Punta / Valle (HP / HC)",
+        "description": "Configura los precios de horas punta y horas valle junto con sus franjas horarias.",
+        "data": {
+          "tariff_currency": "Moneda",
+          "tariff_hp_price": "Precio hora punta (HP) / kWh",
+          "tariff_hc_price": "Precio hora valle (HC) / kWh",
+          "tariff_hc_start": "Inicio de hora valle",
+          "tariff_hc_end": "Fin de hora valle",
+          "tariff_hc2_enabled": "Activar segunda franja valle",
+          "tariff_hc2_start": "Inicio segunda franja",
+          "tariff_hc2_end": "Fin segunda franja"
+        }
+      },
+      "tariff_tempo": {
+        "title": "Tarifa EDF Tempo",
+        "description": "Configura los precios Azul / Blanco / Rojo en HC y HP, además de una entidad opcional para el color del día.",
+        "data": {
+          "tariff_currency": "Moneda",
+          "tariff_tempo_color_entity": "Entidad de color Tempo (opcional)",
+          "tariff_tempo_default_color": "Color Tempo predeterminado",
+          "tariff_hc_start": "Inicio hora valle (22:00)",
+          "tariff_hc_end": "Fin hora valle (06:00)",
+          "tariff_tempo_blue_hc": "Azul valle (kWh)",
+          "tariff_tempo_blue_hp": "Azul punta (kWh)",
+          "tariff_tempo_white_hc": "Blanco valle (kWh)",
+          "tariff_tempo_white_hp": "Blanco punta (kWh)",
+          "tariff_tempo_red_hc": "Rojo valle (kWh)",
+          "tariff_tempo_red_hp": "Rojo punta (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "La hora de inicio y la de fin no pueden ser iguales."
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "API en la nube Daze (predeterminada)",
+        "fixed": "Tarifa fija manual",
+        "tou": "Horas punta / valle (HP / HC)",
+        "tempo": "EDF Tempo (Azul / Blanco / Rojo)"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "Azul",
+        "white": "Blanco",
+        "red": "Rojo"
       }
     }
   },

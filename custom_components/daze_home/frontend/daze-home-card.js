@@ -1,5 +1,7 @@
 /**
  * Daze Home — Carte Lovelace native (custom:daze-home-card)
+ * Recto : infos utiles et pilotage en direct
+ * Verso : historique des sessions de charge et coûts (Recorder Home Assistant)
  * Embarquée automatiquement par custom_components/daze_home (/daze_home_static/daze-home-card.js)
  */
 
@@ -29,11 +31,27 @@ const DAZE_CARD_I18N = {
     failed: "Échec de la commande",
     no_charger: "Aucune borne Daze Home détectée",
     connecting: "Connexion à Daze Home…",
+    history_link: "Historique",
+    back_front: "Retour",
+    history_title: "Historique & coûts",
+    days_7: "7 j",
+    days_30: "30 j",
+    days_90: "90 j",
+    sessions_count: "Sessions",
+    total_energy: "Énergie totale",
+    total_cost: "Coût total",
+    status_active: "En cours",
+    status_done: "Terminée",
+    history_loading: "Chargement de l’historique…",
+    history_empty: "Aucune session enregistrée sur cette période.",
+    history_error: "Impossible de charger l’historique.",
+    history_live_only: "Session active uniquement (Recorder inactif)",
     ed_title: "Titre personnalisé (optionnel)",
     ed_charger: "Borne cible",
     ed_auto: "Automatique (première borne)",
     ed_controls: "Afficher les boutons Démarrer / Arrêter",
     ed_phases: "Afficher phases L1–L3 et températures",
+    ed_history: "Afficher le lien Historique (recto / verso)",
     ed_compact: "Mode compact",
     ed_lang: "Langue",
     ed_lang_auto: "Automatique (Home Assistant)",
@@ -63,11 +81,27 @@ const DAZE_CARD_I18N = {
     failed: "Command failed",
     no_charger: "No Daze Home charger detected",
     connecting: "Connecting to Daze Home…",
+    history_link: "History",
+    back_front: "Back",
+    history_title: "History & costs",
+    days_7: "7 d",
+    days_30: "30 d",
+    days_90: "90 d",
+    sessions_count: "Sessions",
+    total_energy: "Total energy",
+    total_cost: "Total cost",
+    status_active: "Active",
+    status_done: "Completed",
+    history_loading: "Loading history…",
+    history_empty: "No sessions recorded in this period.",
+    history_error: "Unable to load history.",
+    history_live_only: "Active session only (Recorder inactive)",
     ed_title: "Custom title (optional)",
     ed_charger: "Target charger",
     ed_auto: "Automatic (first charger)",
     ed_controls: "Show Start / Stop buttons",
     ed_phases: "Show L1–L3 phases & temperatures",
+    ed_history: "Show History link (front / back)",
     ed_compact: "Compact layout",
     ed_lang: "Language",
     ed_lang_auto: "Automatic (Home Assistant)",
@@ -97,11 +131,27 @@ const DAZE_CARD_I18N = {
     failed: "Comando non riuscito",
     no_charger: "Nessuna wallbox Daze Home rilevata",
     connecting: "Connessione a Daze Home…",
+    history_link: "Cronologia",
+    back_front: "Indietro",
+    history_title: "Cronologia e costi",
+    days_7: "7 g",
+    days_30: "30 g",
+    days_90: "90 g",
+    sessions_count: "Sessioni",
+    total_energy: "Energia totale",
+    total_cost: "Costo totale",
+    status_active: "In corso",
+    status_done: "Completata",
+    history_loading: "Caricamento cronologia…",
+    history_empty: "Nessuna sessione registrata in questo periodo.",
+    history_error: "Impossibile caricare la cronologia.",
+    history_live_only: "Solo sessione attiva (Recorder non attivo)",
     ed_title: "Titolo personalizzato (opzionale)",
     ed_charger: "Wallbox di destinazione",
     ed_auto: "Automatica (prima wallbox)",
     ed_controls: "Mostra pulsanti Avvia / Ferma",
     ed_phases: "Mostra fasi L1–L3 e temperature",
+    ed_history: "Mostra link Cronologia (fronte / retro)",
     ed_compact: "Modalità compatta",
     ed_lang: "Lingua",
     ed_lang_auto: "Automatica (Home Assistant)",
@@ -131,11 +181,27 @@ const DAZE_CARD_I18N = {
     failed: "Error al enviar",
     no_charger: "No se detectó ningún cargador Daze Home",
     connecting: "Conectando a Daze Home…",
+    history_link: "Historial",
+    back_front: "Volver",
+    history_title: "Historial y costos",
+    days_7: "7 d",
+    days_30: "30 d",
+    days_90: "90 d",
+    sessions_count: "Sesiones",
+    total_energy: "Energía total",
+    total_cost: "Costo total",
+    status_active: "En curso",
+    status_done: "Completada",
+    history_loading: "Cargando historial…",
+    history_empty: "No hay sesiones registradas en este periodo.",
+    history_error: "No se pudo cargar el historial.",
+    history_live_only: "Solo sesión activa (Recorder inactivo)",
     ed_title: "Título personalizado (opcional)",
     ed_charger: "Cargador objetivo",
     ed_auto: "Automático (primer cargador)",
     ed_controls: "Mostrar botones Iniciar / Detener",
     ed_phases: "Mostrar fases L1–L3 y temperaturas",
+    ed_history: "Mostrar enlace Historial (anverso / reverso)",
     ed_compact: "Modo compacto",
     ed_lang: "Idioma",
     ed_lang_auto: "Automático (Home Assistant)",
@@ -165,11 +231,27 @@ const DAZE_CARD_I18N = {
     failed: "指令失败",
     no_charger: "未检测到 Daze Home 充电桩",
     connecting: "正在连接 Daze Home…",
+    history_link: "历史",
+    back_front: "返回",
+    history_title: "历史记录与费用",
+    days_7: "7天",
+    days_30: "30天",
+    days_90: "90天",
+    sessions_count: "次数",
+    total_energy: "总电量",
+    total_cost: "总费用",
+    status_active: "进行中",
+    status_done: "已完成",
+    history_loading: "正在加载历史…",
+    history_empty: "该时间段内无充电记录。",
+    history_error: "无法加载历史记录。",
+    history_live_only: "仅显示当前会话（Recorder 未启用）",
     ed_title: "自定义标题（可选）",
     ed_charger: "目标充电桩",
     ed_auto: "自动（首个充电桩）",
     ed_controls: "显示开始 / 停止按钮",
     ed_phases: "显示 L1–L3 相位与温度",
+    ed_history: "显示历史记录切换（正反面）",
     ed_compact: "紧凑布局",
     ed_lang: "语言",
     ed_lang_auto: "自动（Home Assistant）",
@@ -199,11 +281,27 @@ const DAZE_CARD_I18N = {
     failed: "送信に失敗しました",
     no_charger: "Daze Home 充電器が見つかりません",
     connecting: "Daze Home に接続中…",
+    history_link: "履歴",
+    back_front: "戻る",
+    history_title: "充電履歴とコスト",
+    days_7: "7日",
+    days_30: "30日",
+    days_90: "90日",
+    sessions_count: "回数",
+    total_energy: "合計電力量",
+    total_cost: "合計コスト",
+    status_active: "進行中",
+    status_done: "完了",
+    history_loading: "履歴を読み込み中…",
+    history_empty: "この期間のセッション履歴はありません。",
+    history_error: "履歴を読み込めませんでした。",
+    history_live_only: "現在のセッションのみ表示（Recorder 無効）",
     ed_title: "カスタムタイトル（任意）",
     ed_charger: "対象の充電器",
     ed_auto: "自動（最初の充電器）",
     ed_controls: "開始 / 停止ボタンを表示",
     ed_phases: "L1–L3 相と温度を表示",
+    ed_history: "履歴切替リンクを表示（表 / 裏）",
     ed_compact: "コンパクト表示",
     ed_lang: "言語",
     ed_lang_auto: "自動（Home Assistant）",
@@ -225,6 +323,12 @@ const DAZE_CARD_SVG =
   "<path d='M16 14h19c11 0 17 7 17 18s-6 18-17 18H16v-8h18c6 0 10-4 10-10s-4-10-10-10H16v-8zm0 14h14c2.2 0 4 1.8 4 4s-1.8 4-4 4H16v-8z' fill='#fff'/>" +
   "</svg>";
 
+const DAZE_ICON_CLOCK =
+  "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>";
+
+const DAZE_ICON_BACK =
+  "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M19 12H5'/><path d='m12 19-7-7 7-7'/></svg>";
+
 class DazeHomeCard extends HTMLElement {
   constructor() {
     super();
@@ -235,6 +339,7 @@ class DazeHomeCard extends HTMLElement {
       compact: false,
       show_controls: true,
       show_phases: true,
+      show_history: true,
       language: "auto",
     };
     this._hass = null;
@@ -245,6 +350,16 @@ class DazeHomeCard extends HTMLElement {
     this._busy = false;
     this._feedback = null;
     this._feedbackTimer = null;
+
+    // État recto / verso (historique + coûts)
+    this._side = "front";
+    this._animateFlip = false;
+    this._historyDays = 30;
+    this._historySessions = [];
+    this._historySource = "recorder";
+    this._historyLoading = false;
+    this._historyError = false;
+    this._historyLoadedKey = null;
   }
 
   static getStubConfig() {
@@ -253,6 +368,7 @@ class DazeHomeCard extends HTMLElement {
       charger_id: "auto",
       show_controls: true,
       show_phases: true,
+      show_history: true,
       compact: false,
     };
   }
@@ -269,8 +385,12 @@ class DazeHomeCard extends HTMLElement {
       compact: Boolean(config.compact),
       show_controls: config.show_controls !== false,
       show_phases: config.show_phases !== false,
+      show_history: config.show_history !== false,
       language: config.language || "auto",
     };
+    if (!this._config.show_history && this._side === "back") {
+      this._side = "front";
+    }
     if (this._config.charger_id && this._config.charger_id !== "auto") {
       this._selectedId = this._config.charger_id;
     }
@@ -278,6 +398,7 @@ class DazeHomeCard extends HTMLElement {
   }
 
   getCardSize() {
+    if (this._side === "back") return 5;
     return this._config.compact ? 3 : 4;
   }
 
@@ -376,6 +497,18 @@ class DazeHomeCard extends HTMLElement {
     return h > 0 ? `${h}h${String(rem).padStart(2, "0")}` : `${rem} min`;
   }
 
+  _fmtDate(iso) {
+    if (!iso) return "—";
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return "—";
+    return dt.toLocaleString(this._locale(), {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
   _powerKw(charger) {
     const entry = charger?.values?.power;
     const v = this._num(entry?.state);
@@ -412,7 +545,23 @@ class DazeHomeCard extends HTMLElement {
     return {
       price: this._num(entry?.state),
       symbol: entry?.currency_symbol || "€",
+      mode: entry?.tariff_mode || null,
+      period: entry?.tariff_period || null,
+      tempoColor: entry?.tempo_color || null,
     };
+  }
+
+  _tariffTag(tariff) {
+    if (!tariff || !tariff.mode || tariff.mode === "api") return "";
+    const parts = [];
+    if (tariff.mode === "tempo" && tariff.tempoColor) {
+      const colorMap = { blue: "Bleu", white: "Blanc", red: "Rouge" };
+      parts.push(colorMap[tariff.tempoColor] || tariff.tempoColor);
+    }
+    if (tariff.period === "hc" || tariff.period === "hp") {
+      parts.push(tariff.period.toUpperCase());
+    }
+    return parts.join(" · ");
   }
 
   _status(charger) {
@@ -476,6 +625,44 @@ class DazeHomeCard extends HTMLElement {
     }
   }
 
+  async _loadHistory(chargerId, force = false) {
+    if (!this._hass?.callWS || !chargerId) return;
+    const key = `${chargerId}:${this._historyDays}`;
+    if (!force && this._historyLoadedKey === key && !this._historyError) return;
+    if (this._historyLoading) return;
+
+    this._historyLoading = true;
+    this._historyError = false;
+    this._render();
+    try {
+      const res = await this._hass.callWS({
+        type: "daze_home/dashboard_history",
+        charger_id: chargerId,
+        days: this._historyDays,
+      });
+      this._historySessions = Array.isArray(res?.sessions) ? res.sessions : [];
+      this._historySource = res?.source || "recorder";
+      this._historyLoadedKey = key;
+    } catch (err) {
+      console.error("daze-home-card history error", err);
+      this._historyError = true;
+    } finally {
+      this._historyLoading = false;
+      this._render();
+    }
+  }
+
+  _flipSide(nextSide, chargerId) {
+    if (this._side === nextSide) return;
+    this._side = nextSide;
+    this._animateFlip = true;
+    if (nextSide === "back" && chargerId) {
+      this._loadHistory(chargerId);
+    } else {
+      this._render();
+    }
+  }
+
   async _sendAction(chargerId, action) {
     if (!this._hass?.callWS || this._busy) return;
     this._busy = true;
@@ -524,12 +711,20 @@ class DazeHomeCard extends HTMLElement {
       ha-card {
         overflow: hidden;
         color: var(--dz-text);
+        perspective: 1100px;
+      }
+      @keyframes dzFlipIn {
+        from { opacity: 0.2; transform: rotateY(12deg) scale(0.99); }
+        to { opacity: 1; transform: rotateY(0deg) scale(1); }
       }
       .card-inner {
         padding: 16px;
         display: flex;
         flex-direction: column;
         gap: 14px;
+      }
+      .flip-in {
+        animation: dzFlipIn .24s cubic-bezier(.16,1,.3,1);
       }
       .head {
         display: flex;
@@ -601,6 +796,11 @@ class DazeHomeCard extends HTMLElement {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
       }
+      .metrics-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
       .metric {
         background: var(--dz-sub);
         border: 1px solid var(--dz-border);
@@ -667,11 +867,203 @@ class DazeHomeCard extends HTMLElement {
         color: var(--dz-text);
       }
       .btn-stop:hover:not(:disabled) { background: var(--dz-track); }
+      .flip-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 2px;
+      }
+      .flip-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: transparent;
+        border: none;
+        padding: 4px 2px;
+        font: 600 12px/1.2 inherit;
+        color: var(--dz-accent);
+        cursor: pointer;
+        transition: opacity .15s;
+      }
+      .flip-link:hover { opacity: .78; text-decoration: underline; }
+      .back-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .back-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--dz-text);
+      }
+      .seg {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 8px;
+        background: var(--dz-sub);
+        border: 1px solid var(--dz-border);
+      }
+      .seg-btn {
+        border: none;
+        background: transparent;
+        color: var(--dz-muted);
+        border-radius: 6px;
+        padding: 4px 8px;
+        font: 600 11px/1.1 inherit;
+        cursor: pointer;
+      }
+      .seg-btn.active {
+        background: var(--dz-accent);
+        color: var(--dz-accent-fg);
+      }
+      .sess-list {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--dz-border);
+        border-radius: 10px;
+        overflow: hidden;
+        max-height: 240px;
+        overflow-y: auto;
+      }
+      .sess-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 11px;
+        border-bottom: 1px solid var(--dz-border);
+        font-size: 12px;
+      }
+      .sess-row:last-child { border-bottom: none; }
+      .sess-main { min-width: 0; }
+      .sess-date { font-weight: 600; color: var(--dz-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sess-meta { font-size: 11px; color: var(--dz-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sess-right {
+        text-align: right;
+        flex-shrink: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .sess-cost { font-size: 13px; font-weight: 700; color: var(--dz-text); }
+      .sess-energy { font-size: 11px; color: var(--dz-muted); margin-top: 1px; }
+      .note { font-size: 11px; color: var(--dz-muted); }
       .feedback { font-size: 12px; text-align: center; }
       .empty { padding: 24px 16px; text-align: center; font-size: 13px; color: var(--dz-muted); }
       @media (max-width: 480px) {
         .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
+    `;
+  }
+
+  _renderBackFace(charger, title, flipCls) {
+    const tariff = this._tariff(charger);
+    const sessions = this._historySessions || [];
+    const totalEnergy = sessions.reduce((acc, s) => acc + (this._num(s.energy_kwh) || 0), 0);
+    const totalCost = sessions.reduce((acc, s) => {
+      const c = this._num(s.estimated_cost);
+      if (c !== null) return acc + c;
+      const e = this._num(s.energy_kwh);
+      return e !== null && tariff.price !== null ? acc + e * tariff.price : acc;
+    }, 0);
+    const currency = sessions.find((s) => s.currency_symbol)?.currency_symbol || tariff.symbol || "€";
+    const hasCost = sessions.some((s) => s.estimated_cost !== null && s.estimated_cost !== undefined) || tariff.price !== null;
+
+    let bodyHtml = "";
+    if (this._historyLoading) {
+      bodyHtml = `<div class="empty">${this._esc(this._tr("history_loading"))}</div>`;
+    } else if (this._historyError) {
+      bodyHtml = `<div class="empty tone-danger">${this._esc(this._tr("history_error"))}</div>`;
+    } else if (!sessions.length) {
+      bodyHtml = `<div class="empty">${this._esc(this._tr("history_empty"))}</div>`;
+    } else {
+      bodyHtml = `
+        <div class="sess-list">
+          ${sessions
+            .slice(0, 20)
+            .map((s) => {
+              const e = this._num(s.energy_kwh) || 0;
+              const rawCost = this._num(s.estimated_cost);
+              const costVal = rawCost !== null ? rawCost : tariff.price !== null ? e * tariff.price : null;
+              const sym = s.currency_symbol || currency;
+              const stLbl = s.status === "active" ? this._tr("status_active") : this._tr("status_done");
+              const stCls = s.status === "active" ? "tone-accent" : "tone-muted";
+              const metaParts = [
+                `<span class="${stCls}">${this._esc(stLbl)}</span>`,
+                this._esc(this._fmtDuration(s.duration_min)),
+              ];
+              if (s.user) metaParts.push(this._esc(s.user));
+              return `
+                <div class="sess-row">
+                  <div class="sess-main">
+                    <div class="sess-date">${this._esc(this._fmtDate(s.start_time))}</div>
+                    <div class="sess-meta">${metaParts.join(" · ")}</div>
+                  </div>
+                  <div class="sess-right">
+                    <div class="sess-cost">${costVal !== null ? `${this._fmt(costVal, 2)} ${this._esc(sym)}` : "—"}</div>
+                    <div class="sess-energy">${this._fmt(e, 2)} kWh</div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="card-inner ${flipCls}">
+        <div class="back-head">
+          <button type="button" class="flip-link" id="card-flip-front">
+            ${DAZE_ICON_BACK}
+            <span>${this._esc(this._tr("back_front"))}</span>
+          </button>
+          <div class="seg" role="group">
+            ${[7, 30, 90]
+              .map(
+                (d) =>
+                  `<button type="button" class="seg-btn ${this._historyDays === d ? "active" : ""}" data-hist-days="${d}">${this._esc(
+                    this._tr(`days_${d}`)
+                  )}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="head">
+          <div class="title-wrap">
+            <div class="back-title">${this._esc(this._tr("history_title"))}</div>
+            <div class="sub">${this._esc(title)}</div>
+          </div>
+        </div>
+
+        <div class="metrics-3">
+          <div class="metric">
+            <div class="m-lbl">${this._esc(this._tr("sessions_count"))}</div>
+            <div class="m-val">${sessions.length}</div>
+          </div>
+          <div class="metric">
+            <div class="m-lbl">${this._esc(this._tr("total_energy"))}</div>
+            <div class="m-val">${this._fmt(totalEnergy, 2)} <small>kWh</small></div>
+          </div>
+          <div class="metric">
+            <div class="m-lbl">${this._esc(this._tr("total_cost"))}</div>
+            <div class="m-val">${hasCost ? `${this._fmt(totalCost, 2)} <small>${this._esc(currency)}</small>` : "—"}</div>
+          </div>
+        </div>
+
+        ${bodyHtml}
+
+        ${
+          this._historySource === "live_only" && !this._historyLoading
+            ? `<div class="note">${this._esc(this._tr("history_live_only"))}</div>`
+            : ""
+        }
+      </div>
     `;
   }
 
@@ -692,6 +1084,34 @@ class DazeHomeCard extends HTMLElement {
       return;
     }
 
+    const title = this._config.title || charger.name || this._tr("title_default");
+    const flipCls = this._animateFlip ? "flip-in" : "";
+    this._animateFlip = false;
+
+    if (this._side === "back" && this._config.show_history) {
+      this.shadowRoot.innerHTML = `
+        <style>${this._styles(dark)}</style>
+        <ha-card>
+          ${this._renderBackFace(charger, title, flipCls)}
+        </ha-card>
+      `;
+
+      this.shadowRoot.getElementById("card-flip-front")?.addEventListener("click", () => {
+        this._flipSide("front", charger.id);
+      });
+
+      this.shadowRoot.querySelectorAll("[data-hist-days]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const days = Number(btn.getAttribute("data-hist-days"));
+          if (days && days !== this._historyDays) {
+            this._historyDays = days;
+            this._loadHistory(charger.id, true);
+          }
+        });
+      });
+      return;
+    }
+
     const st = this._status(charger);
     const kw = this._powerKw(charger);
     const lim = this._limitKw(charger);
@@ -701,7 +1121,6 @@ class DazeHomeCard extends HTMLElement {
     const dur = this._val(charger, "session_duration");
     const tariff = this._tariff(charger);
     const cost = tariff.price !== null ? kwh * tariff.price : null;
-    const title = this._config.title || charger.name || this._tr("title_default");
 
     const c1 = this._num(this._val(charger, "charging_current_l1"));
     const c2 = this._num(this._val(charger, "charging_current_l2"));
@@ -724,7 +1143,7 @@ class DazeHomeCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>${this._styles(dark)}</style>
       <ha-card>
-        <div class="card-inner">
+        <div class="card-inner ${flipCls}">
           <div class="head">
             <div class="head-left">
               <div class="logo">
@@ -767,7 +1186,7 @@ class DazeHomeCard extends HTMLElement {
               <div class="m-val">${this._esc(this._fmtDuration(dur))}</div>
             </div>
             <div class="metric">
-              <div class="m-lbl">${this._esc(this._tr("cost"))}</div>
+              <div class="m-lbl">${this._esc(this._tr("cost"))}${this._tariffTag(tariff) ? ` (${this._esc(this._tariffTag(tariff))})` : ""}</div>
               <div class="m-val">${cost !== null ? `${this._fmt(cost, 2)} <small>${this._esc(tariff.symbol)}</small>` : "—"}</div>
             </div>
             <div class="metric">
@@ -802,9 +1221,22 @@ class DazeHomeCard extends HTMLElement {
           }
 
           ${
-            this._feedback
-              ? `<div class="feedback tone-${this._feedback.tone}">${this._esc(this._feedback.msg)}</div>`
-              : ""
+            this._config.show_history
+              ? `
+          <div class="flip-bar">
+            <button type="button" class="flip-link" id="card-flip-back">
+              ${DAZE_ICON_CLOCK}
+              <span>${this._esc(this._tr("history_link"))}</span>
+            </button>
+            ${
+              this._feedback
+                ? `<span class="feedback tone-${this._feedback.tone}">${this._esc(this._feedback.msg)}</span>`
+                : ""
+            }
+          </div>`
+              : this._feedback
+                ? `<div class="feedback tone-${this._feedback.tone}">${this._esc(this._feedback.msg)}</div>`
+                : ""
           }
         </div>
       </ha-card>
@@ -821,9 +1253,14 @@ class DazeHomeCard extends HTMLElement {
     if (sel) {
       sel.addEventListener("change", (e) => {
         this._selectedId = e.target.value;
+        this._historyLoadedKey = null;
         this._render();
       });
     }
+
+    this.shadowRoot.getElementById("card-flip-back")?.addEventListener("click", () => {
+      this._flipSide("back", charger.id);
+    });
 
     this.shadowRoot.querySelectorAll("[data-card-action]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -938,6 +1375,10 @@ class DazeHomeCardEditor extends HTMLElement {
           <span>${this._tr("ed_phases")}</span>
         </label>
         <label class="chk">
+          <input type="checkbox" id="ed-history" ${this._config.show_history !== false ? "checked" : ""} />
+          <span>${this._tr("ed_history")}</span>
+        </label>
+        <label class="chk">
           <input type="checkbox" id="ed-compact" ${this._config.compact ? "checked" : ""} />
           <span>${this._tr("ed_compact")}</span>
         </label>
@@ -949,6 +1390,7 @@ class DazeHomeCardEditor extends HTMLElement {
     this.shadowRoot.getElementById("ed-lang")?.addEventListener("change", (e) => this._emit({ language: e.target.value }));
     this.shadowRoot.getElementById("ed-controls")?.addEventListener("change", (e) => this._emit({ show_controls: e.target.checked }));
     this.shadowRoot.getElementById("ed-phases")?.addEventListener("change", (e) => this._emit({ show_phases: e.target.checked }));
+    this.shadowRoot.getElementById("ed-history")?.addEventListener("change", (e) => this._emit({ show_history: e.target.checked }));
     this.shadowRoot.getElementById("ed-compact")?.addEventListener("change", (e) => this._emit({ compact: e.target.checked }));
   }
 }
@@ -965,7 +1407,7 @@ if (!window.customCards.some((card) => card.type === "daze-home-card")) {
   window.customCards.push({
     type: "daze-home-card",
     name: "Daze Home — Borne de recharge",
-    description: "Affiche les informations essentielles de votre Dazebox Home et permet de démarrer, reprendre ou arrêter la charge.",
+    description: "Carte recto-verso : infos temps réel et pilotage au recto, historique des sessions et coûts au verso.",
     preview: true,
   });
 }

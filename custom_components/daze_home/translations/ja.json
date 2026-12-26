@@ -26,10 +26,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Daze とダッシュボードの設定",
-        "description": "ポーリング間隔とサイドバーダッシュボードの設定（YAML 不要）。",
+        "title": "Daze・電気料金・パネル設定",
+        "description": "更新間隔、カスタム電気料金（固定・ピーク/オフピーク・EDF Tempo）およびダッシュボード設定。",
         "data": {
           "scan_interval": "更新間隔（秒）",
+          "tariff_mode": "電気料金の取得元",
           "show_dashboard": "サイドバーパネルを有効化",
           "show_chart": "ライブ電力グラフを表示",
           "show_session_stats": "セッション統計を表示",
@@ -37,6 +38,65 @@
           "dashboard_theme": "パネルテーマ",
           "dashboard_language": "デフォルト表示言語"
         }
+      },
+      "tariff_fixed": {
+        "title": "固定料金（手動入力）",
+        "description": "Daze クラウド API の料金を固定の手動単価に置き換えます。",
+        "data": {
+          "tariff_currency": "通貨",
+          "tariff_fixed_price": "固定単価（kWh あたり）"
+        }
+      },
+      "tariff_tou": {
+        "title": "ピーク / オフピーク料金 (HP / HC)",
+        "description": "ピーク時間帯 (HP) とオフピーク時間帯 (HC) の単価および適用時間帯を設定します。",
+        "data": {
+          "tariff_currency": "通貨",
+          "tariff_hp_price": "ピーク単価 (HP) / kWh",
+          "tariff_hc_price": "オフピーク単価 (HC) / kWh",
+          "tariff_hc_start": "オフピーク開始時刻",
+          "tariff_hc_end": "オフピーク終了時刻",
+          "tariff_hc2_enabled": "第 2 オフピーク時間帯を有効化",
+          "tariff_hc2_start": "第 2 オフピーク開始",
+          "tariff_hc2_end": "第 2 オフピーク終了"
+        }
+      },
+      "tariff_tempo": {
+        "title": "EDF Tempo 料金",
+        "description": "青 / 白 / 赤の日の HP・HC 単価と、今日のカラーを取得する任意のエンティティを設定します。",
+        "data": {
+          "tariff_currency": "通貨",
+          "tariff_tempo_color_entity": "Tempo カラーエンティティ（任意）",
+          "tariff_tempo_default_color": "既定の Tempo カラー",
+          "tariff_hc_start": "オフピーク開始時刻（標準 22:00）",
+          "tariff_hc_end": "オフピーク終了時刻（標準 06:00）",
+          "tariff_tempo_blue_hc": "青 オフピーク単価 (kWh)",
+          "tariff_tempo_blue_hp": "青 ピーク単価 (kWh)",
+          "tariff_tempo_white_hc": "白 オフピーク単価 (kWh)",
+          "tariff_tempo_white_hp": "白 ピーク単価 (kWh)",
+          "tariff_tempo_red_hc": "赤 オフピーク単価 (kWh)",
+          "tariff_tempo_red_hp": "赤 ピーク単価 (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "開始時刻と終了時刻を同じにすることはできません。"
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "Daze クラウド API（既定）",
+        "fixed": "固定料金（手動）",
+        "tou": "ピーク / オフピーク (HP / HC)",
+        "tempo": "EDF Tempo（青 / 白 / 赤）"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "青",
+        "white": "白",
+        "red": "赤"
       }
     }
   },

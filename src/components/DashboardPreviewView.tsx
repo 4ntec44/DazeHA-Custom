@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Copy, Download, FileCode2, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Copy, Download, FileCode2, Moon, Sun } from 'lucide-react';
 import {
   DASHBOARD_I18N,
   DASHBOARD_LANGUAGES,
@@ -92,7 +92,16 @@ const SIM_SESSIONS: SimSession[] = [
   { id: '1783109920144', chargerId: 'garage', chargerName: 'Dazebox Home · Garage', startIso: '2026-10-29T21:40:00Z', daysAgo: 58, user: 'Xavier', durationMin: 185, energyKwh: 20.6, cost: 5.17, status: 'completed' },
 ];
 
-const TARIFF = 0.251;
+type TariffPreviewMode = 'api' | 'fixed' | 'tou_hc' | 'tou_hp' | 'tempo_blue_hc' | 'tempo_red_hp';
+
+const TARIFF_PRESETS: Record<TariffPreviewMode, { label: string; price: number; tag: string }> = {
+  api: { label: 'API Daze', price: 0.251, tag: '' },
+  fixed: { label: 'Fixe', price: 0.195, tag: 'Fixe' },
+  tou_hc: { label: 'HC', price: 0.2068, tag: 'HC' },
+  tou_hp: { label: 'HP', price: 0.27, tag: 'HP' },
+  tempo_blue_hc: { label: 'Tempo Bleu HC', price: 0.1296, tag: 'Bleu · HC' },
+  tempo_red_hp: { label: 'Tempo Rouge HP', price: 0.7562, tag: 'Rouge · HP' },
+};
 
 interface DashboardPreviewViewProps {
   onOpenFile: (fileId: string) => void;
@@ -116,7 +125,13 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
   const [cardCompact, setCardCompact] = useState(false);
   const [cardShowControls, setCardShowControls] = useState(true);
   const [cardShowPhases, setCardShowPhases] = useState(true);
+  const [cardShowHistory, setCardShowHistory] = useState(true);
+  const [cardSide, setCardSide] = useState<'front' | 'back'>('front');
+  const [cardHistoryDays, setCardHistoryDays] = useState<7 | 30 | 90>(30);
+  const [tariffMode, setTariffMode] = useState<TariffPreviewMode>('api');
   const [copiedYaml, setCopiedYaml] = useState(false);
+
+  const activeTariff = TARIFF_PRESETS[tariffMode];
 
   const locale = useMemo(
     () => DASHBOARD_LANGUAGES.find((l) => l.code === lang)?.locale ?? 'fr-FR',
@@ -191,6 +206,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
 charger_id: ${multiMode ? activeCharger.id : 'auto'}
 show_controls: ${cardShowControls}
 show_phases: ${cardShowPhases}
+show_history: ${cardShowHistory}
 compact: ${cardCompact}`;
 
   const handleCopyYaml = async () => {
@@ -228,6 +244,16 @@ compact: ${cardCompact}`;
     filteredSessions.length > 0
       ? filteredSessions.reduce((acc, s) => acc + s.durationMin, 0) / filteredSessions.length
       : 0;
+
+  const cardBackSessions = useMemo(
+    () =>
+      SIM_SESSIONS.filter(
+        (s) => s.chargerId === activeCharger.id && s.daysAgo <= cardHistoryDays
+      ),
+    [activeCharger.id, cardHistoryDays]
+  );
+  const cardBackEnergy = cardBackSessions.reduce((acc, s) => acc + s.energyKwh, 0);
+  const cardBackCost = cardBackSessions.reduce((acc, s) => acc + s.cost, 0);
 
   // Color system (strict light/dark paired tokens)
   const canvasCls = darkTheme ? 'bg-[#0B1120] text-slate-100 border-slate-800' : 'bg-slate-50 text-slate-900 border-slate-200';
@@ -282,13 +308,13 @@ compact: ${cardCompact}`;
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="text-xs font-medium text-slate-500">
-          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.2.0
+          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.1
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Tableau de bord &amp; carte Lovelace Daze Home
         </h1>
         <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-          Panneau latéral multi-bornes avec historique Recorder et carte Lovelace native (<span className="font-mono text-slate-800">custom:daze-home-card</span>) enregistrée automatiquement dans Home Assistant, avec éditeur visuel, icônes claires/sombres et 6 langues.
+          Panneau latéral multi-bornes avec historique Recorder, tarification personnalisée (Fixe, HP/HC, Tempo EDF) et carte Lovelace native recto-verso (<span className="font-mono text-slate-800">custom:daze-home-card</span>) enregistrée automatiquement dans Home Assistant, en 6 langues.
         </p>
       </section>
 
@@ -354,6 +380,21 @@ compact: ${cardCompact}`;
               2 bornes (multi)
             </button>
           </div>
+
+          <select
+            value={tariffMode}
+            onChange={(e) => setTariffMode(e.target.value as TariffPreviewMode)}
+            aria-label="Mode tarifaire simulé"
+            className="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200 rounded-lg cursor-pointer"
+          >
+            {(Object.entries(TARIFF_PRESETS) as [TariffPreviewMode, { label: string; price: number }][]).map(
+              ([key, preset]) => (
+                <option key={key} value={key}>
+                  Tarif : {preset.label} ({fmt(preset.price, 4)} €/kWh)
+                </option>
+              )
+            )}
+          </select>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -383,139 +424,262 @@ compact: ${cardCompact}`;
           <div className={`lg:col-span-7 border rounded-2xl p-6 transition-colors ${canvasCls}`}>
             <div className="max-w-lg mx-auto">
               <div className={`border rounded-2xl p-4 space-y-3.5 shadow-sm ${cardCls}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-[#1A3DA8] flex items-center justify-center">
-                      {!iconError ? (
-                        <img
-                          src={darkTheme ? '/daze_home/brand/dark_icon.png' : '/daze_home/brand/icon.png'}
-                          alt="Daze Home"
-                          className="w-full h-full object-cover"
-                          referrerPolicy="no-referrer"
-                          onError={() => setIconError(true)}
-                        />
-                      ) : (
-                        <span className="text-white font-bold text-sm">D</span>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold truncate">{activeCharger.name}</div>
-                      <div className={`text-xs flex flex-wrap items-center gap-1.5 ${mutedCls}`}>
-                        <span className={`font-semibold ${statusMeta(activeCharger.status).textCls}`}>
-                          {statusMeta(activeCharger.status).label}
-                        </span>
-                        {multiMode ? (
-                          <select
-                            value={activeCharger.id}
-                            onChange={(e) => setSelectedId(e.target.value)}
-                            className={`text-xs border rounded px-1.5 py-0.5 cursor-pointer ${
-                              darkTheme
-                                ? 'bg-slate-950 border-slate-700 text-slate-200'
-                                : 'bg-slate-50 border-slate-200 text-slate-700'
+                {cardSide === 'back' && cardShowHistory ? (
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => setCardSide('front')}
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer hover:underline ${
+                          darkTheme ? 'text-teal-400' : 'text-teal-700'
+                        }`}
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        Retour
+                      </button>
+
+                      <div className={`inline-flex items-center gap-0.5 p-0.5 rounded-lg border ${dividerCls} ${segWrapCls}`}>
+                        {([7, 30, 90] as const).map((d) => (
+                          <button
+                            key={d}
+                            type="button"
+                            onClick={() => setCardHistoryDays(d)}
+                            className={`px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer transition-colors ${
+                              cardHistoryDays === d
+                                ? 'bg-teal-700 text-white'
+                                : darkTheme
+                                  ? 'text-slate-300 hover:text-white'
+                                  : 'text-slate-600 hover:text-slate-900'
                             }`}
                           >
-                            {visibleChargers.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.name}
-                              </option>
-                            ))}
-                          </select>
+                            {d} j
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-sm font-bold">{tr('history_title')}</div>
+                      <div className={`text-xs ${mutedCls}`}>{activeCharger.name}</div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { label: tr('sessions_count'), value: `${cardBackSessions.length}` },
+                        { label: tr('total_energy'), value: `${fmt(cardBackEnergy, 2)} kWh` },
+                        { label: tr('total_cost'), value: `${fmt(cardBackCost, 2)} €` },
+                      ].map((k) => (
+                        <div
+                          key={k.label}
+                          className={`border rounded-lg px-2.5 py-2 ${
+                            darkTheme ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
+                          }`}
+                        >
+                          <div className={`text-[11px] truncate ${mutedCls}`}>{k.label}</div>
+                          <div className="mt-0.5 text-sm font-bold font-mono tabular-nums whitespace-nowrap">
+                            {k.value}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {cardBackSessions.length === 0 ? (
+                      <div className={`py-6 text-center text-xs ${mutedCls}`}>{tr('history_empty')}</div>
+                    ) : (
+                      <div className={`border rounded-xl divide-y max-h-60 overflow-y-auto ${dividerCls} ${darkTheme ? 'divide-slate-800' : 'divide-slate-200'}`}>
+                        {cardBackSessions.map((s) => (
+                          <div key={s.id} className="px-3 py-2.5 flex items-center justify-between gap-3 text-xs">
+                            <div className="min-w-0">
+                              <div className="font-semibold truncate">
+                                {new Date(s.startIso).toLocaleString(locale, {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </div>
+                              <div className={`text-[11px] truncate ${mutedCls}`}>
+                                <span
+                                  className={
+                                    s.status === 'active'
+                                      ? darkTheme
+                                        ? 'text-teal-400 font-medium'
+                                        : 'text-teal-700 font-medium'
+                                      : ''
+                                  }
+                                >
+                                  {s.status === 'active' ? tr('status_active') : tr('status_completed')}
+                                </span>{' '}
+                                · {fmtDuration(s.durationMin)} · {s.user}
+                              </div>
+                            </div>
+                            <div className="text-right shrink-0 font-mono tabular-nums">
+                              <div className="font-bold text-[13px]">{fmt(s.cost, 2)} €</div>
+                              <div className={`text-[11px] ${mutedCls}`}>{fmt(s.energyKwh, 2)} kWh</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg overflow-hidden shrink-0 bg-[#1A3DA8] flex items-center justify-center">
+                          {!iconError ? (
+                            <img
+                              src={darkTheme ? '/daze_home/brand/dark_icon.png' : '/daze_home/brand/icon.png'}
+                              alt="Daze Home"
+                              className="w-full h-full object-cover"
+                              referrerPolicy="no-referrer"
+                              onError={() => setIconError(true)}
+                            />
+                          ) : (
+                            <span className="text-white font-bold text-sm">D</span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold truncate">{activeCharger.name}</div>
+                          <div className={`text-xs flex flex-wrap items-center gap-1.5 ${mutedCls}`}>
+                            <span className={`font-semibold ${statusMeta(activeCharger.status).textCls}`}>
+                              {statusMeta(activeCharger.status).label}
+                            </span>
+                            {multiMode ? (
+                              <select
+                                value={activeCharger.id}
+                                onChange={(e) => setSelectedId(e.target.value)}
+                                className={`text-xs border rounded px-1.5 py-0.5 cursor-pointer ${
+                                  darkTheme
+                                    ? 'bg-slate-950 border-slate-700 text-slate-200'
+                                    : 'bg-slate-50 border-slate-200 text-slate-700'
+                                }`}
+                              >
+                                {visibleChargers.map((c) => (
+                                  <option key={c.id} value={c.id}>
+                                    {c.name}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <span>· {activeCharger.model}</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xl font-bold font-mono tabular-nums">
+                          {fmt(activeCharger.powerKw, 2)}{' '}
+                          <span className={`text-xs font-normal ${mutedCls}`}>kW</span>
+                        </div>
+                        <div className={`text-xs font-mono tabular-nums ${mutedCls}`}>
+                          {Math.round(gaugeRatio * 100)}% / {fmt(activeCharger.limitKw, 1)} kW
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={`h-1.5 rounded-full overflow-hidden ${trackCls}`}>
+                      <div
+                        className={`h-full transition-transform duration-200 origin-left ${statusMeta(activeCharger.status).barCls}`}
+                        style={{ transform: `scaleX(${gaugeRatio})` }}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {[
+                        { label: tr('session_energy'), value: `${fmt(activeCharger.sessionKwh, 2)} kWh` },
+                        { label: tr('duration'), value: fmtDuration(activeCharger.durationMin) },
+                        {
+                          label: activeTariff.tag ? `${tr('estimated_cost')} (${activeTariff.tag})` : tr('estimated_cost'),
+                          value: `${fmt(activeCharger.sessionKwh * activeTariff.price, 2)} €`,
+                        },
+                        { label: tr('grid_load'), value: `${fmt(activeCharger.gridKw, 2)} kW` },
+                      ].map((m) => (
+                        <div
+                          key={m.label}
+                          className={`border rounded-lg px-2.5 py-2 ${
+                            darkTheme ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
+                          }`}
+                        >
+                          <div className={`text-[11px] truncate ${mutedCls}`}>{m.label}</div>
+                          <div className="mt-0.5 text-sm font-bold font-mono tabular-nums whitespace-nowrap">
+                            {m.value}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {!cardCompact && cardShowPhases && (
+                      <div className={`pt-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs ${dividerCls} ${mutedCls}`}>
+                        <span>
+                          {tr('phases')}:{' '}
+                          <span className={`font-mono tabular-nums ${darkTheme ? 'text-slate-200' : 'text-slate-800'}`}>
+                            {fmt(activeCharger.currents[0], 1)} / {fmt(activeCharger.currents[1], 1)} / {fmt(activeCharger.currents[2], 1)} A
+                          </span>
+                        </span>
+                        <span>
+                          <span className={`font-mono tabular-nums ${darkTheme ? 'text-slate-200' : 'text-slate-800'}`}>
+                            {fmt(activeCharger.caseTemp, 0)}° / {fmt(activeCharger.boardTemp, 0)}°C
+                          </span>
+                        </span>
+                        <span>{tr('no_error')}</span>
+                      </div>
+                    )}
+
+                    {cardShowControls && (
+                      <div className="grid grid-cols-2 gap-2 pt-0.5">
+                        <button
+                          type="button"
+                          disabled={activeCharger.status === 'charging'}
+                          onClick={() =>
+                            handleChargerAction(
+                              activeCharger.id,
+                              activeCharger.status === 'paused' ? 'resume' : 'start'
+                            )
+                          }
+                          className="px-3 py-2.5 text-xs font-semibold text-white bg-teal-700 rounded-lg hover:bg-teal-800 disabled:opacity-45 transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          {activeCharger.status === 'paused' ? tr('resume_charge') : tr('start_charge')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={activeCharger.status !== 'charging'}
+                          onClick={() => handleChargerAction(activeCharger.id, 'stop')}
+                          className={`px-3 py-2.5 text-xs font-semibold border rounded-lg disabled:opacity-45 transition-colors whitespace-nowrap cursor-pointer ${
+                            darkTheme
+                              ? 'border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
+                              : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                          }`}
+                        >
+                          {tr('stop_charge')}
+                        </button>
+                      </div>
+                    )}
+
+                    {(cardShowHistory || actionMsg) && (
+                      <div className="flex items-center justify-between gap-2 pt-0.5">
+                        {cardShowHistory ? (
+                          <button
+                            type="button"
+                            onClick={() => setCardSide('back')}
+                            className={`inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer hover:underline ${
+                              darkTheme ? 'text-teal-400' : 'text-teal-700'
+                            }`}
+                          >
+                            <Clock className="w-3.5 h-3.5" />
+                            {tr('history')}
+                          </button>
                         ) : (
-                          <span>· {activeCharger.model}</span>
+                          <span />
+                        )}
+                        {actionMsg && (
+                          <span className={`text-xs font-medium ${darkTheme ? 'text-teal-400' : 'text-teal-700'}`}>
+                            {actionMsg}
+                          </span>
                         )}
                       </div>
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-xl font-bold font-mono tabular-nums">
-                      {fmt(activeCharger.powerKw, 2)}{' '}
-                      <span className={`text-xs font-normal ${mutedCls}`}>kW</span>
-                    </div>
-                    <div className={`text-xs font-mono tabular-nums ${mutedCls}`}>
-                      {Math.round(gaugeRatio * 100)}% / {fmt(activeCharger.limitKw, 1)} kW
-                    </div>
-                  </div>
-                </div>
-
-                <div className={`h-1.5 rounded-full overflow-hidden ${trackCls}`}>
-                  <div
-                    className={`h-full transition-transform duration-200 origin-left ${statusMeta(activeCharger.status).barCls}`}
-                    style={{ transform: `scaleX(${gaugeRatio})` }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[
-                    { label: tr('session_energy'), value: `${fmt(activeCharger.sessionKwh, 2)} kWh` },
-                    { label: tr('duration'), value: fmtDuration(activeCharger.durationMin) },
-                    { label: tr('estimated_cost'), value: `${fmt(activeCharger.sessionKwh * TARIFF, 2)} €` },
-                    { label: tr('grid_load'), value: `${fmt(activeCharger.gridKw, 2)} kW` },
-                  ].map((m) => (
-                    <div
-                      key={m.label}
-                      className={`border rounded-lg px-2.5 py-2 ${
-                        darkTheme ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
-                      }`}
-                    >
-                      <div className={`text-[11px] truncate ${mutedCls}`}>{m.label}</div>
-                      <div className="mt-0.5 text-sm font-bold font-mono tabular-nums whitespace-nowrap">
-                        {m.value}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {!cardCompact && cardShowPhases && (
-                  <div className={`pt-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs ${dividerCls} ${mutedCls}`}>
-                    <span>
-                      {tr('phases')}:{' '}
-                      <span className={`font-mono tabular-nums ${darkTheme ? 'text-slate-200' : 'text-slate-800'}`}>
-                        {fmt(activeCharger.currents[0], 1)} / {fmt(activeCharger.currents[1], 1)} / {fmt(activeCharger.currents[2], 1)} A
-                      </span>
-                    </span>
-                    <span>
-                      <span className={`font-mono tabular-nums ${darkTheme ? 'text-slate-200' : 'text-slate-800'}`}>
-                        {fmt(activeCharger.caseTemp, 0)}° / {fmt(activeCharger.boardTemp, 0)}°C
-                      </span>
-                    </span>
-                    <span>{tr('no_error')}</span>
-                  </div>
-                )}
-
-                {cardShowControls && (
-                  <div className="grid grid-cols-2 gap-2 pt-0.5">
-                    <button
-                      type="button"
-                      disabled={activeCharger.status === 'charging'}
-                      onClick={() =>
-                        handleChargerAction(
-                          activeCharger.id,
-                          activeCharger.status === 'paused' ? 'resume' : 'start'
-                        )
-                      }
-                      className="px-3 py-2.5 text-xs font-semibold text-white bg-teal-700 rounded-lg hover:bg-teal-800 disabled:opacity-45 transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      {activeCharger.status === 'paused' ? tr('resume_charge') : tr('start_charge')}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={activeCharger.status !== 'charging'}
-                      onClick={() => handleChargerAction(activeCharger.id, 'stop')}
-                      className={`px-3 py-2.5 text-xs font-semibold border rounded-lg disabled:opacity-45 transition-colors whitespace-nowrap cursor-pointer ${
-                        darkTheme
-                          ? 'border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700'
-                          : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
-                      }`}
-                    >
-                      {tr('stop_charge')}
-                    </button>
-                  </div>
-                )}
-
-                {actionMsg && (
-                  <div className={`text-xs text-center font-medium ${darkTheme ? 'text-teal-400' : 'text-teal-700'}`}>
-                    {actionMsg}
-                  </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -542,6 +706,19 @@ compact: ${cardCompact}`;
                   className="rounded border-slate-300"
                 />
                 Afficher phases L1–L3 et températures
+              </label>
+              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cardShowHistory}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setCardShowHistory(checked);
+                    if (!checked) setCardSide('front');
+                  }}
+                  className="rounded border-slate-300"
+                />
+                Afficher le lien Historique (recto / verso)
               </label>
               <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
                 <input
@@ -596,7 +773,7 @@ compact: ${cardCompact}`;
             <div>
               <div className="text-base font-bold tracking-tight">Daze Home</div>
               <div className={`text-xs ${mutedCls}`}>
-                {tr('subtitle')} · v1.2.0
+                {tr('subtitle')} · v1.3.1
               </div>
             </div>
           </div>
@@ -646,7 +823,11 @@ compact: ${cardCompact}`;
                   { label: tr('total_power'), value: fmt(totalPowerKw, 2), unit: 'kW' },
                   { label: tr('active_chargers'), value: `${activeCount}`, unit: `/ ${visibleChargers.length}` },
                   { label: tr('session_total'), value: fmt(totalEnergyKwh, 2), unit: 'kWh' },
-                  { label: tr('tariff'), value: fmt(TARIFF, 3), unit: '€/kWh' },
+                  {
+                    label: activeTariff.tag ? `${tr('tariff')} (${activeTariff.tag})` : tr('tariff'),
+                    value: fmt(activeTariff.price, 3),
+                    unit: '€/kWh',
+                  },
                 ].map((k) => (
                   <div key={k.label} className={`border rounded-xl px-4 py-3 ${cardCls}`}>
                     <div className={`text-xs ${mutedCls}`}>{k.label}</div>
@@ -761,7 +942,7 @@ compact: ${cardCompact}`;
                     <div>
                       <div className={`text-xs ${mutedCls}`}>{tr('estimated_cost')}</div>
                       <div className="mt-0.5 text-lg font-bold font-mono tabular-nums">
-                        {fmt(activeCharger.sessionKwh * TARIFF, 2)}{' '}
+                        {fmt(activeCharger.sessionKwh * activeTariff.price, 2)}{' '}
                         <span className={`text-xs font-normal ${mutedCls}`}>€</span>
                       </div>
                     </div>
@@ -1049,13 +1230,16 @@ compact: ${cardCompact}`;
                 <div className="text-sm font-semibold">{tr('info_title')}</div>
                 <div className={`divide-y text-sm ${darkTheme ? 'divide-slate-800' : 'divide-slate-100'}`}>
                   {[
-                    { k: tr('tariff'), v: `${fmt(TARIFF, 3)} €/kWh` },
+                    {
+                      k: tr('tariff'),
+                      v: `${fmt(activeTariff.price, 4)} €/kWh${activeTariff.tag ? ` (${activeTariff.tag})` : ''}`,
+                    },
                     { k: tr('firmware'), v: '2.0.1' },
                     { k: tr('software'), v: '2.7.1' },
                     { k: tr('eco_mode'), v: tr('enabled') },
                     { k: tr('dlm'), v: tr('enabled') },
                     { k: tr('solar'), v: tr('disabled') },
-                    { k: tr('integration'), v: 'daze_home · v1.2.0' },
+                    { k: tr('integration'), v: 'daze_home · v1.3.1' },
                   ].map((item) => (
                     <div key={item.k} className="py-2 flex items-center justify-between">
                       <span className={mutedCls}>{item.k}</span>

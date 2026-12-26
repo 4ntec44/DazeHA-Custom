@@ -31,10 +31,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Options Daze et tableau de bord",
-        "description": "Fréquence d'interrogation de l'API Daze et préférences du panneau latéral (sans YAML).",
+        "title": "Options Daze, tarif et tableau de bord",
+        "description": "Fréquence d'actualisation, tarif électrique personnalisé (Fixe, Heures Pleines / Creuses, Tempo EDF) et préférences du panneau.",
         "data": {
           "scan_interval": "Intervalle d'actualisation (secondes)",
+          "tariff_mode": "Source du tarif électrique",
           "show_dashboard": "Activer le panneau latéral",
           "show_chart": "Afficher le graphique de puissance en direct",
           "show_session_stats": "Afficher les statistiques de session",
@@ -42,6 +43,65 @@
           "dashboard_theme": "Thème du panneau",
           "dashboard_language": "Langue par défaut du panneau"
         }
+      },
+      "tariff_fixed": {
+        "title": "Tarif fixe personnalisé",
+        "description": "Remplace le tarif issu de l'API Daze par un prix fixe saisi manuellement.",
+        "data": {
+          "tariff_currency": "Devise",
+          "tariff_fixed_price": "Prix fixe par kWh"
+        }
+      },
+      "tariff_tou": {
+        "title": "Tarif Heures Pleines / Heures Creuses",
+        "description": "Indiquez vos tarifs HP et HC ainsi que les horaires d'application des Heures Creuses.",
+        "data": {
+          "tariff_currency": "Devise",
+          "tariff_hp_price": "Tarif Heures Pleines (HP) / kWh",
+          "tariff_hc_price": "Tarif Heures Creuses (HC) / kWh",
+          "tariff_hc_start": "Début des Heures Creuses",
+          "tariff_hc_end": "Fin des Heures Creuses",
+          "tariff_hc2_enabled": "Activer une deuxième plage d'Heures Creuses",
+          "tariff_hc2_start": "Début 2e plage HC",
+          "tariff_hc2_end": "Fin 2e plage HC"
+        }
+      },
+      "tariff_tempo": {
+        "title": "Tarif Tempo EDF",
+        "description": "Configurez les 6 tarifs Tempo (Bleu / Blanc / Rouge en HC et HP), les horaires HC et éventuellement l'entité couleur du jour (ex. RTE Tempo).",
+        "data": {
+          "tariff_currency": "Devise",
+          "tariff_tempo_color_entity": "Entité couleur du jour Tempo (optionnel)",
+          "tariff_tempo_default_color": "Couleur Tempo par défaut (repli)",
+          "tariff_hc_start": "Début Heures Creuses (standard 22:00)",
+          "tariff_hc_end": "Fin Heures Creuses (standard 06:00)",
+          "tariff_tempo_blue_hc": "Bleu Heures Creuses (kWh)",
+          "tariff_tempo_blue_hp": "Bleu Heures Pleines (kWh)",
+          "tariff_tempo_white_hc": "Blanc Heures Creuses (kWh)",
+          "tariff_tempo_white_hp": "Blanc Heures Pleines (kWh)",
+          "tariff_tempo_red_hc": "Rouge Heures Creuses (kWh)",
+          "tariff_tempo_red_hp": "Rouge Heures Pleines (kWh)"
+        }
+      }
+    },
+    "error": {
+      "invalid_time_range": "L'heure de début et l'heure de fin ne peuvent pas être identiques."
+    }
+  },
+  "selector": {
+    "tariff_mode": {
+      "options": {
+        "api": "Tarif cloud DAZE (API par défaut)",
+        "fixed": "Tarif fixe personnalisé",
+        "tou": "Heures Pleines / Heures Creuses (HP / HC)",
+        "tempo": "Tempo EDF (Bleu / Blanc / Rouge)"
+      }
+    },
+    "tempo_color": {
+      "options": {
+        "blue": "Bleu",
+        "white": "Blanc",
+        "red": "Rouge"
       }
     }
   },

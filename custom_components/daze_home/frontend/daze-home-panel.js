@@ -808,7 +808,25 @@ class DazeHomePanel extends HTMLElement {
     return {
       price: this._num(entry?.state),
       symbol: entry?.currency_symbol || "€",
+      mode: entry?.tariff_mode || null,
+      period: entry?.tariff_period || null,
+      tempoColor: entry?.tempo_color || null,
+      source: entry?.tariff_source || null,
     };
+  }
+
+  _tariffTag(tariff) {
+    if (!tariff || !tariff.mode || tariff.mode === "api") return "";
+    const parts = [];
+    if (tariff.mode === "fixed") parts.push("Fixe");
+    if (tariff.mode === "tempo" && tariff.tempoColor) {
+      const colorMap = { blue: "Bleu", white: "Blanc", red: "Rouge" };
+      parts.push(colorMap[tariff.tempoColor] || tariff.tempoColor);
+    }
+    if (tariff.period === "hc" || tariff.period === "hp") {
+      parts.push(tariff.period.toUpperCase());
+    }
+    return parts.join(" · ");
   }
 
   _fmt(val, decimals = 2) {
@@ -974,7 +992,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.2.0";
+    return this._panel?.config?.version || this._data?.version || "1.3.1";
   }
 
   _renderSparkline(charger) {
@@ -1047,7 +1065,7 @@ class DazeHomePanel extends HTMLElement {
         <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("total_power"))}</span><span class="kpi-val">${this._fmt(totalPower, 2)} <small>kW</small></span></div>
         <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("active_chargers"))}</span><span class="kpi-val">${activeCount} <small>/ ${chargers.length}</small></span></div>
         <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("session_total"))}</span><span class="kpi-val">${this._fmt(totalEnergy, 2)} <small>kWh</small></span></div>
-        <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("tariff"))}</span><span class="kpi-val">${refTariff.price !== null ? this._fmt(refTariff.price, 3) : "—"} <small>${this._esc(refTariff.symbol)}/kWh</small></span></div>
+        <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("tariff"))}${this._tariffTag(refTariff) ? ` (${this._esc(this._tariffTag(refTariff))})` : ""}</span><span class="kpi-val">${refTariff.price !== null ? this._fmt(refTariff.price, 3) : "—"} <small>${this._esc(refTariff.symbol)}/kWh</small></span></div>
       </div>`
         : "";
 
@@ -1382,7 +1400,7 @@ class DazeHomePanel extends HTMLElement {
           <div class="kv-list">
             <div class="kv-row"><span>${this._esc(this._tr("tariff"))}</span><span class="mono">${
               tariff.price !== null
-                ? `${this._fmt(tariff.price, 3)} ${this._esc(tariff.symbol)}/kWh`
+                ? `${this._fmt(tariff.price, 4)} ${this._esc(tariff.symbol)}/kWh${this._tariffTag(tariff) ? ` (${this._esc(this._tariffTag(tariff))})` : ""}`
                 : "—"
             }</span></div>
             <div class="kv-row"><span>${this._esc(this._tr("firmware"))}</span><span class="mono">${this._esc(
