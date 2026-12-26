@@ -1,1543 +1,1725 @@
-const DAZE_DASHBOARD_I18N = {
+const DAZE_HOME_I18N = {
   "fr": {
-    "Panoramica": "Aperçu",
-    "Diagnostica": "Diagnostics",
-    "Informazioni": "Informations",
-    "Energia in tempo reale": "Énergie en temps réel",
-    "Wallbox DAZE · aggiornamento live da Home Assistant": "Borne DAZE · données en direct depuis Home Assistant",
-    "Wallbox · Charge Center": "Borne · Centre de charge",
-    "Energia sessione": "Énergie de session",
-    "Durata": "Durée",
-    "Costo stimato": "Coût estimé",
-    "Potenza": "Puissance",
-    "del limite": "de la limite",
-    "Ricarica attiva": "Charge en cours",
-    "Auto collegata": "Véhicule connecté",
-    "Non disponibile": "Indisponible",
-    "Disponibile": "Disponible",
-    "In attesa": "En veille",
-    "In carica": "En charge",
-    "Carica completata": "Charge terminée",
-    "Errore": "Erreur",
-    "Nessun errore": "Aucune erreur",
-    "Attenzione": "Attention",
-    "Connesso": "Connecté",
-    "Critica": "Critique",
-    "Elevata": "Élevée",
-    "Potenza ricarica": "Puissance de charge",
-    "Carico contatore": "Charge compteur",
-    "Limite ricarica": "Limite de charge",
-    "Errore sistema": "Erreur système",
-    "Temperatura case": "Température boîtier",
-    "Temperatura scheda": "Température carte",
-    "Ventola": "Ventilateur",
-    "Wi-Fi": "Wi-Fi",
-    "Sistema": "Système",
-    "Tariffa energetica": "Tarif énergie",
-    "Firmware": "Firmware",
-    "Software": "Logiciel",
-    "Integrazione": "Intégration",
-    "Diagnostica intelligente": "Diagnostics avancés",
-    "Informazioni DAZE": "Informations DAZE",
-    "Preferenze pannello": "Préférences du panneau",
-    "Grafico live": "Graphique en direct",
-    "Statistiche sessione": "Statistiques de session",
-    "Tema": "Thème",
-    "Attivo": "Activé",
-    "Disattivato": "Désactivé",
-    "Attive": "Activés",
-    "Disattivate": "Désactivés",
-    "Attiva": "Activée",
-    "Disattivata": "Désactivée",
-    "Modifica queste preferenze da Impostazioni → Dispositivi e servizi → DAZE Dashboard → Configura. Nessun YAML richiesto.": "Modifiez ces préférences dans Paramètres → Appareils et services → Daze Home → Configurer. Aucun YAML requis.",
-    "Controllo ricarica": "Pilotage de la charge",
-    "Avvia ricarica": "Démarrer la charge",
-    "Riprendi ricarica": "Reprendre la charge",
-    "Ferma ricarica": "Arrêter la charge",
-    "Comando inviato": "Commande envoyée",
-    "Comando non disponibile": "Commande indisponible",
-    "Invio…": "Envoi…",
-    "Durata sessione": "Durée de session",
-    "Inizio sessione": "Début de session",
-    "Comando disponibile": "Commande disponible",
-    "ID sessione": "ID de session",
-    "Utente sessione": "Utilisateur de session",
-    "Sessione attiva": "Session active",
-    "Sessione corrente / ultima lettura": "Session actuelle / dernière lecture",
-    "Dato nativo daze": "Donnée native daze",
-    "Tempo live": "Temps réel",
-    "Media live": "Moyenne en direct",
-    "Media campioni del pannello": "Moyenne des relevés du panneau",
-    "Potenza live": "Puissance en direct",
-    "Elettrico": "Électrique",
-    "Stato EVSE": "État EVSE",
-    "Stato operativo della presa": "État de fonctionnement de la prise",
-    "Ultimi 5 minuti · campione ogni 5 s": "5 dernières minutes · relevé toutes les 5 s",
-    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "Aucune entité Daze compatible détectée. Configurez d’abord votre borne dans Paramètres → Appareils et services."
+    "overview": "Aperçu",
+    "history": "Historique",
+    "diagnostics": "Diagnostics",
+    "info": "Informations",
+    "subtitle": "Centre de recharge",
+    "live_power": "Puissance en direct",
+    "live_power_desc": "Données en temps réel depuis Home Assistant",
+    "status_charging": "Charge en cours",
+    "status_paused": "Véhicule en pause",
+    "status_connected": "Véhicule connecté",
+    "status_standby": "En veille",
+    "status_error": "Erreur",
+    "status_unavailable": "Indisponible",
+    "status_completed": "Terminée",
+    "status_active": "En cours",
+    "fleet_overview": "Parc de bornes",
+    "chargers": "Bornes",
+    "all_chargers": "Toutes les bornes",
+    "total_power": "Puissance totale",
+    "active_chargers": "Bornes actives",
+    "session_total": "Énergie en cours",
+    "tariff": "Tarif énergie",
+    "select_charger": "Borne sélectionnée",
+    "show_fleet": "Afficher le parc",
+    "power": "Puissance",
+    "of_limit": "de la limite",
+    "session_energy": "Énergie de session",
+    "duration": "Durée",
+    "estimated_cost": "Coût estimé",
+    "charge_power": "Puissance de charge",
+    "grid_load": "Charge compteur",
+    "charge_limit": "Limite de charge",
+    "system_error": "Erreur système",
+    "no_error": "Aucune erreur",
+    "phases": "Phases",
+    "current": "Courant",
+    "voltage": "Tension",
+    "grid_current": "Courant réseau",
+    "last_5m": "5 dernières minutes",
+    "charge_control": "Pilotage de la charge",
+    "start_charge": "Démarrer",
+    "resume_charge": "Reprendre",
+    "stop_charge": "Arrêter",
+    "command_sent": "Commande envoyée",
+    "command_unavailable": "Commande indisponible",
+    "sending": "Envoi…",
+    "socket_status": "État opérationnel de la prise",
+    "history_title": "Historique des sessions",
+    "history_subtitle": "Relevé automatique depuis le Recorder Home Assistant",
+    "history_live_only": "Session active uniquement (Recorder inactif)",
+    "history_search": "Rechercher un utilisateur ou un ID…",
+    "history_empty": "Aucune session enregistrée sur cette période.",
+    "history_loading": "Chargement de l’historique…",
+    "days_7": "7 jours",
+    "days_30": "30 jours",
+    "days_90": "90 jours",
+    "sessions_count": "Sessions",
+    "total_energy": "Énergie totale",
+    "total_cost": "Coût total",
+    "avg_duration": "Durée moyenne",
+    "col_date": "Date",
+    "col_charger": "Borne",
+    "col_user": "Utilisateur",
+    "col_duration": "Durée",
+    "col_energy": "Énergie",
+    "col_cost": "Coût estimé",
+    "col_status": "Statut",
+    "refresh": "Actualiser",
+    "unknown_user": "Local / non identifié",
+    "diagnostics_title": "Diagnostics avancés",
+    "case_temp": "Température boîtier",
+    "board_temp": "Température carte",
+    "fan": "Ventilateur",
+    "wifi": "Wi-Fi",
+    "system": "Système",
+    "session_id": "ID de session",
+    "session_start": "Début de session",
+    "session_user": "Utilisateur de session",
+    "connected": "Connecté",
+    "available": "Disponible",
+    "ok": "OK",
+    "warning": "Attention",
+    "critical": "Critique",
+    "eco_mode": "Mode éco",
+    "dlm": "Gestion dynamique",
+    "solar": "Photovoltaïque",
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "info_title": "Informations Daze Home",
+    "firmware": "Firmware",
+    "software": "Logiciel",
+    "integration": "Intégration",
+    "preferences_title": "Préférences du panneau",
+    "live_chart": "Graphique en direct",
+    "session_stats": "Statistiques de session",
+    "theme": "Thème",
+    "preferences_note": "Modifiez ces préférences dans Paramètres → Appareils et services → Daze Home → Configurer. Aucun YAML requis.",
+    "no_entities": "Aucune borne Daze Home détectée. Configurez d’abord votre compte dans Paramètres → Appareils et services.",
+    "connecting": "Connexion à Daze Home…"
   },
   "en": {
-    "Panoramica": "Overview",
-    "Diagnostica": "Diagnostics",
-    "Informazioni": "Information",
-    "Energia in tempo reale": "Real-time energy",
-    "Wallbox DAZE · aggiornamento live da Home Assistant": "DAZE wallbox · live updates from Home Assistant",
-    "Wallbox · Charge Center": "Wallbox · Charge Center",
-    "Energia sessione": "Session energy",
-    "Durata": "Duration",
-    "Costo stimato": "Estimated cost",
-    "Potenza": "Power",
-    "del limite": "of limit",
-    "Ricarica attiva": "Charging",
-    "Auto collegata": "Vehicle connected",
-    "Non disponibile": "Unavailable",
-    "Disponibile": "Available",
-    "In attesa": "Waiting",
-    "In carica": "Charging",
-    "Carica completata": "Charge complete",
-    "Errore": "Error",
-    "Nessun errore": "No errors",
-    "Attenzione": "Warning",
-    "Connesso": "Connected",
-    "Critica": "Critical",
-    "Elevata": "High",
-    "Potenza ricarica": "Charging power",
-    "Carico contatore": "Grid load",
-    "Limite ricarica": "Charging limit",
-    "Errore sistema": "System error",
-    "Temperatura case": "Case temperature",
-    "Temperatura scheda": "Board temperature",
-    "Ventola": "Fan",
-    "Wi-Fi": "Wi-Fi",
-    "Sistema": "System",
-    "Tariffa energetica": "Energy tariff",
-    "Firmware": "Firmware",
-    "Software": "Software",
-    "Integrazione": "Integration",
-    "Diagnostica intelligente": "Smart diagnostics",
-    "Informazioni DAZE": "DAZE information",
-    "Preferenze pannello": "Panel preferences",
-    "Grafico live": "Live chart",
-    "Statistiche sessione": "Session statistics",
-    "Tema": "Theme",
-    "Attivo": "Enabled",
-    "Disattivato": "Disabled",
-    "Attive": "Enabled",
-    "Disattivate": "Disabled",
-    "Attiva": "Enabled",
-    "Disattivata": "Disabled",
-    "Modifica queste preferenze da Impostazioni → Dispositivi e servizi → DAZE Dashboard → Configura. Nessun YAML richiesto.": "Change these preferences from Settings → Devices & services → Daze Home → Configure. No YAML required.",
-    "Controllo ricarica": "Charging control",
-    "Avvia ricarica": "Start charging",
-    "Riprendi ricarica": "Resume charging",
-    "Ferma ricarica": "Stop charging",
-    "Comando inviato": "Command sent",
-    "Comando non disponibile": "Command unavailable",
-    "Invio…": "Sending…",
-    "Durata sessione": "Session duration",
-    "Inizio sessione": "Session start",
-    "Comando disponibile": "Available command",
-    "ID sessione": "Session ID",
-    "Utente sessione": "Session user",
-    "Sessione attiva": "Active session",
-    "Sessione corrente / ultima lettura": "Current session / latest reading",
-    "Dato nativo daze": "Native daze data",
-    "Tempo live": "Live time",
-    "Media live": "Live average",
-    "Media campioni del pannello": "Average of panel samples",
-    "Potenza live": "Live power",
-    "Elettrico": "Electrical",
-    "Stato EVSE": "EVSE status",
-    "Stato operativo della presa": "Socket operating state",
-    "Ultimi 5 minuti · campione ogni 5 s": "Last 5 minutes · sample every 5 s",
-    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "No compatible Daze entities were detected. Configure the Daze integration first."
+    "overview": "Overview",
+    "history": "History",
+    "diagnostics": "Diagnostics",
+    "info": "Information",
+    "subtitle": "Charging Center",
+    "live_power": "Live power",
+    "live_power_desc": "Real-time telemetry from Home Assistant",
+    "status_charging": "Charging active",
+    "status_paused": "Paused",
+    "status_connected": "Vehicle connected",
+    "status_standby": "Standby",
+    "status_error": "Error",
+    "status_unavailable": "Unavailable",
+    "status_completed": "Completed",
+    "status_active": "Active",
+    "fleet_overview": "Charger fleet",
+    "chargers": "Chargers",
+    "all_chargers": "All chargers",
+    "total_power": "Total power",
+    "active_chargers": "Active chargers",
+    "session_total": "Active energy",
+    "tariff": "Energy tariff",
+    "select_charger": "Selected charger",
+    "show_fleet": "Show fleet",
+    "power": "Power",
+    "of_limit": "of limit",
+    "session_energy": "Session energy",
+    "duration": "Duration",
+    "estimated_cost": "Estimated cost",
+    "charge_power": "Charging power",
+    "grid_load": "Grid load",
+    "charge_limit": "Charge limit",
+    "system_error": "System error",
+    "no_error": "No error",
+    "phases": "Phases",
+    "current": "Current",
+    "voltage": "Voltage",
+    "grid_current": "Grid current",
+    "last_5m": "Last 5 minutes",
+    "charge_control": "Charge control",
+    "start_charge": "Start",
+    "resume_charge": "Resume",
+    "stop_charge": "Stop",
+    "command_sent": "Command sent",
+    "command_unavailable": "Command unavailable",
+    "sending": "Sending…",
+    "socket_status": "Socket operating state",
+    "history_title": "Charging history",
+    "history_subtitle": "Loaded automatically from Home Assistant Recorder",
+    "history_live_only": "Active session only (Recorder unavailable)",
+    "history_search": "Search user or session ID…",
+    "history_empty": "No sessions recorded in this period.",
+    "history_loading": "Loading history…",
+    "days_7": "7 days",
+    "days_30": "30 days",
+    "days_90": "90 days",
+    "sessions_count": "Sessions",
+    "total_energy": "Total energy",
+    "total_cost": "Total cost",
+    "avg_duration": "Avg. duration",
+    "col_date": "Date",
+    "col_charger": "Charger",
+    "col_user": "User",
+    "col_duration": "Duration",
+    "col_energy": "Energy",
+    "col_cost": "Est. cost",
+    "col_status": "Status",
+    "refresh": "Refresh",
+    "unknown_user": "Local / unidentified",
+    "diagnostics_title": "Smart diagnostics",
+    "case_temp": "Case temperature",
+    "board_temp": "Board temperature",
+    "fan": "Fan",
+    "wifi": "Wi-Fi",
+    "system": "System",
+    "session_id": "Session ID",
+    "session_start": "Session start",
+    "session_user": "Session user",
+    "connected": "Connected",
+    "available": "Available",
+    "ok": "OK",
+    "warning": "Warning",
+    "critical": "Critical",
+    "eco_mode": "Eco mode",
+    "dlm": "Load management",
+    "solar": "Solar",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "info_title": "Daze Home information",
+    "firmware": "Firmware",
+    "software": "Software",
+    "integration": "Integration",
+    "preferences_title": "Panel preferences",
+    "live_chart": "Live chart",
+    "session_stats": "Session statistics",
+    "theme": "Theme",
+    "preferences_note": "Change these preferences in Settings → Devices & services → Daze Home → Configure. No YAML required.",
+    "no_entities": "No Daze Home chargers detected. Configure your account first in Settings → Devices & services.",
+    "connecting": "Connecting to Daze Home…"
   },
   "it": {
-    "Panoramica": "Panoramica",
-    "Diagnostica": "Diagnostica",
-    "Informazioni": "Informazioni",
-    "Energia in tempo reale": "Energia in tempo reale",
-    "Wallbox DAZE · aggiornamento live da Home Assistant": "Wallbox DAZE · aggiornamento live da Home Assistant",
-    "Wallbox · Charge Center": "Wallbox · Centro di ricarica",
-    "Energia sessione": "Energia sessione",
-    "Durata": "Durata",
-    "Costo stimato": "Costo stimato",
-    "Potenza": "Potenza",
-    "del limite": "del limite",
-    "Ricarica attiva": "Ricarica attiva",
-    "Auto collegata": "Auto collegata",
-    "Non disponibile": "Non disponibile",
-    "Disponibile": "Disponibile",
-    "In attesa": "In attesa",
-    "In carica": "In carica",
-    "Carica completata": "Carica completata",
-    "Errore": "Errore",
-    "Nessun errore": "Nessun errore",
-    "Attenzione": "Attenzione",
-    "Connesso": "Connesso",
-    "Critica": "Critica",
-    "Elevata": "Elevata",
-    "Potenza ricarica": "Potenza ricarica",
-    "Carico contatore": "Carico contatore",
-    "Limite ricarica": "Limite ricarica",
-    "Errore sistema": "Errore sistema",
-    "Temperatura case": "Temperatura case",
-    "Temperatura scheda": "Temperatura scheda",
-    "Ventola": "Ventola",
-    "Wi-Fi": "Wi-Fi",
-    "Sistema": "Sistema",
-    "Tariffa energetica": "Tariffa energetica",
-    "Firmware": "Firmware",
-    "Software": "Software",
-    "Integrazione": "Integrazione",
-    "Diagnostica intelligente": "Diagnostica intelligente",
-    "Informazioni DAZE": "Informazioni DAZE",
-    "Preferenze pannello": "Preferenze pannello",
-    "Grafico live": "Grafico live",
-    "Statistiche sessione": "Statistiche sessione",
-    "Tema": "Tema",
-    "Attivo": "Attivo",
-    "Disattivato": "Disattivato",
-    "Attive": "Attive",
-    "Disattivate": "Disattivate",
-    "Attiva": "Attiva",
-    "Disattivata": "Disattivata",
-    "Modifica queste preferenze da Impostazioni → Dispositivi e servizi → DAZE Dashboard → Configura. Nessun YAML richiesto.": "Modifica queste preferenze da Impostazioni → Dispositivi e servizi → Daze Home → Configura. Nessun YAML richiesto.",
-    "Controllo ricarica": "Controllo ricarica",
-    "Avvia ricarica": "Avvia ricarica",
-    "Riprendi ricarica": "Riprendi ricarica",
-    "Ferma ricarica": "Ferma ricarica",
-    "Comando inviato": "Comando inviato",
-    "Comando non disponibile": "Comando non disponibile",
-    "Invio…": "Invio…",
-    "Durata sessione": "Durata sessione",
-    "Inizio sessione": "Inizio sessione",
-    "Comando disponibile": "Comando disponibile",
-    "ID sessione": "ID sessione",
-    "Utente sessione": "Utente sessione",
-    "Sessione attiva": "Sessione attiva",
-    "Sessione corrente / ultima lettura": "Sessione corrente / ultima lettura",
-    "Dato nativo daze": "Dato nativo daze",
-    "Tempo live": "Tempo live",
-    "Media live": "Media live",
-    "Media campioni del pannello": "Media campioni del pannello",
-    "Potenza live": "Potenza live",
-    "Elettrico": "Elettrico",
-    "Stato EVSE": "Stato EVSE",
-    "Stato operativo della presa": "Stato operativo della presa",
-    "Ultimi 5 minuti · campione ogni 5 s": "Ultimi 5 minuti · campione ogni 5 s",
-    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione Daze."
+    "overview": "Panoramica",
+    "history": "Cronologia",
+    "diagnostics": "Diagnostica",
+    "info": "Informazioni",
+    "subtitle": "Centro di ricarica",
+    "live_power": "Potenza in tempo reale",
+    "live_power_desc": "Dati live da Home Assistant",
+    "status_charging": "Ricarica attiva",
+    "status_paused": "In pausa",
+    "status_connected": "Auto collegata",
+    "status_standby": "In attesa",
+    "status_error": "Errore",
+    "status_unavailable": "Non disponibile",
+    "status_completed": "Completata",
+    "status_active": "In corso",
+    "fleet_overview": "Parco wallbox",
+    "chargers": "Colonnine",
+    "all_chargers": "Tutte le wallbox",
+    "total_power": "Potenza totale",
+    "active_chargers": "Wallbox attive",
+    "session_total": "Energia in corso",
+    "tariff": "Tariffa energia",
+    "select_charger": "Wallbox selezionata",
+    "show_fleet": "Mostra parco",
+    "power": "Potenza",
+    "of_limit": "del limite",
+    "session_energy": "Energia sessione",
+    "duration": "Durata",
+    "estimated_cost": "Costo stimato",
+    "charge_power": "Potenza ricarica",
+    "grid_load": "Carico contatore",
+    "charge_limit": "Limite ricarica",
+    "system_error": "Errore sistema",
+    "no_error": "Nessun errore",
+    "phases": "Fasi",
+    "current": "Corrente",
+    "voltage": "Tensione",
+    "grid_current": "Corrente rete",
+    "last_5m": "Ultimi 5 minuti",
+    "charge_control": "Controllo ricarica",
+    "start_charge": "Avvia",
+    "resume_charge": "Riprendi",
+    "stop_charge": "Ferma",
+    "command_sent": "Comando inviato",
+    "command_unavailable": "Comando non disponibile",
+    "sending": "Invio…",
+    "socket_status": "Stato operativo della presa",
+    "history_title": "Cronologia sessioni",
+    "history_subtitle": "Dati recuperati automaticamente dal Recorder di Home Assistant",
+    "history_live_only": "Solo sessione attiva (Recorder non attivo)",
+    "history_search": "Cerca utente o ID sessione…",
+    "history_empty": "Nessuna sessione registrata in questo periodo.",
+    "history_loading": "Caricamento cronologia…",
+    "days_7": "7 giorni",
+    "days_30": "30 giorni",
+    "days_90": "90 giorni",
+    "sessions_count": "Sessioni",
+    "total_energy": "Energia totale",
+    "total_cost": "Costo totale",
+    "avg_duration": "Durata media",
+    "col_date": "Data",
+    "col_charger": "Wallbox",
+    "col_user": "Utente",
+    "col_duration": "Durata",
+    "col_energy": "Energia",
+    "col_cost": "Costo stim.",
+    "col_status": "Stato",
+    "refresh": "Aggiorna",
+    "unknown_user": "Locale / non identificato",
+    "diagnostics_title": "Diagnostica intelligente",
+    "case_temp": "Temperatura case",
+    "board_temp": "Temperatura scheda",
+    "fan": "Ventola",
+    "wifi": "Wi-Fi",
+    "system": "Sistema",
+    "session_id": "ID sessione",
+    "session_start": "Inizio sessione",
+    "session_user": "Utente sessione",
+    "connected": "Connesso",
+    "available": "Disponibile",
+    "ok": "OK",
+    "warning": "Attenzione",
+    "critical": "Critica",
+    "eco_mode": "Modalità eco",
+    "dlm": "Gestione carichi",
+    "solar": "Fotovoltaico",
+    "enabled": "Attivo",
+    "disabled": "Disattivato",
+    "info_title": "Informazioni Daze Home",
+    "firmware": "Firmware",
+    "software": "Software",
+    "integration": "Integrazione",
+    "preferences_title": "Preferenze pannello",
+    "live_chart": "Grafico live",
+    "session_stats": "Statistiche sessione",
+    "theme": "Tema",
+    "preferences_note": "Modifica queste preferenze in Impostazioni → Dispositivi e servizi → Daze Home → Configura. Nessun YAML richiesto.",
+    "no_entities": "Nessuna wallbox Daze Home rilevata. Configura prima il tuo account in Impostazioni → Dispositivi e servizi.",
+    "connecting": "Connessione a Daze Home…"
   },
   "es": {
-    "Panoramica": "Resumen",
-    "Diagnostica": "Diagnóstico",
-    "Informazioni": "Información",
-    "Energia in tempo reale": "Energía en tiempo real",
-    "Wallbox DAZE · aggiornamento live da Home Assistant": "Wallbox DAZE · datos en vivo de Home Assistant",
-    "Wallbox · Charge Center": "Wallbox · Centro de carga",
-    "Energia sessione": "Energía de sesión",
-    "Durata": "Duración",
-    "Costo stimato": "Coste estimado",
-    "Potenza": "Potencia",
-    "del limite": "del límite",
-    "Ricarica attiva": "Cargando",
-    "Auto collegata": "Vehículo conectado",
-    "Non disponibile": "No disponible",
-    "Disponibile": "Disponible",
-    "In attesa": "En espera",
-    "In carica": "Cargando",
-    "Carica completata": "Carga completada",
-    "Errore": "Error",
-    "Nessun errore": "Sin errores",
-    "Attenzione": "Aviso",
-    "Connesso": "Conectado",
-    "Critica": "Crítica",
-    "Elevata": "Elevada",
-    "Potenza ricarica": "Potencia de carga",
-    "Carico contatore": "Carga de red",
-    "Limite ricarica": "Límite de carga",
-    "Errore sistema": "Error del sistema",
-    "Temperatura case": "Temperatura carcasa",
-    "Temperatura scheda": "Temperatura placa",
-    "Ventola": "Ventilador",
-    "Wi-Fi": "Wi-Fi",
-    "Sistema": "Sistema",
-    "Tariffa energetica": "Tarifa energética",
-    "Firmware": "Firmware",
-    "Software": "Software",
-    "Integrazione": "Integración",
-    "Diagnostica intelligente": "Diagnóstico avanzado",
-    "Informazioni DAZE": "Información DAZE",
-    "Preferenze pannello": "Preferencias del panel",
-    "Grafico live": "Gráfico en vivo",
-    "Statistiche sessione": "Estadísticas de sesión",
-    "Tema": "Tema",
-    "Attivo": "Activado",
-    "Disattivato": "Desactivado",
-    "Attive": "Activadas",
-    "Disattivate": "Desactivadas",
-    "Attiva": "Activada",
-    "Disattivata": "Desactivada",
-    "Modifica queste preferenze da Impostazioni → Dispositivi e servizi → DAZE Dashboard → Configura. Nessun YAML richiesto.": "Cambia estas preferencias en Ajustes → Dispositivos y servicios → Daze Home → Configurar. No requiere YAML.",
-    "Controllo ricarica": "Control de carga",
-    "Avvia ricarica": "Iniciar carga",
-    "Riprendi ricarica": "Reanudar carga",
-    "Ferma ricarica": "Detener carga",
-    "Comando inviato": "Comando enviado",
-    "Comando non disponibile": "Comando no disponible",
-    "Invio…": "Enviando…",
-    "Durata sessione": "Duración de sesión",
-    "Inizio sessione": "Inicio de sesión",
-    "Comando disponibile": "Comando disponible",
-    "ID sessione": "ID de sesión",
-    "Utente sessione": "Usuario de sesión",
-    "Sessione attiva": "Sesión activa",
-    "Sessione corrente / ultima lettura": "Sesión actual / última lectura",
-    "Dato nativo daze": "Dato nativo daze",
-    "Tempo live": "Tiempo real",
-    "Media live": "Media en vivo",
-    "Media campioni del pannello": "Media de muestras del panel",
-    "Potenza live": "Potencia en vivo",
-    "Elettrico": "Eléctrico",
-    "Stato EVSE": "Estado EVSE",
-    "Stato operativo della presa": "Estado operativo del conector",
-    "Ultimi 5 minuti · campione ogni 5 s": "Últimos 5 minutos · muestra cada 5 s",
-    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "No se detectaron entidades compatibles de Daze. Configura primero la integración Daze."
+    "overview": "Resumen",
+    "history": "Historial",
+    "diagnostics": "Diagnósticos",
+    "info": "Información",
+    "subtitle": "Centro de carga",
+    "live_power": "Potencia en tiempo real",
+    "live_power_desc": "Datos en directo desde Home Assistant",
+    "status_charging": "Carga activa",
+    "status_paused": "En pausa",
+    "status_connected": "Vehículo conectado",
+    "status_standby": "En espera",
+    "status_error": "Error",
+    "status_unavailable": "No disponible",
+    "status_completed": "Completada",
+    "status_active": "En curso",
+    "fleet_overview": "Flota de cargadores",
+    "chargers": "Cargadores",
+    "all_chargers": "Todos los cargadores",
+    "total_power": "Potencia total",
+    "active_chargers": "Cargadores activos",
+    "session_total": "Energía en curso",
+    "tariff": "Tarifa eléctrica",
+    "select_charger": "Cargador seleccionado",
+    "show_fleet": "Ver flota",
+    "power": "Potencia",
+    "of_limit": "del límite",
+    "session_energy": "Energía de sesión",
+    "duration": "Duración",
+    "estimated_cost": "Costo estimado",
+    "charge_power": "Potencia de carga",
+    "grid_load": "Carga del contador",
+    "charge_limit": "Límite de carga",
+    "system_error": "Error del sistema",
+    "no_error": "Sin errores",
+    "phases": "Fases",
+    "current": "Corriente",
+    "voltage": "Voltaje",
+    "grid_current": "Corriente de red",
+    "last_5m": "Últimos 5 minutos",
+    "charge_control": "Control de carga",
+    "start_charge": "Iniciar",
+    "resume_charge": "Reanudar",
+    "stop_charge": "Detener",
+    "command_sent": "Comando enviado",
+    "command_unavailable": "Comando no disponible",
+    "sending": "Enviando…",
+    "socket_status": "Estado operativo de la toma",
+    "history_title": "Historial de sesiones",
+    "history_subtitle": "Obtenido automáticamente del Recorder de Home Assistant",
+    "history_live_only": "Solo sesión activa (Recorder inactivo)",
+    "history_search": "Buscar usuario o ID de sesión…",
+    "history_empty": "No hay sesiones registradas en este periodo.",
+    "history_loading": "Cargando historial…",
+    "days_7": "7 días",
+    "days_30": "30 días",
+    "days_90": "90 días",
+    "sessions_count": "Sesiones",
+    "total_energy": "Energía total",
+    "total_cost": "Costo total",
+    "avg_duration": "Duración media",
+    "col_date": "Fecha",
+    "col_charger": "Cargador",
+    "col_user": "Usuario",
+    "col_duration": "Duración",
+    "col_energy": "Energía",
+    "col_cost": "Costo est.",
+    "col_status": "Estado",
+    "refresh": "Actualizar",
+    "unknown_user": "Local / sin identificar",
+    "diagnostics_title": "Diagnósticos avanzados",
+    "case_temp": "Temperatura carcasa",
+    "board_temp": "Temperatura placa",
+    "fan": "Ventilador",
+    "wifi": "Wi-Fi",
+    "system": "Sistema",
+    "session_id": "ID de sesión",
+    "session_start": "Inicio de sesión",
+    "session_user": "Usuario de sesión",
+    "connected": "Conectado",
+    "available": "Disponible",
+    "ok": "OK",
+    "warning": "Atención",
+    "critical": "Crítica",
+    "eco_mode": "Modo eco",
+    "dlm": "Gestión dinámica",
+    "solar": "Fotovoltaica",
+    "enabled": "Activado",
+    "disabled": "Desactivado",
+    "info_title": "Información Daze Home",
+    "firmware": "Firmware",
+    "software": "Software",
+    "integration": "Integración",
+    "preferences_title": "Preferencias del panel",
+    "live_chart": "Gráfico en vivo",
+    "session_stats": "Estadísticas de sesión",
+    "theme": "Tema",
+    "preferences_note": "Cambia estas preferencias en Ajustes → Dispositivos y servicios → Daze Home → Configurar. No requiere YAML.",
+    "no_entities": "No se detectaron cargadores Daze Home. Configura primero tu cuenta en Ajustes → Dispositivos y servicios.",
+    "connecting": "Conectando a Daze Home…"
   },
   "zh": {
-    "Panoramica": "概览",
-    "Diagnostica": "诊断",
-    "Informazioni": "信息",
-    "Energia in tempo reale": "实时能耗",
-    "Wallbox DAZE · aggiornamento live da Home Assistant": "DAZE 充电桩 · 来自 Home Assistant 的实时更新",
-    "Wallbox · Charge Center": "充电桩 · 充电中心",
-    "Energia sessione": "本次充电电量",
-    "Durata": "时长",
-    "Costo stimato": "预估费用",
-    "Potenza": "功率",
-    "del limite": "上限占比",
-    "Ricarica attiva": "正在充电",
-    "Auto collegata": "车辆已连接",
-    "Non disponibile": "不可用",
-    "Disponibile": "可用",
-    "In attesa": "待机中",
-    "In carica": "充电中",
-    "Carica completata": "充电完成",
-    "Errore": "错误",
-    "Nessun errore": "无错误",
-    "Attenzione": "警告",
-    "Connesso": "已连接",
-    "Critica": "严重",
-    "Elevata": "偏高",
-    "Potenza ricarica": "充电功率",
-    "Carico contatore": "电网负载",
-    "Limite ricarica": "充电上限",
-    "Errore sistema": "系统错误",
-    "Temperatura case": "外壳温度",
-    "Temperatura scheda": "主板温度",
-    "Ventola": "风扇",
-    "Wi-Fi": "Wi-Fi",
-    "Sistema": "系统",
-    "Tariffa energetica": "电价",
-    "Firmware": "固件",
-    "Software": "软件",
-    "Integrazione": "集成",
-    "Diagnostica intelligente": "智能诊断",
-    "Informazioni DAZE": "DAZE 信息",
-    "Preferenze pannello": "面板偏好设置",
-    "Grafico live": "实时图表",
-    "Statistiche sessione": "充电会话统计",
-    "Tema": "主题",
-    "Attivo": "已启用",
-    "Disattivato": "已禁用",
-    "Attive": "已启用",
-    "Disattivate": "已禁用",
-    "Attiva": "已启用",
-    "Disattivata": "已禁用",
-    "Modifica queste preferenze da Impostazioni → Dispositivi e servizi → DAZE Dashboard → Configura. Nessun YAML richiesto.": "可在 设置 → 设备与服务 → Daze Home → 配置 中修改这些偏好，无需 YAML。",
-    "Controllo ricarica": "充电控制",
-    "Avvia ricarica": "开始充电",
-    "Riprendi ricarica": "恢复充电",
-    "Ferma ricarica": "停止充电",
-    "Comando inviato": "指令已发送",
-    "Comando non disponibile": "指令不可用",
-    "Invio…": "发送中…",
-    "Durata sessione": "会话时长",
-    "Inizio sessione": "开始时间",
-    "Comando disponibile": "可用指令",
-    "ID sessione": "会话 ID",
-    "Utente sessione": "会话用户",
-    "Sessione attiva": "当前充电中",
-    "Sessione corrente / ultima lettura": "当前会话 / 最新读数",
-    "Dato nativo daze": "daze 原生数据",
-    "Tempo live": "实时计时",
-    "Media live": "实时平均值",
-    "Media campioni del pannello": "面板采样平均值",
-    "Potenza live": "实时功率",
-    "Elettrico": "电气参数",
-    "Stato EVSE": "EVSE 状态",
-    "Stato operativo della presa": "插座运行状态",
-    "Ultimi 5 minuti · campione ogni 5 s": "最近 5 分钟 · 每 5 秒采样一次",
-    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "未检测到兼容的 Daze 实体，请先安装并配置 Daze 集成。"
+    "overview": "概览",
+    "history": "历史记录",
+    "diagnostics": "诊断",
+    "info": "信息",
+    "subtitle": "充电中心",
+    "live_power": "实时功率",
+    "live_power_desc": "来自 Home Assistant 的实时数据",
+    "status_charging": "充电中",
+    "status_paused": "已暂停",
+    "status_connected": "车辆已连接",
+    "status_standby": "待机中",
+    "status_error": "故障",
+    "status_unavailable": "不可用",
+    "status_completed": "已完成",
+    "status_active": "进行中",
+    "fleet_overview": "充电桩总览",
+    "chargers": "充电桩",
+    "all_chargers": "全部充电桩",
+    "total_power": "总功率",
+    "active_chargers": "运行中",
+    "session_total": "当前电量",
+    "tariff": "电价",
+    "select_charger": "当前选择",
+    "show_fleet": "显示全部",
+    "power": "功率",
+    "of_limit": "上限占比",
+    "session_energy": "本次电量",
+    "duration": "时长",
+    "estimated_cost": "预估费用",
+    "charge_power": "充电功率",
+    "grid_load": "电表负载",
+    "charge_limit": "充电上限",
+    "system_error": "系统故障",
+    "no_error": "无故障",
+    "phases": "相位",
+    "current": "电流",
+    "voltage": "电压",
+    "grid_current": "电网电流",
+    "last_5m": "最近 5 分钟",
+    "charge_control": "充电控制",
+    "start_charge": "开始",
+    "resume_charge": "继续",
+    "stop_charge": "停止",
+    "command_sent": "指令已发送",
+    "command_unavailable": "指令不可用",
+    "sending": "发送中…",
+    "socket_status": "插座运行状态",
+    "history_title": "充电历史",
+    "history_subtitle": "自动读取自 Home Assistant Recorder",
+    "history_live_only": "仅显示当前会话（Recorder 未启用）",
+    "history_search": "搜索用户或会话 ID…",
+    "history_empty": "该时间段内无充电记录。",
+    "history_loading": "正在加载历史…",
+    "days_7": "7 天",
+    "days_30": "30 天",
+    "days_90": "90 天",
+    "sessions_count": "次数",
+    "total_energy": "总电量",
+    "total_cost": "总费用",
+    "avg_duration": "平均时长",
+    "col_date": "日期",
+    "col_charger": "充电桩",
+    "col_user": "用户",
+    "col_duration": "时长",
+    "col_energy": "电量",
+    "col_cost": "预估费用",
+    "col_status": "状态",
+    "refresh": "刷新",
+    "unknown_user": "本地 / 未识别",
+    "diagnostics_title": "智能诊断",
+    "case_temp": "外壳温度",
+    "board_temp": "主板温度",
+    "fan": "风扇",
+    "wifi": "Wi-Fi",
+    "system": "系统",
+    "session_id": "会话 ID",
+    "session_start": "开始时间",
+    "session_user": "会话用户",
+    "connected": "已连接",
+    "available": "可用",
+    "ok": "正常",
+    "warning": "警告",
+    "critical": "严重",
+    "eco_mode": "节能模式",
+    "dlm": "动态负载均衡",
+    "solar": "光伏协同",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "info_title": "Daze Home 信息",
+    "firmware": "固件版本",
+    "software": "软件版本",
+    "integration": "集成标识",
+    "preferences_title": "面板偏好",
+    "live_chart": "实时图表",
+    "session_stats": "会话统计",
+    "theme": "主题",
+    "preferences_note": "可在 设置 → 设备与服务 → Daze Home → 配置 中修改这些偏好，无需 YAML。",
+    "no_entities": "未检测到 Daze Home 充电桩，请先在 设置 → 设备与服务 中配置账户。",
+    "connecting": "正在连接 Daze Home…"
   },
   "ja": {
-    "Panoramica": "概要",
-    "Diagnostica": "診断",
-    "Informazioni": "情報",
-    "Energia in tempo reale": "リアルタイム電力",
-    "Wallbox DAZE · aggiornamento live da Home Assistant": "DAZE 充電器 · Home Assistant からライブ更新",
-    "Wallbox · Charge Center": "充電器 · チャージセンター",
-    "Energia sessione": "セッション電力量",
-    "Durata": "経過時間",
-    "Costo stimato": "推定料金",
-    "Potenza": "電力",
-    "del limite": "上限比",
-    "Ricarica attiva": "充電中",
-    "Auto collegata": "車両接続済み",
-    "Non disponibile": "利用不可",
-    "Disponibile": "利用可能",
-    "In attesa": "待機中",
-    "In carica": "充電中",
-    "Carica completata": "充電完了",
-    "Errore": "エラー",
-    "Nessun errore": "エラーなし",
-    "Attenzione": "警告",
-    "Connesso": "接続済み",
-    "Critica": "危険",
-    "Elevata": "高温",
-    "Potenza ricarica": "充電出力",
-    "Carico contatore": "契約負荷",
-    "Limite ricarica": "充電上限",
-    "Errore sistema": "システムエラー",
-    "Temperatura case": "筐体温度",
-    "Temperatura scheda": "基板温度",
-    "Ventola": "ファン",
-    "Wi-Fi": "Wi-Fi",
-    "Sistema": "システム",
-    "Tariffa energetica": "電気料金単価",
-    "Firmware": "ファームウェア",
-    "Software": "ソフトウェア",
-    "Integrazione": "統合",
-    "Diagnostica intelligente": "スマート診断",
-    "Informazioni DAZE": "DAZE 情報",
-    "Preferenze pannello": "パネル設定",
-    "Grafico live": "ライブグラフ",
-    "Statistiche sessione": "セッション統計",
-    "Tema": "テーマ",
-    "Attivo": "有効",
-    "Disattivato": "無効",
-    "Attive": "有効",
-    "Disattivate": "無効",
-    "Attiva": "有効",
-    "Disattivata": "無効",
-    "Modifica queste preferenze da Impostazioni → Dispositivi e servizi → DAZE Dashboard → Configura. Nessun YAML richiesto.": "これらの設定は「設定 → デバイスとサービス → Daze Home → 設定」から YAML なしで変更できます。",
-    "Controllo ricarica": "充電コントロール",
-    "Avvia ricarica": "充電開始",
-    "Riprendi ricarica": "充電再開",
-    "Ferma ricarica": "充電停止",
-    "Comando inviato": "コマンドを送信しました",
-    "Comando non disponibile": "コマンド利用不可",
-    "Invio…": "送信中…",
-    "Durata sessione": "充電時間",
-    "Inizio sessione": "開始時刻",
-    "Comando disponibile": "利用可能なコマンド",
-    "ID sessione": "セッション ID",
-    "Utente sessione": "ユーザー",
-    "Sessione attiva": "充電中",
-    "Sessione corrente / ultima lettura": "現在のセッション / 最新値",
-    "Dato nativo daze": "daze ネイティブデータ",
-    "Tempo live": "ライブ計測",
-    "Media live": "ライブ平均",
-    "Media campioni del pannello": "パネルサンプルの平均",
-    "Potenza live": "ライブ出力",
-    "Elettrico": "電気パラメータ",
-    "Stato EVSE": "EVSE 状態",
-    "Stato operativo della presa": "ソケットの動作状態",
-    "Ultimi 5 minuti · campione ogni 5 s": "直近 5 分間 · 5 秒ごとにサンプリング",
-    "Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.": "互換性のある Daze エンティティが見つかりません。先に Daze 統合を設定してください。"
+    "overview": "概要",
+    "history": "履歴",
+    "diagnostics": "診断",
+    "info": "情報",
+    "subtitle": "充電センター",
+    "live_power": "リアルタイム電力",
+    "live_power_desc": "Home Assistant からのライブデータ",
+    "status_charging": "充電中",
+    "status_paused": "一時停止",
+    "status_connected": "車両接続済み",
+    "status_standby": "待機中",
+    "status_error": "エラー",
+    "status_unavailable": "利用不可",
+    "status_completed": "完了",
+    "status_active": "進行中",
+    "fleet_overview": "充電器一覧",
+    "chargers": "充電器",
+    "all_chargers": "すべての充電器",
+    "total_power": "合計電力",
+    "active_chargers": "稼働中",
+    "session_total": "現在の電力量",
+    "tariff": "電気料金単価",
+    "select_charger": "選択中の充電器",
+    "show_fleet": "一覧を表示",
+    "power": "電力",
+    "of_limit": "上限比",
+    "session_energy": "セッション電力量",
+    "duration": "時間",
+    "estimated_cost": "推定コスト",
+    "charge_power": "充電電力",
+    "grid_load": "分電盤負荷",
+    "charge_limit": "充電上限",
+    "system_error": "システムエラー",
+    "no_error": "エラーなし",
+    "phases": "相",
+    "current": "電流",
+    "voltage": "電圧",
+    "grid_current": "系統電流",
+    "last_5m": "直近 5 分間",
+    "charge_control": "充電コントロール",
+    "start_charge": "開始",
+    "resume_charge": "再開",
+    "stop_charge": "停止",
+    "command_sent": "コマンドを送信しました",
+    "command_unavailable": "コマンドを利用できません",
+    "sending": "送信中…",
+    "socket_status": "ソケット稼働状態",
+    "history_title": "充電履歴",
+    "history_subtitle": "Home Assistant Recorder から自動取得",
+    "history_live_only": "現在のセッションのみ表示（Recorder 無効）",
+    "history_search": "ユーザーまたはセッション ID を検索…",
+    "history_empty": "この期間のセッション履歴はありません。",
+    "history_loading": "履歴を読み込み中…",
+    "days_7": "7 日",
+    "days_30": "30 日",
+    "days_90": "90 日",
+    "sessions_count": "回数",
+    "total_energy": "合計電力量",
+    "total_cost": "合計コスト",
+    "avg_duration": "平均時間",
+    "col_date": "日時",
+    "col_charger": "充電器",
+    "col_user": "ユーザー",
+    "col_duration": "時間",
+    "col_energy": "電力量",
+    "col_cost": "推定コスト",
+    "col_status": "状態",
+    "refresh": "更新",
+    "unknown_user": "ローカル / 未識別",
+    "diagnostics_title": "スマート診断",
+    "case_temp": "筐体温度",
+    "board_temp": "基板温度",
+    "fan": "ファン",
+    "wifi": "Wi-Fi",
+    "system": "システム",
+    "session_id": "セッション ID",
+    "session_start": "開始時刻",
+    "session_user": "ユーザー",
+    "connected": "接続済み",
+    "available": "利用可能",
+    "ok": "正常",
+    "warning": "注意",
+    "critical": "重大",
+    "eco_mode": "エコモード",
+    "dlm": "動的負荷制御",
+    "solar": "太陽光連携",
+    "enabled": "有効",
+    "disabled": "無効",
+    "info_title": "Daze Home 情報",
+    "firmware": "ファームウェア",
+    "software": "ソフトウェア",
+    "integration": "インテグレーション",
+    "preferences_title": "パネル設定",
+    "live_chart": "ライブグラフ",
+    "session_stats": "セッション統計",
+    "theme": "テーマ",
+    "preferences_note": "これらの設定は「設定 → デバイスとサービス → Daze Home → 設定」から YAML なしで変更できます。",
+    "no_entities": "Daze Home の充電器が検出されませんでした。先に「設定 → デバイスとサービス」で設定してください。",
+    "connecting": "Daze Home に接続中…"
   }
 };
+const DAZE_HOME_LANG_KEY = "daze-home-language";
+const DAZE_HOME_LANGS = [
+  { code: "fr", short: "FR", locale: "fr-FR" },
+  { code: "en", short: "EN", locale: "en-GB" },
+  { code: "it", short: "IT", locale: "it-IT" },
+  { code: "es", short: "ES", locale: "es-ES" },
+  { code: "zh", short: "中文", locale: "zh-CN" },
+  { code: "ja", short: "日本語", locale: "ja-JP" },
+];
 
-class DazeDashboardPanel extends HTMLElement {
+const DAZE_HOME_SVG_FALLBACK =
+  "<svg viewBox='0 0 64 64' fill='none' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'>" +
+  "<rect width='64' height='64' rx='14' fill='#1A3DA8'/>" +
+  "<path d='M16 14h19c11 0 17 7 17 18s-6 18-17 18H16v-8h18c6 0 10-4 10-10s-4-10-10-10H16v-8zm0 14h14c2.2 0 4 1.8 4 4s-1.8 4-4 4H16v-8z' fill='#fff'/>" +
+  "</svg>";
+
+class DazeHomePanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
-    this._hass = undefined;
-    this._data = undefined;
-    this._unsubscribe = undefined;
-    this._connecting = false;
-    this._activeView = "overview";
-    this._chargingStartedAt = null;
-    this._lastCharging = false;
-    this._samples = [];
-    this._lastSampleAt = 0;
-    this._language = localStorage.getItem("daze-home-language") || "auto";
-
-    this._timer = setInterval(() => {
-      if (this._data) {
-        this._samplePower();
-        if (this._chargingStartedAt) this._render();
-      }
-    }, 1000);
+    this._hass = null;
+    this._panel = null;
+    this._unsub = null;
+    this._subscribing = false;
+    this._data = null;
+    this._tab = "overview";
+    this._selectedChargerId = null;
+    this._historyDays = 30;
+    this._historyFilter = "all";
+    this._historySearch = "";
+    this._historySessions = [];
+    this._historySource = "recorder";
+    this._historyLoading = false;
+    this._historyLoadedOnce = false;
+    this._samples = new Map();
+    this._busyAction = null;
+    this._toast = null;
+    this._toastTimer = null;
+    this._sampleTimer = null;
+    this._langOverride = this._readSavedLang();
+    this._themeOverride = null;
   }
 
-  set hass(hass) {
-    this._hass = hass;
-    this._ensureSubscription();
+  connectedCallback() {
+    this._startSampling();
+    this._ensureSubscribed();
     this._render();
   }
 
-  set panel(panel) { this._panel = panel; }
-  set narrow(narrow) { this._narrow = narrow; }
-  set route(route) { this._route = route; }
-
   disconnectedCallback() {
-    if (this._unsubscribe) {
-      this._unsubscribe();
-      this._unsubscribe = undefined;
+    if (typeof this._unsub === "function") {
+      this._unsub();
+      this._unsub = null;
     }
-    if (this._timer) {
-      clearInterval(this._timer);
-      this._timer = undefined;
+    if (this._sampleTimer) {
+      clearInterval(this._sampleTimer);
+      this._sampleTimer = null;
+    }
+    if (this._toastTimer) {
+      clearTimeout(this._toastTimer);
+      this._toastTimer = null;
     }
   }
 
-  async _ensureSubscription() {
-    if (!this._hass || this._unsubscribe || this._connecting) return;
-    this._connecting = true;
+  set hass(hass) {
+    const prevConn = this._hass?.connection;
+    this._hass = hass;
+    if (prevConn !== hass?.connection) {
+      if (typeof this._unsub === "function") {
+        this._unsub();
+        this._unsub = null;
+      }
+      this._ensureSubscribed();
+    } else if (this.isConnected && !this._data) {
+      this._render();
+    }
+  }
 
+  set panel(panel) {
+    this._panel = panel;
+    if (this.isConnected) {
+      this._render();
+    }
+  }
+
+  _readSavedLang() {
     try {
-      this._unsubscribe = await this._hass.connection.subscribeMessage(
-        (event) => {
-          this._data = event;
+      const saved = localStorage.getItem(DAZE_HOME_LANG_KEY);
+      return saved && DAZE_HOME_I18N[saved] ? saved : null;
+    } catch {
+      return null;
+    }
+  }
 
-          const charging = this._isCharging();
-          if (charging && !this._lastCharging) {
-            this._chargingStartedAt = Date.now();
-          } else if (!charging) {
-            this._chargingStartedAt = null;
-          }
-          this._lastCharging = charging;
+  _saveLang(code) {
+    this._langOverride = code;
+    try {
+      localStorage.setItem(DAZE_HOME_LANG_KEY, code);
+    } catch {
+      // ignore storage restrictions
+    }
+    this._render();
+  }
 
-          this._samplePower(true);
+  _currentLang() {
+    if (this._langOverride && DAZE_HOME_I18N[this._langOverride]) {
+      return this._langOverride;
+    }
+    const optLang = this._data?.options?.language;
+    if (optLang && optLang !== "auto" && DAZE_HOME_I18N[optLang]) {
+      return optLang;
+    }
+    const haLang = String(this._hass?.locale?.language || this._hass?.language || "fr")
+      .toLowerCase()
+      .slice(0, 2);
+    return DAZE_HOME_I18N[haLang] ? haLang : "en";
+  }
+
+  _locale() {
+    const lang = this._currentLang();
+    return DAZE_HOME_LANGS.find((l) => l.code === lang)?.locale || "fr-FR";
+  }
+
+  _tr(key) {
+    const lang = this._currentLang();
+    return DAZE_HOME_I18N[lang]?.[key] || DAZE_HOME_I18N.en?.[key] || key;
+  }
+
+  _isDark() {
+    if (this._themeOverride === "dark") return true;
+    if (this._themeOverride === "light") return false;
+    const optTheme = this._data?.options?.theme;
+    if (optTheme === "dark") return true;
+    if (optTheme === "light") return false;
+    return Boolean(this._hass?.themes?.darkMode);
+  }
+
+  _esc(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  _num(raw) {
+    if (raw === null || raw === undefined || raw === "") return null;
+    const val = Number(raw);
+    return Number.isFinite(val) ? val : null;
+  }
+
+  _val(charger, key) {
+    return charger?.values?.[key]?.state ?? null;
+  }
+
+  _isOn(charger, key) {
+    const v = String(this._val(charger, key) ?? "").toLowerCase();
+    return v === "on" || v === "true" || v === "1";
+  }
+
+  _powerKw(charger) {
+    const entry = charger?.values?.power;
+    const v = this._num(entry?.state);
+    if (v === null) return 0;
+    const unit = String(entry?.unit || "kW").toLowerCase();
+    return unit === "w" ? v / 1000 : v;
+  }
+
+  _limitKw(charger) {
+    const amp = this._num(this._val(charger, "max_charging_current"));
+    const v1 = this._num(this._val(charger, "voltage_l1")) || 230;
+    const v2 = this._num(this._val(charger, "voltage_l2")) || 0;
+    const v3 = this._num(this._val(charger, "voltage_l3")) || 0;
+    const phases = (v2 > 50 ? 1 : 0) + (v3 > 50 ? 1 : 0) + 1;
+    if (amp !== null && amp > 0) {
+      return (amp * v1 * phases) / 1000;
+    }
+    return 7.4;
+  }
+
+  _gridKw(charger) {
+    const v1 = this._num(this._val(charger, "voltage_l1")) || 230;
+    const c1 = this._num(this._val(charger, "grid_current_l1")) || 0;
+    const c2 = this._num(this._val(charger, "grid_current_l2")) || 0;
+    const c3 = this._num(this._val(charger, "grid_current_l3")) || 0;
+    return ((c1 + c2 + c3) * v1) / 1000;
+  }
+
+  _sessionKwh(charger) {
+    const entry = charger?.values?.session_energy || charger?.values?.session_energy_remote;
+    const v = this._num(entry?.state);
+    if (v === null) return 0;
+    const unit = String(entry?.unit || "kWh").toLowerCase();
+    return unit === "wh" ? v / 1000 : v;
+  }
+
+  _tariff(charger) {
+    const entry = charger?.values?.tariff;
+    return {
+      price: this._num(entry?.state),
+      symbol: entry?.currency_symbol || "€",
+    };
+  }
+
+  _fmt(val, decimals = 2) {
+    if (val === null || val === undefined || !Number.isFinite(val)) return "—";
+    return val.toLocaleString(this._locale(), {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+  }
+
+  _fmtDuration(minutes) {
+    const total = this._num(minutes);
+    if (total === null || total <= 0) return "—";
+    const rounded = Math.round(total);
+    const h = Math.floor(rounded / 60);
+    const m = rounded % 60;
+    return h > 0 ? `${h} h ${String(m).padStart(2, "0")} min` : `${m} min`;
+  }
+
+  _statusInfo(charger) {
+    const raw = String(this._val(charger, "evse_state") || this._val(charger, "status") || "").toLowerCase();
+    const errCode = String(this._val(charger, "system_error") || "none").toLowerCase();
+    const hasErr =
+      errCode !== "none" &&
+      errCode !== "0" &&
+      errCode !== "unknown" &&
+      errCode !== "unavailable" &&
+      errCode !== "";
+    if (hasErr || raw.includes("error")) {
+      return { key: "error", label: this._tr("status_error"), tone: "danger" };
+    }
+    if (raw === "charging" || this._isOn(charger, "charging") || this._powerKw(charger) > 0.2) {
+      return { key: "charging", label: this._tr("status_charging"), tone: "accent" };
+    }
+    if (raw.includes("pause") || this._isOn(charger, "paused")) {
+      return { key: "paused", label: this._tr("status_paused"), tone: "warn" };
+    }
+    if (raw.includes("connected") || raw.includes("preparing") || raw.includes("authorized") || raw.includes("wait")) {
+      return { key: "connected", label: this._tr("status_connected"), tone: "info" };
+    }
+    if (raw === "unavailable" || raw === "unknown" || raw === "") {
+      return { key: "unavailable", label: this._tr("status_unavailable"), tone: "muted" };
+    }
+    return { key: "standby", label: this._tr("status_standby"), tone: "muted" };
+  }
+
+  _chargers() {
+    const list = this._data?.chargers;
+    if (Array.isArray(list) && list.length > 0) return list;
+    if (this._data?.values && Object.keys(this._data.values).length > 0) {
+      return [
+        {
+          id: "primary",
+          name: "Dazebox Home",
+          model: "Dazebox Home",
+          values: this._data.values,
+        },
+      ];
+    }
+    return [];
+  }
+
+  _activeCharger(chargers) {
+    if (!chargers.length) return null;
+    const found = chargers.find((c) => c.id === this._selectedChargerId);
+    if (found) return found;
+    this._selectedChargerId = chargers[0].id;
+    return chargers[0];
+  }
+
+  _startSampling() {
+    if (this._sampleTimer) return;
+    this._sampleTimer = setInterval(() => {
+      this._recordSamples();
+      if (this._tab === "overview" && this._data) {
+        this._render();
+      }
+    }, 5000);
+  }
+
+  _recordSamples() {
+    const now = Date.now();
+    for (const c of this._chargers()) {
+      const list = this._samples.get(c.id) || [];
+      list.push({ ts: now, kw: this._powerKw(c) });
+      const cutoff = now - 5 * 60 * 1000;
+      const trimmed = list.filter((p) => p.ts >= cutoff).slice(-60);
+      this._samples.set(c.id, trimmed);
+    }
+  }
+
+  async _ensureSubscribed() {
+    if (!this._hass?.connection || this._subscribing || this._unsub) return;
+    this._subscribing = true;
+    try {
+      this._unsub = await this._hass.connection.subscribeMessage(
+        (payload) => {
+          this._data = payload;
+          this._recordSamples();
           this._render();
+          if (this._tab === "history" && !this._historyLoadedOnce) {
+            this._loadHistory();
+          }
         },
         { type: "daze_home/dashboard_subscribe" }
       );
     } catch (err) {
-      console.error("DAZE Dashboard subscription failed", err);
-      this._data = { available: false, error: String(err), values: {}, options: {} };
-      this._render();
+      console.error("Daze Home subscription failed", err);
     } finally {
-      this._connecting = false;
+      this._subscribing = false;
     }
   }
 
-
-  _resolvedLanguage() {
-    const supported = ["fr", "en", "it", "es", "zh", "ja"];
-    if (supported.includes(this._language)) return this._language;
-    const configured = this._data?.options?.language;
-    if (configured && configured !== "auto" && supported.includes(configured)) return configured;
-    const raw = String(this._hass?.locale?.language || this._hass?.language || navigator.language || "en").toLowerCase();
-    if (raw.startsWith("fr")) return "fr";
-    if (raw.startsWith("it")) return "it";
-    if (raw.startsWith("es")) return "es";
-    if (raw.startsWith("zh")) return "zh";
-    if (raw.startsWith("ja")) return "ja";
-    return "en";
-  }
-
-  _locale() {
-    const locales = { fr: "fr-FR", en: "en-GB", it: "it-IT", es: "es-ES", zh: "zh-CN", ja: "ja-JP" };
-    return locales[this._resolvedLanguage()] || "en-GB";
-  }
-
-  _tr(text) {
-    const lang = this._resolvedLanguage();
-    return DAZE_DASHBOARD_I18N[lang]?.[text] || DAZE_DASHBOARD_I18N.en?.[text] || text;
-  }
-
-  _setLanguage(language) {
-    this._language = ["auto", "fr", "en", "it", "es", "zh", "ja"].includes(language) ? language : "auto";
-    localStorage.setItem("daze-home-language", this._language);
+  async _sendAction(chargerId, action) {
+    if (!this._hass?.callWS || this._busyAction) return;
+    this._busyAction = `${chargerId}:${action}`;
     this._render();
+    try {
+      await this._hass.callWS({
+        type: "daze_home/dashboard_action",
+        charger_id: chargerId,
+        action,
+      });
+      this._showToast(this._tr("command_sent"), "ok");
+    } catch (err) {
+      console.error("Daze Home charge action failed", err);
+      this._showToast(this._tr("command_unavailable"), "danger");
+    } finally {
+      this._busyAction = null;
+      this._render();
+    }
   }
 
-  _languageSelector() {
-    const opts = [
-      ["auto", "Auto"],
-      ["fr", "FR"],
-      ["en", "EN"],
-      ["it", "IT"],
-      ["es", "ES"],
-      ["zh", "中文"],
-      ["ja", "日本語"],
-    ];
+  async _loadHistory() {
+    if (!this._hass?.callWS) return;
+    this._historyLoading = true;
+    this._render();
+    try {
+      const res = await this._hass.callWS({
+        type: "daze_home/dashboard_history",
+        charger_id: this._historyFilter,
+        days: this._historyDays,
+      });
+      this._historySessions = Array.isArray(res?.sessions) ? res.sessions : [];
+      this._historySource = res?.source || "recorder";
+      this._historyLoadedOnce = true;
+    } catch (err) {
+      console.error("Daze Home history load failed", err);
+      this._historySessions = [];
+    } finally {
+      this._historyLoading = false;
+      this._render();
+    }
+  }
+
+  _showToast(msg, tone) {
+    this._toast = { msg, tone };
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      this._toast = null;
+      this._render();
+    }, 2600);
+  }
+
+  _version() {
+    return this._panel?.config?.version || this._data?.version || "1.1.0";
+  }
+
+  _renderSparkline(charger) {
+    const raw = this._samples.get(charger.id) || [];
+    const maxKw = Math.max(this._limitKw(charger), 3.7, ...raw.map((p) => p.kw));
+    const width = 460;
+    const height = 108;
+    const pad = 10;
+    const pts =
+      raw.length >= 2
+        ? raw
+        : [
+            { ts: Date.now() - 5000, kw: this._powerKw(charger) },
+            { ts: Date.now(), kw: this._powerKw(charger) },
+          ];
+    const coords = pts.map((p, i) => {
+      const x = pad + (i / (pts.length - 1)) * (width - pad * 2);
+      const y = height - pad - (Math.min(p.kw, maxKw) / maxKw) * (height - pad * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const areaCoords = `${pad},${height - pad} ${coords.join(" ")} ${width - pad},${height - pad}`;
     return `
-      <div class="language-selector" aria-label="Language">
-        ${opts.map(([code, label]) => `<button class="${this._language === code ? "active" : ""}" data-language="${code}">${label}</button>`).join("")}
+      <svg class="sparkline" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="dzGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="var(--border)" stroke-width="1"/>
+        <polygon points="${areaCoords}" fill="url(#dzGrad)"/>
+        <polyline points="${coords.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    `;
+  }
+
+  _renderGauge(powerKw, limitKw) {
+    const ratio = limitKw > 0 ? Math.max(0, Math.min(1, powerKw / limitKw)) : 0;
+    const r = 58;
+    const circ = 2 * Math.PI * r;
+    const arc = circ * 0.75;
+    const dash = arc * ratio;
+    const pct = Math.round(ratio * 100);
+    return `
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 150 150" class="gauge-svg" aria-hidden="true">
+          <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--track)" stroke-width="11"
+            stroke-linecap="round" stroke-dasharray="${arc} ${circ}" transform="rotate(135 75 75)"/>
+          <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--accent)" stroke-width="11"
+            stroke-linecap="round" stroke-dasharray="${dash} ${circ}" transform="rotate(135 75 75)"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-val">${this._fmt(powerKw, 2)}</div>
+          <div class="gauge-unit">kW · ${pct}%</div>
+        </div>
       </div>
     `;
   }
 
-  _dashboardVersion() {
-    return this._panel?.config?.version || "—";
-  }
+  _renderFleetCards(chargers, activeId) {
+    const totalPower = chargers.reduce((acc, c) => acc + this._powerKw(c), 0);
+    const activeCount = chargers.filter((c) => this._statusInfo(c).key === "charging").length;
+    const totalEnergy = chargers.reduce((acc, c) => acc + this._sessionKwh(c), 0);
+    const refTariff = this._tariff(chargers[0]);
 
-  _options() {
-    return {
-      show_chart: this._data?.options?.show_chart !== false,
-      show_diagnostics: this._data?.options?.show_diagnostics !== false,
-      show_session_stats: this._data?.options?.show_session_stats !== false,
-      theme: this._data?.options?.theme || "auto",
-    };
-  }
+    const summaryBar =
+      chargers.length > 1
+        ? `
+      <div class="fleet-summary">
+        <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("total_power"))}</span><span class="kpi-val">${this._fmt(totalPower, 2)} <small>kW</small></span></div>
+        <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("active_chargers"))}</span><span class="kpi-val">${activeCount} <small>/ ${chargers.length}</small></span></div>
+        <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("session_total"))}</span><span class="kpi-val">${this._fmt(totalEnergy, 2)} <small>kWh</small></span></div>
+        <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("tariff"))}</span><span class="kpi-val">${refTariff.price !== null ? this._fmt(refTariff.price, 3) : "—"} <small>${this._esc(refTariff.symbol)}/kWh</small></span></div>
+      </div>`
+        : "";
 
-  _item(key) { return this._data?.values?.[key]; }
+    const cards = chargers
+      .map((c) => {
+        const st = this._statusInfo(c);
+        const kw = this._powerKw(c);
+        const lim = this._limitKw(c);
+        const pct = lim > 0 ? Math.min(100, Math.round((kw / lim) * 100)) : 0;
+        const kwh = this._sessionKwh(c);
+        const selected = c.id === activeId;
+        const availCmd = String(this._val(c, "available_charge_command") ?? "");
+        const canResume = st.key === "paused" || availCmd === "3";
+        const busyPrefix = `${c.id}:`;
+        const isBusy = Boolean(this._busyAction && this._busyAction.startsWith(busyPrefix));
+        return `
+        <article class="charger-card ${selected ? "selected" : ""}" data-select-charger="${this._esc(c.id)}">
+          <div class="cc-top">
+            <div class="min-w">
+              <div class="cc-name">${this._esc(c.name)}</div>
+              <div class="cc-meta">${this._esc(c.model || "Dazebox Home")} · <span class="tone-${st.tone}">${this._esc(st.label)}</span></div>
+            </div>
+            <div class="cc-power">${this._fmt(kw, 2)} <small>kW</small></div>
+          </div>
+          <div class="bar"><div class="bar-fill tone-bg-${st.tone}" style="transform:scaleX(${pct / 100})"></div></div>
+          <div class="cc-bottom">
+            <span class="cc-stat">${this._fmt(kwh, 2)} kWh · ${pct}%</span>
+            <div class="cc-actions">
+              <button type="button" class="btn btn-primary btn-xs" data-action="${canResume ? "resume" : "start"}" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
+                ${this._esc(canResume ? this._tr("resume_charge") : this._tr("start_charge"))}
+              </button>
+              <button type="button" class="btn btn-ghost btn-xs" data-action="stop" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
+                ${this._esc(this._tr("stop_charge"))}
+              </button>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join("");
 
-  _state(key, fallback = "—") {
-    const item = this._item(key);
-    if (!item || item.available === false) return fallback;
-
-    const value = item.state;
-    if (
-      value === undefined ||
-      value === null ||
-      ["unknown", "unavailable", "none", ""].includes(String(value).toLowerCase())
-    ) return fallback;
-
-    return value;
-  }
-
-  _hasValue(key) {
-    return this._state(key, null) !== null;
-  }
-
-  _number(key, decimals = 1, suffix = "") {
-    const raw = this._state(key, null);
-    if (raw === null) return "—";
-
-    const n = Number(raw);
-    if (!Number.isFinite(n)) return `${raw}${suffix}`;
-
-    return `${n.toLocaleString(this._locale(), {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    })}${suffix}`;
-  }
-
-  _watts() {
-    const n = Number(this._state("power", "NaN"));
-    return Number.isFinite(n) ? n : NaN;
-  }
-
-  _power() {
-    const watts = this._watts();
-    if (!Number.isFinite(watts)) return "—";
-    return (watts / 1000).toLocaleString(this._locale(), {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  }
-
-  _valueUnit(value, unit) {
-    if (value === "—" || value === null || value === undefined) return "—";
-    return `<span class="value-number">${value}</span><span class="value-unit">${unit}</span>`;
-  }
-
-  _chargingPowerHtml() {
-    return this._valueUnit(this._power(), "kW");
-  }
-
-  _sessionEnergyHtml() {
-    const raw = this._state("session_energy", null);
-    if (raw === null) return "—";
-    const n = Number(raw);
-    if (!Number.isFinite(n)) return `${raw}`;
-    const value = n.toLocaleString(this._locale(), {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-    return this._valueUnit(value, "kWh");
-  }
-
-  _powerFromCurrent(currentKey) {
-    const current = Number(this._state(currentKey, "NaN"));
-    const voltage = Number(this._state("voltage_l1", "NaN"));
-    if (!Number.isFinite(current) || !Number.isFinite(voltage)) return "—";
-    return ((current * voltage) / 1000).toLocaleString(this._locale(), {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-  }
-
-  _limitPowerHtml() {
-    return this._valueUnit(this._powerFromCurrent("max_charging_current"), "kW");
-  }
-
-  _gridPowerHtml() {
-    return this._valueUnit(this._powerFromCurrent("grid_current_l1"), "kW");
-  }
-
-  _isCharging() {
-    const watts = this._watts();
-    return Number.isFinite(watts) && watts > 300;
-  }
-
-  _samplePower(force = false) {
-    const now = Date.now();
-    if (!force && now - this._lastSampleAt < 5000) return;
-
-    const watts = this._watts();
-    if (!Number.isFinite(watts)) return;
-
-    this._lastSampleAt = now;
-    this._samples.push({ t: now, kw: watts / 1000 });
-
-    const cutoff = now - 5 * 60 * 1000;
-    this._samples = this._samples.filter((sample) => sample.t >= cutoff);
-    if (this._samples.length > 61) this._samples = this._samples.slice(-61);
-  }
-
-  _humanStatus(value) {
-    if (!value || value === "—") return this._tr("Non disponibile");
-    const s = String(value).trim();
-    const l = s.toLowerCase();
-
-    if (["standby", "idle", "waiting", "in attesa"].includes(l)) return this._tr("In attesa");
-    if (l.includes("charg")) return this._tr("In carica");
-    if (l.includes("connected") || l.includes("colleg")) return this._tr("Auto collegata");
-    if (l.includes("complete") || l.includes("terminat") || l.includes("finished")) return this._tr("Carica completata");
-    if (l.includes("fault") || l.includes("error") || l.includes("errore")) return this._tr("Errore");
-
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  }
-
-  _statusTone() {
-    if (this._isCharging()) return "charging";
-    const evse = String(this._state("evse_state", "")).toLowerCase();
-    if (!evse) return "offline";
-    if (evse.includes("standby") || evse.includes("idle") || evse.includes("attesa")) return "idle";
-    if (evse.includes("fault") || evse.includes("error")) return "offline";
-    return "connected";
-  }
-
-  _statusAccent() {
-    const tone = this._statusTone();
-    if (tone === "charging") return "#f59e0b";
-    if (tone === "connected") return "#3b82f6";
-    if (tone === "offline") return "#ef4444";
-    return "#64748b";
-  }
-
-  _chargingPulseClass() {
-    return this._isCharging() ? "is-charging" : "";
-  }
-
-  _statusIcon() {
-    const tone = this._statusTone();
-    if (tone === "charging") return "mdi:ev-station";
-    if (tone === "connected") return "mdi:ev-plug-type2";
-    if (tone === "offline") return "mdi:alert-circle-outline";
-    return "mdi:power-plug-outline";
-  }
-
-  _statusLabel() {
-    const tone = this._statusTone();
-    if (tone === "charging") return this._tr("Ricarica attiva");
-    if (tone === "connected") return this._tr("Auto collegata");
-    if (tone === "offline") return this._tr("Non disponibile");
-    return this._tr("In attesa");
-  }
-
-  _heroProgress() {
-    const pct = this._powerPercent();
-    return Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0;
-  }
-
-  _errorInfo() {
-    const raw = this._state("system_error", "—");
-    const l = String(raw).toLowerCase();
-
-    if (raw === "—") return { text: this._tr("Non disponibile"), tone: "neutral" };
-    if (l.includes("none") || l.includes("nessun") || l.includes("no error") || l === "ok") {
-      return { text: this._tr("Nessun errore"), tone: "ok" };
-    }
-    return { text: raw, tone: "bad" };
-  }
-
-  _wifiText() {
-    return this._state("wifi_ssid", null) === null ? this._tr("Non disponibile") : this._tr("Connesso");
-  }
-
-  _tariffNumber() {
-    const item = this._item("tariff");
-    if (!item || item.available === false) return NaN;
-    const n = Number(item.state);
-    return Number.isFinite(n) ? n : NaN;
-  }
-
-  _tariff() {
-    const item = this._item("tariff");
-    if (!item || item.available === false) return "—";
-    const n = Number(item.state);
-    if (!Number.isFinite(n)) return item.state ?? "—";
-
-    const symbol = item.currency_symbol || item.currency_code || "";
-    return `${n.toLocaleString(this._locale(), {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 4,
-    })}${symbol ? ` ${symbol}` : ""}`;
-  }
-
-  _estimatedCost() {
-    const energy = Number(this._state("session_energy", "NaN"));
-    const tariff = this._tariffNumber();
-
-    if (!Number.isFinite(energy) || !Number.isFinite(tariff)) return "—";
-
-    return `${(energy * tariff).toLocaleString(this._locale(), {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2, })} ${this._item("tariff")?.currency_symbol || "€"}`;
-  }
-
-  _liveAveragePower() {
-    if (!this._samples.length) return "—";
-    const avg = this._samples.reduce((sum, sample) => sum + sample.kw, 0) / this._samples.length;
-    return `${avg.toLocaleString(this._locale(), {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })} kW`;
-  }
-
-  _powerPercent() {
-    const watts = this._watts();
-    const current = Number(this._state("max_charging_current", "NaN"));
-    const voltage = Number(this._state("voltage_l1", "NaN"));
-
-    if (!Number.isFinite(watts) || !Number.isFinite(current) || !Number.isFinite(voltage)) return 0;
-    const maxWatts = current * voltage;
-    if (maxWatts <= 0) return 0;
-    return Math.max(0, Math.min(100, (watts / maxWatts) * 100));
-  }
-
-  _elapsed() {
-    if (!this._chargingStartedAt) return "—";
-    const seconds = Math.max(0, Math.floor((Date.now() - this._chargingStartedAt) / 1000));
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-
-    return h > 0
-      ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
-      : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-
-  _hasEntity(key) {
-    return Boolean(this._item(key));
-  }
-
-  _sessionDuration() {
-    const raw = this._state("session_duration", null);
-    if (raw !== null) {
-      const minutes = Number(raw);
-      if (Number.isFinite(minutes)) {
-        const totalSeconds = Math.max(0, Math.round(minutes * 60));
-        const h = Math.floor(totalSeconds / 3600);
-        const m = Math.floor((totalSeconds % 3600) / 60);
-        const sec = totalSeconds % 60;
-        return h > 0
-          ? `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
-          : `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-      }
-    }
-    return this._elapsed();
-  }
-
-  _sessionStart() {
-    const raw = this._state("session_start", null);
-    if (raw === null) return "—";
-    const date = new Date(raw);
-    if (Number.isNaN(date.getTime())) return String(raw);
-    return new Intl.DateTimeFormat(this._locale(), {
-      dateStyle: "short",
-      timeStyle: "medium",
-    }).format(date);
-  }
-
-  _chargeCommand() {
-    return String(this._state("available_charge_command", "")).toLowerCase();
-  }
-
-  _controlAction() {
-    const command = this._chargeCommand();
-    if (command === "stop") return { action: "stop", label: this._tr("Ferma ricarica"), icon: "mdi:stop-circle-outline", tone: "stop" };
-    if (command === "play") return { action: "resume", label: this._tr("Riprendi ricarica"), icon: "mdi:play-circle-outline", tone: "start" };
-    if (this._hasEntity("start_charge")) return { action: "start", label: this._tr("Avvia ricarica"), icon: "mdi:ev-station", tone: "start" };
-    return null;
-  }
-
-  async _runChargeAction(action) {
-    if (!this._hass || this._actionPending) return;
-    this._actionPending = true;
-    this._render();
-    try {
-      await this._hass.callWS({ type: "daze_home/dashboard_action", action });
-      this._actionMessage = this._tr("Comando inviato");
-    } catch (err) {
-      console.error("DAZE Dashboard charge action failed", err);
-      this._actionMessage = this._tr("Comando non disponibile");
-    } finally {
-      this._actionPending = false;
-      this._render();
-      setTimeout(() => {
-        this._actionMessage = "";
-        this._render();
-      }, 2500);
-    }
-  }
-
-  _renderChargeControl() {
-    const control = this._controlAction();
-    if (!control) return "";
     return `
-      <section class="charge-control">
-        <div class="charge-control-copy">
-          <div class="feature-label">${this._tr("Controllo ricarica")}</div>
-          <div class="charge-control-state">${this._humanStatus(this._state("evse_state"))}</div>
-          ${this._actionMessage ? `<div class="charge-control-message">${this._actionMessage}</div>` : ""}
+      <section class="section-block">
+        <div class="section-head">
+          <h2>${this._esc(this._tr("fleet_overview"))}</h2>
+          <span class="muted-sm">${chargers.length} ${this._esc(this._tr("chargers").toLowerCase())}</span>
         </div>
-        <button class="charge-action ${control.tone}" type="button" data-charge-action="${control.action}" ${this._actionPending ? "disabled" : ""}>
-          <ha-icon icon="${this._actionPending ? "mdi:loading" : control.icon}" class="${this._actionPending ? "spin" : ""}"></ha-icon>
-          <span>${this._actionPending ? this._tr("Invio…") : control.label}</span>
-        </button>
+        ${summaryBar}
+        <div class="fleet-grid">${cards}</div>
       </section>
     `;
   }
 
-  _tempStatus(key, warn, critical) {
-    const n = Number(this._state(key, "NaN"));
-    if (!Number.isFinite(n)) return { label: this._tr("Non disponibile"), tone: "neutral", pct: 0 };
-    if (n >= critical) return { label: this._tr("Critica"), tone: "bad", pct: 100 };
-    if (n >= warn) return { label: this._tr("Elevata"), tone: "warn", pct: Math.min(100, n / critical * 100) };
-    return { label: "OK", tone: "ok", pct: Math.min(100, n / critical * 100) };
-  }
+  _renderOverviewTab(charger) {
+    const st = this._statusInfo(charger);
+    const kw = this._powerKw(charger);
+    const lim = this._limitKw(charger);
+    const kwh = this._sessionKwh(charger);
+    const grid = this._gridKw(charger);
+    const dur = this._val(charger, "session_duration");
+    const tariff = this._tariff(charger);
+    const cost = tariff.price !== null ? kwh * tariff.price : null;
+    const errRaw = this._val(charger, "system_error");
+    const errText =
+      !errRaw || errRaw === "none" || errRaw === "0" || errRaw === "unknown"
+        ? this._tr("no_error")
+        : String(errRaw);
+    const availCmd = String(this._val(charger, "available_charge_command") ?? "");
+    const canResume = st.key === "paused" || availCmd === "3";
+    const showChart = this._data?.options?.show_chart !== false;
+    const showStats = this._data?.options?.show_session_stats !== false;
 
-  _metric(icon, label, value, extraClass = "") {
+    const c1 = this._num(this._val(charger, "charging_current_l1"));
+    const c2 = this._num(this._val(charger, "charging_current_l2"));
+    const c3 = this._num(this._val(charger, "charging_current_l3"));
+    const v1 = this._num(this._val(charger, "voltage_l1"));
+    const v2 = this._num(this._val(charger, "voltage_l2"));
+    const v3 = this._num(this._val(charger, "voltage_l3"));
+
     return `
-      <div class="metric ${extraClass}">
-        <div class="metric-icon"><ha-icon icon="${icon}"></ha-icon></div>
-        <div class="metric-content">
-          <div class="metric-label">${label}</div>
-          <div class="metric-value">${value}</div>
+      <section class="hero-card">
+        <div class="hero-main">
+          <div class="hero-kicker tone-${st.tone}">${this._esc(charger.name)} · ${this._esc(st.label)}</div>
+          <h2 class="hero-title">${this._esc(this._tr("live_power"))}</h2>
+          <p class="hero-sub">${this._esc(this._tr("live_power_desc"))}</p>
+          ${
+            showStats
+              ? `
+          <div class="hero-metrics">
+            <div><span class="lbl">${this._esc(this._tr("session_energy"))}</span><span class="num">${this._fmt(kwh, 2)} <small>kWh</small></span></div>
+            <div><span class="lbl">${this._esc(this._tr("duration"))}</span><span class="num">${this._esc(this._fmtDuration(dur))}</span></div>
+            <div><span class="lbl">${this._esc(this._tr("estimated_cost"))}</span><span class="num">${cost !== null ? this._fmt(cost, 2) : "—"} <small>${this._esc(tariff.symbol)}</small></span></div>
+          </div>`
+              : ""
+          }
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-action="${canResume ? "resume" : "start"}" data-charger="${this._esc(charger.id)}" ${this._busyAction ? "disabled" : ""}>
+              ${this._esc(canResume ? this._tr("resume_charge") : this._tr("start_charge"))}
+            </button>
+            <button type="button" class="btn btn-ghost" data-action="stop" data-charger="${this._esc(charger.id)}" ${this._busyAction ? "disabled" : ""}>
+              ${this._esc(this._tr("stop_charge"))}
+            </button>
+          </div>
         </div>
+        <div class="hero-gauge">${this._renderGauge(kw, lim)}</div>
+      </section>
+
+      <div class="kpi-grid">
+        <div class="stat-card"><span class="lbl">${this._esc(this._tr("charge_power"))}</span><span class="stat-val">${this._fmt(kw, 2)} <small>kW</small></span></div>
+        <div class="stat-card"><span class="lbl">${this._esc(this._tr("grid_load"))}</span><span class="stat-val">${this._fmt(grid, 2)} <small>kW</small></span></div>
+        <div class="stat-card"><span class="lbl">${this._esc(this._tr("charge_limit"))}</span><span class="stat-val">${this._fmt(lim, 2)} <small>kW</small></span></div>
+        <div class="stat-card"><span class="lbl">${this._esc(this._tr("system_error"))}</span><span class="stat-val text-sm">${this._esc(errText)}</span></div>
+      </div>
+
+      <div class="split-grid">
+        ${
+          showChart
+            ? `
+        <section class="panel-card">
+          <div class="section-head">
+            <h3>${this._esc(this._tr("live_power"))}</h3>
+            <span class="muted-sm">${this._esc(this._tr("last_5m"))}</span>
+          </div>
+          ${this._renderSparkline(charger)}
+        </section>`
+            : ""
+        }
+        <section class="panel-card">
+          <div class="section-head">
+            <h3>${this._esc(this._tr("phases"))}</h3>
+            <span class="muted-sm">${this._esc(this._tr("current"))} / ${this._esc(this._tr("voltage"))}</span>
+          </div>
+          <div class="kv-list">
+            <div class="kv-row"><span>L1</span><span class="mono">${this._fmt(c1, 1)} A · ${this._fmt(v1, 0)} V</span></div>
+            <div class="kv-row"><span>L2</span><span class="mono">${this._fmt(c2, 1)} A · ${this._fmt(v2, 0)} V</span></div>
+            <div class="kv-row"><span>L3</span><span class="mono">${this._fmt(c3, 1)} A · ${this._fmt(v3, 0)} V</span></div>
+          </div>
+        </section>
       </div>
     `;
   }
 
-  _metricDetail(icon, label, value, detail, extraClass = "") {
-    return `
-      <div class="metric metric-detail ${extraClass}">
-        <div class="metric-icon"><ha-icon icon="${icon}"></ha-icon></div>
-        <div class="metric-content">
-          <div class="metric-label">${label}</div>
-          <div class="metric-value">${value}</div>
-          <div class="metric-detail-line">${detail}</div>
-        </div>
-      </div>
-    `;
-  }
+  _renderHistoryTab(chargers) {
+    const query = this._historySearch.trim().toLowerCase();
+    const filtered = this._historySessions.filter((s) => {
+      if (this._historyFilter !== "all" && s.charger_id !== this._historyFilter) return false;
+      if (!query) return true;
+      return (
+        String(s.user || "").toLowerCase().includes(query) ||
+        String(s.session_id || "").toLowerCase().includes(query) ||
+        String(s.charger_name || "").toLowerCase().includes(query)
+      );
+    });
 
-  _diagRow(icon, label, value, status, tone = "neutral", pct = null) {
-    return `
-      <div class="diag-row">
-        <div class="diag-icon"><ha-icon icon="${icon}"></ha-icon></div>
-        <div class="diag-main">
-          <div class="diag-label">${label}</div>
-          <div class="diag-value">${value}</div>
-          ${pct === null ? "" : `
-            <div class="diag-track">
-              <div class="diag-fill ${tone}" style="width:${pct}%"></div>
-            </div>
-          `}
-        </div>
-        <div class="diag-status ${tone}">${status}</div>
-      </div>
-    `;
-  }
+    const totalEnergy = filtered.reduce((acc, s) => acc + (Number(s.energy_kwh) || 0), 0);
+    const totalCost = filtered.reduce((acc, s) => acc + (Number(s.estimated_cost) || 0), 0);
+    const avgDur =
+      filtered.length > 0
+        ? filtered.reduce((acc, s) => acc + (Number(s.duration_min) || 0), 0) / filtered.length
+        : 0;
+    const currency = filtered[0]?.currency_symbol || "€";
 
-  _navButton(view, icon, label) {
-    return `
-      <button class="nav-button ${this._activeView === view ? "active" : ""}" data-view="${view}">
-        <ha-icon icon="${icon}"></ha-icon>
-        <span>${label}</span>
-      </button>
-    `;
-  }
-
-  _toggleSidebar() {
-    this.dispatchEvent(
-      new CustomEvent("hass-toggle-menu", {
-        bubbles: true,
-        composed: true,
+    const rows = filtered
+      .map((s) => {
+        const dt = s.start_time ? new Date(s.start_time) : null;
+        const dateStr =
+          dt && !Number.isNaN(dt.getTime())
+            ? dt.toLocaleString(this._locale(), { dateStyle: "short", timeStyle: "short" })
+            : "—";
+        const isActive = s.status === "active";
+        return `
+        <tr>
+          <td class="mono">${this._esc(dateStr)}</td>
+          <td>${this._esc(s.charger_name || "Dazebox")}</td>
+          <td class="muted">${this._esc(s.user || this._tr("unknown_user"))}</td>
+          <td class="mono right">${this._esc(this._fmtDuration(s.duration_min))}</td>
+          <td class="mono right">${this._fmt(Number(s.energy_kwh) || 0, 2)} kWh</td>
+          <td class="mono right">${
+            s.estimated_cost !== null && s.estimated_cost !== undefined
+              ? `${this._fmt(Number(s.estimated_cost), 2)} ${this._esc(s.currency_symbol || currency)}`
+              : "—"
+          }</td>
+          <td class="right ${isActive ? "tone-accent" : "muted"}">${this._esc(
+            isActive ? this._tr("status_active") : this._tr("status_completed")
+          )}</td>
+        </tr>`;
       })
-    );
+      .join("");
+
+    const chargerOptions = [
+      `<option value="all" ${this._historyFilter === "all" ? "selected" : ""}>${this._esc(
+        this._tr("all_chargers")
+      )}</option>`,
+      ...chargers.map(
+        (c) =>
+          `<option value="${this._esc(c.id)}" ${
+            this._historyFilter === c.id ? "selected" : ""
+          }>${this._esc(c.name)}</option>`
+      ),
+    ].join("");
+
+    return `
+      <section class="panel-card">
+        <div class="section-head wrap">
+          <div>
+            <h3>${this._esc(this._tr("history_title"))}</h3>
+            <div class="muted-sm">${this._esc(
+              this._historySource === "live_only"
+                ? this._tr("history_live_only")
+                : this._tr("history_subtitle")
+            )}</div>
+          </div>
+          <div class="toolbar">
+            <div class="seg">
+              ${[7, 30, 90]
+                .map(
+                  (d) =>
+                    `<button type="button" class="seg-btn ${
+                      this._historyDays === d ? "active" : ""
+                    }" data-days="${d}">${this._esc(this._tr(`days_${d}`))}</button>`
+                )
+                .join("")}
+            </div>
+            ${
+              chargers.length > 1
+                ? `<select class="select" id="history-charger-filter">${chargerOptions}</select>`
+                : ""
+            }
+            <button type="button" class="btn btn-ghost btn-xs" id="refresh-history">${this._esc(
+              this._tr("refresh")
+            )}</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid compact">
+          <div class="stat-card"><span class="lbl">${this._esc(this._tr("sessions_count"))}</span><span class="stat-val">${filtered.length}</span></div>
+          <div class="stat-card"><span class="lbl">${this._esc(this._tr("total_energy"))}</span><span class="stat-val">${this._fmt(totalEnergy, 2)} <small>kWh</small></span></div>
+          <div class="stat-card"><span class="lbl">${this._esc(this._tr("total_cost"))}</span><span class="stat-val">${this._fmt(totalCost, 2)} <small>${this._esc(currency)}</small></span></div>
+          <div class="stat-card"><span class="lbl">${this._esc(this._tr("avg_duration"))}</span><span class="stat-val">${this._esc(this._fmtDuration(avgDur))}</span></div>
+        </div>
+
+        <input type="search" class="search" id="history-search" placeholder="${this._esc(
+          this._tr("history_search")
+        )}" value="${this._esc(this._historySearch)}" />
+
+        ${
+          this._historyLoading
+            ? `<div class="empty">${this._esc(this._tr("history_loading"))}</div>`
+            : filtered.length === 0
+              ? `<div class="empty">${this._esc(this._tr("history_empty"))}</div>`
+              : `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${this._esc(this._tr("col_date"))}</th>
+                  <th>${this._esc(this._tr("col_charger"))}</th>
+                  <th>${this._esc(this._tr("col_user"))}</th>
+                  <th class="right">${this._esc(this._tr("col_duration"))}</th>
+                  <th class="right">${this._esc(this._tr("col_energy"))}</th>
+                  <th class="right">${this._esc(this._tr("col_cost"))}</th>
+                  <th class="right">${this._esc(this._tr("col_status"))}</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`
+        }
+      </section>
+    `;
+  }
+
+  _renderDiagnosticsTab(charger) {
+    const rows = [
+      [
+        this._tr("case_temp"),
+        this._val(charger, "case_temperature") !== null
+          ? `${this._fmt(this._num(this._val(charger, "case_temperature")), 1)} °C`
+          : "—",
+      ],
+      [
+        this._tr("board_temp"),
+        this._val(charger, "board_temperature") !== null
+          ? `${this._fmt(this._num(this._val(charger, "board_temperature")), 1)} °C`
+          : "—",
+      ],
+      [this._tr("fan"), this._val(charger, "fan_status") || "—"],
+      [
+        this._tr("wifi"),
+        this._val(charger, "wifi_ssid") || (this._isOn(charger, "online") ? this._tr("connected") : "—"),
+      ],
+      [
+        this._tr("system"),
+        !this._val(charger, "system_error") || this._val(charger, "system_error") === "none"
+          ? this._tr("no_error")
+          : this._val(charger, "system_error"),
+      ],
+      [
+        this._tr("grid_current"),
+        `${this._fmt(this._num(this._val(charger, "grid_current_l1")), 1)} / ${this._fmt(
+          this._num(this._val(charger, "grid_current_l2")),
+          1
+        )} / ${this._fmt(this._num(this._val(charger, "grid_current_l3")), 1)} A`,
+      ],
+      [this._tr("session_id"), this._val(charger, "session_id") || "—"],
+      [this._tr("session_user"), this._val(charger, "session_user") || "—"],
+    ];
+    return `
+      <section class="panel-card">
+        <div class="section-head">
+          <h3>${this._esc(this._tr("diagnostics_title"))}</h3>
+          <span class="muted-sm">${this._esc(charger.name)}</span>
+        </div>
+        <div class="kv-list">
+          ${rows
+            .map(
+              ([k, v]) =>
+                `<div class="kv-row"><span>${this._esc(k)}</span><span class="mono">${this._esc(v)}</span></div>`
+            )
+            .join("")}
+        </div>
+      </section>
+    `;
+  }
+
+  _renderInfoTab(charger) {
+    const tariff = this._tariff(charger);
+    const opts = this._data?.options || {};
+    return `
+      <div class="split-grid">
+        <section class="panel-card">
+          <div class="section-head"><h3>${this._esc(this._tr("info_title"))}</h3></div>
+          <div class="kv-list">
+            <div class="kv-row"><span>${this._esc(this._tr("tariff"))}</span><span class="mono">${
+              tariff.price !== null
+                ? `${this._fmt(tariff.price, 3)} ${this._esc(tariff.symbol)}/kWh`
+                : "—"
+            }</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("firmware"))}</span><span class="mono">${this._esc(
+              this._val(charger, "firmware_version") || "—"
+            )}</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("software"))}</span><span class="mono">${this._esc(
+              this._val(charger, "software_version") || charger.sw_version || "—"
+            )}</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("eco_mode"))}</span><span>${this._esc(
+              this._isOn(charger, "eco_mode") ? this._tr("enabled") : this._tr("disabled")
+            )}</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("dlm"))}</span><span>${this._esc(
+              this._isOn(charger, "dynamic_load_management")
+                ? this._tr("enabled")
+                : this._tr("disabled")
+            )}</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("solar"))}</span><span>${this._esc(
+              this._isOn(charger, "photovoltaic") ? this._tr("enabled") : this._tr("disabled")
+            )}</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("integration"))}</span><span class="mono">daze_home · v${this._esc(
+              this._version()
+            )}</span></div>
+          </div>
+        </section>
+        <section class="panel-card">
+          <div class="section-head"><h3>${this._esc(this._tr("preferences_title"))}</h3></div>
+          <div class="kv-list">
+            <div class="kv-row"><span>${this._esc(this._tr("live_chart"))}</span><span>${this._esc(
+              opts.show_chart !== false ? this._tr("enabled") : this._tr("disabled")
+            )}</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("session_stats"))}</span><span>${this._esc(
+              opts.show_session_stats !== false ? this._tr("enabled") : this._tr("disabled")
+            )}</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("theme"))}</span><span class="mono">${this._esc(
+              opts.theme || "auto"
+            )}</span></div>
+          </div>
+          <p class="note">${this._esc(this._tr("preferences_note"))}</p>
+        </section>
+      </div>
+    `;
+  }
+
+  _styles(dark) {
+    return `
+      :host {
+        display: block;
+        min-height: 100%;
+        --bg: ${dark ? "#0B1120" : "#F8FAFC"};
+        --surface: ${dark ? "#111827" : "#FFFFFF"};
+        --surface-2: ${dark ? "#162032" : "#F1F5F9"};
+        --border: ${dark ? "#1F2937" : "#E2E8F0"};
+        --track: ${dark ? "#243044" : "#E2E8F0"};
+        --text: ${dark ? "#F1F5F9" : "#0F172A"};
+        --muted: ${dark ? "#94A3B8" : "#64748B"};
+        --accent: ${dark ? "#14B8A6" : "#0F766E"};
+        --accent-hover: ${dark ? "#0D9488" : "#115E59"};
+        --warn: ${dark ? "#F59E0B" : "#B45309"};
+        --info: ${dark ? "#38BDF8" : "#0369A1"};
+        --danger: ${dark ? "#F87171" : "#B91C1C"};
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
+      .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .brand-logo { width: 38px; height: 38px; border-radius: 10px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+      .brand-logo img, .brand-logo svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .brand-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+      .brand-sub { font-size: 12px; color: var(--muted); }
+      .top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; background: var(--surface-2); border-radius: 10px; }
+      .seg-btn { border: 0; background: transparent; color: var(--muted); font: 600 12px/1 inherit; padding: 8px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+      .seg-btn:hover { color: var(--text); }
+      .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+      .select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font: 500 12px inherit; cursor: pointer; }
+      .section-block { display: flex; flex-direction: column; gap: 12px; }
+      .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .section-head.wrap { flex-wrap: wrap; }
+      h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+      h3 { margin: 0; font-size: 15px; font-weight: 600; }
+      .muted { color: var(--muted); }
+      .muted-sm { color: var(--muted); font-size: 12px; }
+      .fleet-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+      .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+      .kpi-lbl, .lbl { font-size: 12px; color: var(--muted); }
+      .kpi-val, .stat-val, .num { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; font-variant-numeric: tabular-nums; font-weight: 700; }
+      .kpi-val { font-size: 20px; }
+      .kpi-val small, .stat-val small, .num small, .cc-power small { font-size: 12px; font-weight: 500; color: var(--muted); }
+      .fleet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+      .charger-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; transition: border-color .15s; }
+      .charger-card:hover { border-color: var(--accent); }
+      .charger-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+      .cc-top, .cc-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .min-w { min-width: 0; }
+      .cc-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .cc-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .cc-power { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; white-space: nowrap; }
+      .bar { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+      .bar-fill { height: 100%; transform-origin: left; transition: transform .25s cubic-bezier(.16,1,.3,1); background: var(--accent); }
+      .tone-bg-warn { background: var(--warn); }
+      .tone-bg-info { background: var(--info); }
+      .tone-bg-danger { background: var(--danger); }
+      .tone-bg-muted { background: var(--muted); opacity: .4; }
+      .tone-accent { color: var(--accent); }
+      .tone-warn { color: var(--warn); }
+      .tone-info { color: var(--info); }
+      .tone-danger { color: var(--danger); }
+      .tone-muted { color: var(--muted); }
+      .cc-stat { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); }
+      .cc-actions { display: flex; align-items: center; gap: 6px; }
+      .btn { border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; font: 600 13px/1 inherit; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, opacity .15s; }
+      .btn:disabled { opacity: .55; cursor: not-allowed; }
+      .btn-xs { padding: 6px 10px; font-size: 12px; }
+      .btn-primary { background: var(--accent); color: #FFFFFF; }
+      .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+      .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+      .btn-ghost:hover:not(:disabled) { background: var(--surface-2); }
+      .hero-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+      .hero-main { display: flex; flex-direction: column; gap: 10px; }
+      .hero-kicker { font-size: 12px; font-weight: 600; }
+      .hero-title { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; margin: 0; }
+      .hero-sub { font-size: 13px; color: var(--muted); margin: 0; }
+      .hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 6px; }
+      .hero-metrics .num { display: block; font-size: 18px; margin-top: 2px; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
+      .gauge-wrap { position: relative; width: 150px; height: 150px; }
+      .gauge-svg { width: 100%; height: 100%; }
+      .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .gauge-val { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; line-height: 1.1; }
+      .gauge-unit { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .kpi-grid.compact { margin: 14px 0; }
+      .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+      .stat-val { font-size: 17px; }
+      .stat-val.text-sm { font-family: inherit; font-size: 14px; font-weight: 600; }
+      .split-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+      .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+      .sparkline { width: 100%; height: 112px; display: block; }
+      .kv-list { display: flex; flex-direction: column; }
+      .kv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+      .kv-row:last-child { border-bottom: 0; }
+      .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 12px; }
+      .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .search { width: 100%; max-width: 340px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font: 400 13px inherit; outline: none; }
+      .search:focus { border-color: var(--accent); }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+      th { font-size: 12px; font-weight: 600; color: var(--muted); }
+      tr:last-child td { border-bottom: 0; }
+      .right { text-align: right; }
+      .empty { padding: 32px 16px; text-align: center; color: var(--muted); font-size: 13px; }
+      .note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+      .toast { position: fixed; bottom: 20px; right: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(15,23,42,.18); z-index: 99; }
+      .footer { padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+      @media (max-width: 820px) {
+        .hero-card { grid-template-columns: 1fr; }
+        .hero-gauge { justify-self: center; }
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .split-grid { grid-template-columns: 1fr; }
+        .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+    `;
   }
 
   _bindEvents() {
-    const menuButton = this.shadowRoot.querySelector("[data-menu-toggle]");
-    if (menuButton) {
-      menuButton.addEventListener("click", () => this._toggleSidebar());
+    this.shadowRoot.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("data-tab");
+        this._tab = next;
+        if (next === "history" && !this._historyLoadedOnce) {
+          this._loadHistory();
+        } else {
+          this._render();
+        }
+      });
+    });
+
+    const langSel = this.shadowRoot.getElementById("lang-select");
+    if (langSel) {
+      langSel.addEventListener("change", (e) => this._saveLang(e.target.value));
     }
 
-    this.shadowRoot.querySelectorAll("[data-language]").forEach((button) => {
-      button.addEventListener("click", () => this._setLanguage(button.dataset.language));
-    });
-
-    this.shadowRoot.querySelectorAll("[data-charge-action]").forEach((button) => {
-      button.addEventListener("click", () => this._runChargeAction(button.dataset.chargeAction));
-    });
-
-    this.shadowRoot.querySelectorAll(".nav .nav-button[data-view]").forEach((button) => {
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let touchMoved = false;
-      let handledByTouch = false;
-
-      button.addEventListener("touchstart", (ev) => {
-        if (ev.touches?.length !== 1) return;
-        touchStartX = ev.touches[0].clientX;
-        touchStartY = ev.touches[0].clientY;
-        touchMoved = false;
-        handledByTouch = false;
-      }, { passive: true });
-
-      button.addEventListener("touchmove", (ev) => {
-        if (ev.touches?.length !== 1) return;
-        const dx = Math.abs(ev.touches[0].clientX - touchStartX);
-        const dy = Math.abs(ev.touches[0].clientY - touchStartY);
-        if (dx > 10 || dy > 10) touchMoved = true;
-      }, { passive: true });
-
-      button.addEventListener("touchend", (ev) => {
-        if (touchMoved) return;
-        handledByTouch = true;
-        ev.preventDefault();
-        this._activeView = button.dataset.view;
+    const themeBtn = this.shadowRoot.getElementById("theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        this._themeOverride = this._isDark() ? "light" : "dark";
         this._render();
-        setTimeout(() => { handledByTouch = false; }, 350);
-      }, { passive: false });
+      });
+    }
 
-      button.addEventListener("click", (ev) => {
-        if (handledByTouch) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          return;
-        }
-        this._activeView = button.dataset.view;
+    this.shadowRoot.querySelectorAll("[data-select-charger]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        this._selectedChargerId = el.getAttribute("data-select-charger");
         this._render();
       });
     });
-  }
 
-  _chartSvg() {
-    const samples = this._samples;
-    const width = 1000;
-    const height = 230;
-    const pad = 18;
+    this.shadowRoot.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const action = btn.getAttribute("data-action");
+        const chargerId = btn.getAttribute("data-charger");
+        this._sendAction(chargerId, action);
+      });
+    });
 
-    if (!samples.length) {
-      return `<div class="chart-empty">${this._tr("Potenza live")}…</div>`;
+    this.shadowRoot.querySelectorAll("[data-days]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._historyDays = Number(btn.getAttribute("data-days")) || 30;
+        this._loadHistory();
+      });
+    });
+
+    const histFilter = this.shadowRoot.getElementById("history-charger-filter");
+    if (histFilter) {
+      histFilter.addEventListener("change", (e) => {
+        this._historyFilter = e.target.value;
+        this._loadHistory();
+      });
     }
 
-    const maxKw = Math.max(1, ...samples.map((s) => s.kw)) * 1.12;
-    const minT = samples[0].t;
-    const maxT = samples[samples.length - 1].t;
-    const span = Math.max(1, maxT - minT);
+    const refreshBtn = this.shadowRoot.getElementById("refresh-history");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", () => this._loadHistory());
+    }
 
-    const points = samples.map((s) => {
-      const x = pad + ((s.t - minT) / span) * (width - pad * 2);
-      const y = height - pad - (s.kw / maxKw) * (height - pad * 2);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(" ");
-
-    const last = samples[samples.length - 1];
-    const lastY = height - pad - (last.kw / maxKw) * (height - pad * 2);
-
-    return `
-      <svg class="chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-label="Grafico live potenza">
-        <defs>
-          <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--daze-accent)" stop-opacity=".30"></stop>
-            <stop offset="100%" stop-color="var(--daze-accent)" stop-opacity="0"></stop>
-          </linearGradient>
-        </defs>
-        <line x1="${pad}" y1="${height-pad}" x2="${width-pad}" y2="${height-pad}" class="chart-axis"></line>
-        <polygon points="${pad},${height-pad} ${points} ${width-pad},${height-pad}" fill="url(#areaGradient)"></polygon>
-        <polyline points="${points}" class="chart-line"></polyline>
-        <circle cx="${width-pad}" cy="${lastY}" r="5" class="chart-dot"></circle>
-      </svg>
-      <div class="chart-legend">
-        <span>${this._tr("Ultimi 5 minuti · campione ogni 5 s")}</span>
-        <strong>${last.kw.toLocaleString(this._locale(), {minimumFractionDigits:2, maximumFractionDigits:2})} kW</strong>
-      </div>
-    `;
-  }
-
-  _renderOverview(evse, error, charging) {
-    const opts = this._options();
-
-    return `
-      ${this._renderChargeControl()}
-
-      ${opts.show_session_stats ? `
-        <section class="session-grid">
-          <div class="session-card primary-stat">
-            <div class="feature-label">${this._tr("Energia sessione")}</div>
-            <div class="feature-value">${this._sessionEnergyHtml()}</div>
-            <div class="feature-caption">${charging ? this._tr("Sessione attiva") : this._tr("Sessione corrente / ultima lettura")}</div>
-          </div>
-          <div class="session-card">
-            <div class="feature-label">${this._tr("Durata sessione")}</div>
-            <div class="feature-value medium">${this._hasValue("session_duration") ? this._sessionDuration() : (charging ? this._elapsed() : "—")}</div>
-            <div class="feature-caption">${this._hasValue("session_duration") ? this._tr("Dato nativo daze") : this._tr("Tempo live")}</div>
-          </div>
-          <div class="session-card">
-            <div class="feature-label">${this._tr("Media live")}</div>
-            <div class="feature-value medium">${this._liveAveragePower()}</div>
-            <div class="feature-caption">${this._tr("Media campioni del pannello")}</div>
-          </div>
-          <div class="session-card">
-            <div class="feature-label">${this._tr("Costo stimato")}</div>
-            <div class="feature-value medium">${this._estimatedCost()}</div>
-            <div class="feature-caption">Energia sessione × tariffa DAZE</div>
-          </div>
-        </section>
-      ` : ""}
-
-      ${opts.show_chart ? `
-        <section class="section chart-section">
-          <div class="section-title">
-            <ha-icon icon="mdi:chart-line"></ha-icon>
-            ${this._tr("Potenza live")}
-          </div>
-          ${this._chartSvg()}
-        </section>
-      ` : ""}
-
-      <section class="overview-grid">
-        <div class="feature-card">
-          <div class="feature-label">Stato EVSE</div>
-          <div class="feature-value small">${evse}</div>
-          <div class="feature-caption">${this._tr("Stato operativo della presa")}</div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-label">Potenza ricarica</div>
-          <div class="feature-value">${this._chargingPowerHtml()}</div>
-          <div class="feature-caption">
-            ${this._number("charging_current_l1", 1, " A")} ·
-            ${this._number("voltage_l1", 0, " V")}
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-label">Limite ricarica</div>
-          <div class="feature-value">${this._limitPowerHtml()}</div>
-          <div class="feature-caption">
-            ${this._number("max_charging_current", 1, " A")} · Limite DAZE
-          </div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-title">
-          <ha-icon icon="mdi:flash-outline"></ha-icon>
-          ${this._tr("Elettrico")}
-        </div>
-        <div class="metrics">
-          ${this._metricDetail(
-            "mdi:flash",
-            "Potenza ricarica",
-            this._chargingPowerHtml(),
-            `${this._number("charging_current_l1", 1, " A")} · ${this._number("voltage_l1", 0, " V")}`
-          )}
-          ${this._metricDetail(
-            "mdi:transmission-tower",
-            "Carico contatore",
-            this._gridPowerHtml(),
-            `${this._number("grid_current_l1", 1, " A")} · ${this._number("voltage_l1", 0, " V")}`
-          )}
-          ${this._metricDetail(
-            "mdi:speedometer",
-            "Limite ricarica",
-            this._limitPowerHtml(),
-            `${this._number("max_charging_current", 1, " A")} · Limite DAZE`
-          )}
-          ${this._metric("mdi:alert-circle-outline", this._tr("Errore sistema"), error.text, error.tone)}
-        </div>
-      </section>
-    `;
-  }
-
-  _renderDiagnostics() {
-    const caseState = this._tempStatus("case_temperature", 45, 60);
-    const boardState = this._tempStatus("board_temperature", 55, 70);
-    const error = this._errorInfo();
-
-    return `
-      <section class="section">
-        <div class="section-title">
-          <ha-icon icon="mdi:stethoscope"></ha-icon>
-          ${this._tr("Diagnostica intelligente")}
-        </div>
-        <div class="diag-list">
-          ${this._hasValue("case_temperature") ? this._diagRow(
-            "mdi:thermometer",
-            this._tr("Temperatura case"),
-            this._number("case_temperature", 1, " °C"),
-            caseState.label,
-            caseState.tone,
-            caseState.pct
-          ) : ""}
-          ${this._hasValue("board_temperature") ? this._diagRow(
-            "mdi:thermometer-lines",
-            this._tr("Temperatura scheda"),
-            this._number("board_temperature", 1, " °C"),
-            boardState.label,
-            boardState.tone,
-            boardState.pct
-          ) : ""}
-          ${this._hasValue("fan_status") ? this._diagRow(
-            "mdi:fan",
-            this._tr("Ventola"),
-            this._humanStatus(this._state("fan_status")),
-            this._tr("Disponibile"),
-            "ok"
-          ) : ""}
-          ${this._hasValue("wifi_ssid") ? this._diagRow(
-            "mdi:wifi",
-            "Wi-Fi",
-            this._wifiText(),
-            "OK",
-            "ok"
-          ) : ""}
-          ${this._hasValue("system_error") ? this._diagRow(
-            "mdi:alert-circle-outline",
-            this._tr("Sistema"),
-            error.text,
-            error.tone === "ok" ? "OK" : error.tone === "bad" ? this._tr("Attenzione") : "",
-            error.tone
-          ) : ""}
-          ${this._hasValue("available_charge_command") ? this._diagRow(
-            "mdi:gesture-tap-button",
-            this._tr("Comando disponibile"),
-            this._state("available_charge_command"),
-            "OK",
-            "ok"
-          ) : ""}
-          ${this._hasValue("session_start") ? this._diagRow(
-            "mdi:clock-start",
-            this._tr("Inizio sessione"),
-            this._sessionStart(),
-            "",
-            "neutral"
-          ) : ""}
-          ${this._hasValue("session_duration") ? this._diagRow(
-            "mdi:timer-outline",
-            this._tr("Durata sessione"),
-            this._sessionDuration(),
-            "",
-            "neutral"
-          ) : ""}
-          ${this._hasValue("session_id") ? this._diagRow(
-            "mdi:identifier",
-            this._tr("ID sessione"),
-            this._state("session_id"),
-            "",
-            "neutral"
-          ) : ""}
-          ${this._hasValue("session_user") ? this._diagRow(
-            "mdi:account-outline",
-            this._tr("Utente sessione"),
-            this._state("session_user"),
-            "",
-            "neutral"
-          ) : ""}
-        </div>
-      </section>
-    `;
-  }
-
-  _renderInfo() {
-    const opts = this._options();
-
-    return `
-      <section class="section">
-        <div class="section-title">
-          <ha-icon icon="mdi:information-outline"></ha-icon>
-          ${this._tr("Informazioni DAZE")}
-        </div>
-        <div class="metrics">
-          ${this._hasValue("tariff") ? this._metric("mdi:cash", this._tr("Tariffa energetica"), this._tariff()) : ""}
-          ${this._hasValue("firmware_version") ? this._metric("mdi:chip", this._tr("Firmware"), this._state("firmware_version")) : ""}
-          ${this._hasValue("software_version") ? this._metric("mdi:application-cog-outline", this._tr("Software"), this._state("software_version")) : ""}
-          ${this._metric("mdi:shield-check-outline", this._tr("Integrazione"), "daze_home")}
-        </div>
-      </section>
-
-      
-
-      <section class="section compact">
-        <div class="section-title">
-          <ha-icon icon="mdi:tune-variant"></ha-icon>
-          ${this._tr("Preferenze pannello")}
-        </div>
-        <div class="project-line"><span>${this._tr("Grafico live")}</span><strong>${opts.show_chart ? this._tr("Attivo") : this._tr("Disattivato")}</strong></div>
-        <div class="project-line"><span>${this._tr("Statistiche sessione")}</span><strong>${opts.show_session_stats ? this._tr("Attive") : this._tr("Disattivate")}</strong></div>
-        <div class="project-line"><span>${this._tr("Diagnostica")}</span><strong>${opts.show_diagnostics ? this._tr("Attiva") : this._tr("Disattivata")}</strong></div>
-        <div class="project-line"><span>${this._tr("Tema")}</span><strong>${opts.theme}</strong></div>
-        <div class="project-note">${this._tr("Modifica queste preferenze da Impostazioni → Dispositivi e servizi → DAZE Dashboard → Configura. Nessun YAML richiesto.")}</div>
-      </section>
-    `;
+    const searchInput = this.shadowRoot.getElementById("history-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        const pos = e.target.selectionStart;
+        this._historySearch = e.target.value;
+        this._render();
+        const nextInput = this.shadowRoot.getElementById("history-search");
+        if (nextInput) {
+          nextInput.focus();
+          try {
+            nextInput.setSelectionRange(pos, pos);
+          } catch {
+            // ignore
+          }
+        }
+      });
+    }
   }
 
   _render() {
     if (!this.shadowRoot) return;
+    const dark = this._isDark();
+    const chargers = this._chargers();
+    const active = this._activeCharger(chargers);
+    const curLang = this._currentLang();
+    const iconFile = dark ? "dark_icon.png" : "icon.png";
 
-    if (!this._data) {
-      this.shadowRoot.innerHTML = `<style>:host{display:block;min-height:100%;background:var(--primary-background-color);color:var(--primary-text-color)}.loading{padding:40px;font:600 16px system-ui;opacity:.7}</style><div class="loading">Connessione a DAZE Dashboard…</div>`;
-      return;
-    }
+    const content = !this._data
+      ? `<div class="panel-card empty">${this._esc(this._tr("connecting"))}</div>`
+      : !chargers.length || !active
+        ? `<div class="panel-card empty">${this._esc(this._tr("no_entities"))}</div>`
+        : `
+          ${this._renderFleetCards(chargers, active.id)}
+          ${this._tab === "overview" ? this._renderOverviewTab(active) : ""}
+          ${this._tab === "history" ? this._renderHistoryTab(chargers) : ""}
+          ${this._tab === "diagnostics" ? this._renderDiagnosticsTab(active) : ""}
+          ${this._tab === "info" ? this._renderInfoTab(active) : ""}
+        `;
 
-    const opts = this._options();
-    const charging = this._isCharging();
-    const status = this._humanStatus(this._state("status"));
-    const evse = this._humanStatus(this._state("evse_state"));
-    const tone = this._statusTone();
-    const accent = this._statusAccent();
-    const error = this._errorInfo();
-    const heroLabel = charging ? "IN CARICA" : evse.toUpperCase();
-    const powerPercent = this._powerPercent();
-
-    if (!opts.show_diagnostics && this._activeView === "diagnostics") {
-      this._activeView = "overview";
-    }
-
-    const forcedThemeClass = opts.theme === "dark" ? "force-dark" : opts.theme === "light" ? "force-light" : "";
+    const tabs = [
+      ["overview", this._tr("overview")],
+      ["history", this._tr("history")],
+      ...(this._data?.options?.show_diagnostics !== false
+        ? [["diagnostics", this._tr("diagnostics")]]
+        : []),
+      ["info", this._tr("info")],
+    ];
 
     this.shadowRoot.innerHTML = `
-      <style>
-        :host {
-          --daze-accent: ${accent};
-          display:block; min-height:100%;
-          background:var(--primary-background-color); color:var(--primary-text-color);
-          font-family:var(--paper-font-body1_-_font-family,system-ui,sans-serif);
-        }
-        *{box-sizing:border-box} button{font:inherit}
-        .force-dark{--panel-bg:#0e0f10;--panel-card:#1a1b1d;--panel-soft:#27282a;--panel-text:#f1f1f1;--panel-muted:#999}
-        .force-light{--panel-bg:#f5f6f7;--panel-card:#fff;--panel-soft:#eef0f2;--panel-text:#18191a;--panel-muted:#6b7280}
-        .force-dark,.force-light{background:var(--panel-bg)!important;color:var(--panel-text)!important}
-        .force-dark .hero,.force-dark .section,.force-dark .feature-card,.force-dark .session-card,
-        .force-light .hero,.force-light .section,.force-light .feature-card,.force-light .session-card{background-color:var(--panel-card)!important}
-        .force-dark .metric,.force-dark .diag-row,.force-dark .status-pill,.force-dark .power-track,
-        .force-light .metric,.force-light .diag-row,.force-light .status-pill,.force-light .power-track{background:var(--panel-soft)!important}
-.app{width:100%;min-height:100vh;margin:0;padding:0 0 56px}.topbar{--casa-accent:var(--daze-accent);position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--primary-background-color) 96%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid color-mix(in srgb,var(--divider-color) 78%,transparent);box-shadow:0 10px 28px color-mix(in srgb,#000 4%,transparent)}.topbar-main{max-width:1480px;margin:auto;min-height:72px;padding:15px 18px 9px;display:flex;align-items:center;gap:12px}.menu-btn{display:none;border:0;background:transparent;color:var(--primary-text-color);width:42px;height:42px;border-radius:13px;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}.menu-btn ha-icon{--mdc-icon-size:27px}.menu-btn:active{background:var(--secondary-background-color)}.app-identity{display:flex;align-items:center;gap:11px;min-width:0}.app-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;border:1px solid color-mix(in srgb,var(--casa-accent) 30%,var(--divider-color));background:color-mix(in srgb,var(--casa-accent) 9%,var(--card-background-color));color:var(--casa-accent)}.app-icon ha-icon{--mdc-icon-size:25px}.brand{min-width:0}.brand-line{display:flex;align-items:center;gap:8px;min-width:0}.brand-title{font-size:21px;line-height:1.05;font-weight:850;letter-spacing:-.025em}.version-badge{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--casa-accent) 30%,var(--divider-color));background:color-mix(in srgb,var(--casa-accent) 9%,var(--card-background-color));color:var(--casa-accent);font-size:9px;font-weight:900;line-height:1;white-space:nowrap}.brand-subtitle{font-size:11px;color:var(--secondary-text-color);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nav-scroller{max-width:1480px;margin:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;padding:0 18px}.nav-scroller::-webkit-scrollbar{display:none}.nav{display:flex;align-items:stretch;gap:22px;width:max-content;min-width:max-content;margin:0;padding:0;border:0;border-radius:0;background:transparent}.nav-button{position:relative;border:0;background:transparent;color:var(--secondary-text-color);border-radius:0;padding:10px 1px 12px;min-height:44px;display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;font-size:12px;font-weight:720;letter-spacing:-.005em;transition:color .16s ease,opacity .16s ease,transform .12s ease;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.nav-button::after{content:"";position:absolute;left:50%;right:50%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--casa-accent);opacity:0;transition:left .18s ease,right .18s ease,opacity .18s ease}.nav-button ha-icon{--mdc-icon-size:19px;opacity:.78;transition:opacity .16s ease,color .16s ease,transform .16s ease}.nav-button:hover{color:var(--primary-text-color)}.nav-button:hover ha-icon{opacity:1}.nav-button:active{transform:translateY(1px)}.nav-button.active{color:var(--casa-accent);font-weight:850}.nav-button.active ha-icon{opacity:1;color:var(--casa-accent);transform:translateY(-1px)}.nav-button.active::after{left:0;right:0;opacity:1}.page{width:min(1480px,100%);margin:auto;padding:22px 22px 0}
-.hero{position:relative;border-radius:32px;padding:36px;border:1px solid var(--divider-color);background:radial-gradient(circle at 82% 8%,color-mix(in srgb,var(--daze-accent) 24%,transparent),transparent 38%),radial-gradient(circle at 10% 110%,rgba(99,102,241,.12),transparent 42%),var(--card-background-color);overflow:hidden}
-        .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px}
-        .kicker{font-size:11px;font-weight:850;letter-spacing:.18em;opacity:.52;margin-bottom:10px}
-        h1{margin:0;font-size:clamp(46px,7vw,76px);letter-spacing:-.065em;line-height:.9}
-        .status-pill{display:inline-flex;align-items:center;gap:9px;margin-top:18px;padding:9px 14px;border-radius:999px;background:var(--secondary-background-color);font-size:13px;font-weight:850;letter-spacing:.05em;color:var(--daze-accent)}
-        .dot{width:10px;height:10px;border-radius:50%;background:currentColor}.charging .dot{animation:pulse 1.6s ease-in-out infinite}
-        @keyframes pulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
-        .hero-status{margin-top:12px;opacity:.68;font-weight:650}.power-block{text-align:right;min-width:360px}
-        .power-row{display:flex;justify-content:flex-end;align-items:baseline;gap:10px}.power{font-size:clamp(60px,10vw,100px);line-height:.82;font-weight:950;letter-spacing:-.075em}.power-unit{font-size:clamp(24px,3vw,38px);font-weight:850;opacity:.72}
-        .power-sub{margin-top:12px;opacity:.58;font-weight:700}.power-track{width:100%;height:8px;margin-top:18px;border-radius:999px;overflow:hidden;background:var(--secondary-background-color)}
-        .power-fill{height:100%;width:${powerPercent}%;min-width:${charging ? "4%" : "0"};border-radius:inherit;background:linear-gradient(90deg,var(--daze-accent),#22c55e);transition:width .45s ease}
-        .session-strip{display:flex;justify-content:flex-end;gap:20px;margin-top:16px}.session-item{text-align:right}.session-label,.feature-label,.metric-label,.diag-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.5;font-weight:850}.session-value{margin-top:3px;font-size:16px;font-weight:850}
-
-
-        .session-grid{display:grid;grid-template-columns:1.45fr repeat(3,1fr);gap:14px;margin-top:18px}.session-card,.feature-card{min-width:0;border-radius:22px;padding:20px;border:1px solid var(--divider-color);background:var(--card-background-color)}.primary-stat{background:radial-gradient(circle at 90% 10%,color-mix(in srgb,var(--daze-accent) 14%,transparent),transparent 45%),var(--card-background-color)}
-        .feature-value{font-size:clamp(28px,4vw,44px);font-weight:900;letter-spacing:-.04em;margin-top:8px;line-height:1}.feature-value.medium{font-size:30px}.feature-value.small{font-size:26px}.feature-caption{margin-top:8px;font-size:12px;opacity:.54;font-weight:650}.value-number{font:inherit;font-weight:inherit;letter-spacing:inherit}.value-unit{font-size:.48em;font-weight:850;letter-spacing:-.01em;margin-left:.18em;opacity:.72;vertical-align:baseline}
-        .overview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
-        .section{margin-top:18px;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:24px;padding:20px}.section.compact{max-width:720px}.section-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:850;margin-bottom:16px}
-        .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{min-width:0;padding:14px;border-radius:18px;background:var(--secondary-background-color);display:flex;gap:12px;align-items:center}
-        .metric-icon,.diag-icon{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;color:var(--daze-accent);background:color-mix(in srgb,var(--daze-accent) 12%,transparent)}
-        .metric-content{min-width:0}.metric-value,.diag-value{margin-top:4px;font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric-value .value-unit{font-size:.52em}.metric-detail-line{margin-top:4px;font-size:10px;line-height:1.25;color:var(--secondary-text-color);white-space:normal}
-        .metric.ok .metric-icon{color:#43a047}.metric.bad .metric-icon{color:#ef5350}.metric.neutral .metric-icon{color:#8b8b8b}
-        .chart-section{overflow:hidden}.chart-svg{display:block;width:100%;height:230px}.chart-axis{stroke:var(--divider-color);stroke-width:2}.chart-line{fill:none;stroke:var(--daze-accent);stroke-width:4;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}.chart-dot{fill:var(--daze-accent)}.chart-legend{display:flex;justify-content:space-between;gap:12px;margin-top:7px;font-size:12px;opacity:.62}.chart-empty{height:180px;display:grid;place-items:center;opacity:.55}
-        .diag-list{display:grid;gap:10px}.diag-row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:var(--secondary-background-color)}.diag-main{min-width:0;flex:1}.diag-status{padding:6px 10px;border-radius:999px;font-size:11px;font-weight:850;background:var(--card-background-color)}.diag-status.ok{color:#22c55e}.diag-status.warn{color:#f59e0b}.diag-status.bad{color:#ef4444}.diag-status.neutral{color:var(--secondary-text-color)}
-        .diag-track{height:5px;margin-top:9px;border-radius:999px;background:var(--card-background-color);overflow:hidden}.diag-fill{height:100%;border-radius:999px;background:#64748b}.diag-fill.ok{background:#22c55e}.diag-fill.warn{background:#f59e0b}.diag-fill.bad{background:#ef4444}
-        .project-line{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--divider-color)}.project-note{margin-top:14px;font-size:12px;opacity:.58;line-height:1.5}
-        .notice{margin-top:18px;border-radius:18px;padding:16px 18px;background:var(--secondary-background-color);opacity:.8}.footer a{color:inherit;text-decoration:none;font-weight:800}.footer a:hover{text-decoration:underline}.footer{display:flex;justify-content:center;gap:8px;font-size:12px;opacity:.5;margin:18px 0 6px}
-
-        .charge-control{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:18px;padding:18px 20px;border:1px solid var(--divider-color);border-radius:22px;background:var(--card-background-color)}
-        .charge-control-copy{min-width:0}.charge-control-state{margin-top:5px;font-size:18px;font-weight:900}.charge-control-message{margin-top:5px;font-size:11px;color:var(--secondary-text-color)}
-        .charge-action{border:0;border-radius:15px;padding:12px 16px;display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;color:white;background:var(--primary-color);box-shadow:0 8px 24px rgba(0,0,0,.12)}
-        .charge-action.stop{background:#ef4444}.charge-action:disabled{opacity:.6;cursor:wait}.charge-action ha-icon{--mdc-icon-size:20px}.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-        .support-card{overflow:hidden}
-        .support-link{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 13px;border-radius:12px;text-decoration:none;color:var(--primary-text-color);font-size:12px;font-weight:850;background:rgba(127,127,127,.09);border:1px solid rgba(127,127,127,.14)}
-        .support-link ha-icon{--mdc-icon-size:18px}
-        .language-selector{display:flex;align-items:center;gap:4px;margin:0 0 12px auto;padding:3px;border:1px solid rgba(127,127,127,.13);border-radius:12px;background:rgba(127,127,127,.055);width:max-content;max-width:100%;overflow-x:auto}
-        .language-selector button{border:0;background:transparent;color:var(--primary-text-color);font:inherit;font-size:10px;font-weight:800;padding:6px 8px;border-radius:9px;cursor:pointer;opacity:.52}
-        .language-selector button.active{background:rgba(127,127,127,.13);opacity:1}
-        /* v2.1 dynamic visual refresh */
-        .hero{position:relative;overflow:hidden;isolation:isolate}
-        .hero-ambient{position:absolute;inset:-35% -10% auto auto;width:420px;height:420px;border-radius:50%;filter:blur(38px);opacity:.16;z-index:-1;background:radial-gradient(circle at 50% 50%,var(--primary-color),transparent 68%);pointer-events:none}
-        .hero.is-charging .hero-ambient{opacity:.28;animation:ambientPulse 2.8s ease-in-out infinite}
-        .eyebrow-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-        .status-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;font-size:11px;font-weight:850;letter-spacing:.01em;border:1px solid rgba(128,128,128,.18);background:rgba(127,127,127,.08)}
-        .status-pill ha-icon{--mdc-icon-size:17px}
-        .status-pill.charging{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.28)}
-        .status-pill.connected{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.28)}
-        .status-pill.offline{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.28)}
-        .hero-title{margin-top:18px;font-size:clamp(30px,4vw,50px);font-weight:950;letter-spacing:-.055em;line-height:.98}
-        .hero-subtitle{margin-top:10px;font-size:13px;opacity:.58;font-weight:650}
-        .hero-kpi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
-        .hero-kpi{min-width:0;padding:13px 14px;border-radius:18px;border:1px solid rgba(127,127,127,.12);background:rgba(127,127,127,.055);backdrop-filter:blur(12px)}
-        .hero-kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.46;font-weight:850}
-        .hero-kpi-value{margin-top:6px;font-size:24px;font-weight:950;letter-spacing:-.035em;white-space:nowrap}
-        .hero-kpi-value.compact{font-size:19px}
-        .power-block{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:280px}
-        .power-ring{--progress:0;position:relative;width:min(250px,65vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--primary-color) calc(var(--progress) * 1%),rgba(127,127,127,.12) 0);box-shadow:0 24px 70px rgba(0,0,0,.13),inset 0 0 0 1px rgba(255,255,255,.05)}
-        .power-ring::after{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card-background-color);box-shadow:inset 0 0 0 1px rgba(127,127,127,.1)}
-        .hero.is-charging .power-ring{box-shadow:0 0 0 1px rgba(245,158,11,.12),0 24px 80px rgba(245,158,11,.15);animation:ringPulse 2.6s ease-in-out infinite}
-        .power-ring-inner{position:relative;z-index:1;text-align:center;padding:25px}
-        .power-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;opacity:.48;font-weight:850}
-        .power-number{margin-top:5px;font-size:clamp(38px,5vw,58px);font-weight:950;letter-spacing:-.06em;line-height:.95}
-        .power-caption{margin-top:8px;font-size:11px;opacity:.52;font-weight:750}
-        .power-track{width:min(250px,65vw);height:5px;border-radius:999px;overflow:hidden;background:rgba(127,127,127,.12);margin-top:17px}
-        .power-track-fill{height:100%;border-radius:inherit;background:var(--primary-color);transition:width .45s ease}
-        .power-track-labels{width:min(250px,65vw);display:flex;justify-content:space-between;margin-top:7px;font-size:9px;opacity:.42;font-weight:750}
-        .feature-card,.metric,.diag-row,.chart-card,.section{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
-        @media(hover:hover){.feature-card:hover,.metric:hover,.diag-row:hover{transform:translateY(-2px)}}
-        .diag-fill,.power-track-fill{transition:width .5s cubic-bezier(.2,.8,.2,1)}
-        @keyframes ambientPulse{0%,100%{transform:scale(.96);opacity:.18}50%{transform:scale(1.06);opacity:.34}}
-        @keyframes ringPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
-        @media(prefers-reduced-motion:reduce){.hero.is-charging .hero-ambient,.hero.is-charging .power-ring{animation:none!important}.feature-card,.metric,.diag-row,.chart-card,.section,.diag-fill,.power-track-fill{transition:none!important}}
-@media(max-width:1020px){
-          .session-grid{grid-template-columns:repeat(2,1fr)}
-          .metrics{grid-template-columns:repeat(2,1fr)}
-        }
-        @media(max-width:760px){
-          .hero-grid{grid-template-columns:1fr}.hero-kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}.power-block{margin-top:4px}
-          .power-block{text-align:left;min-width:0}
-          .power-row{justify-content:flex-start}
-          .session-strip{justify-content:flex-start}
-          .session-item{text-align:left}
-        }
-        @media(max-width:620px){
-          .app{padding:0 0 42px}
-          .menu-btn{display:flex}
-          .topbar-main{min-height:62px;padding:9px 10px 7px;gap:7px}
-          .app-identity{gap:8px}
-          .app-icon{width:39px;height:39px;border-radius:12px}
-          .app-icon ha-icon{--mdc-icon-size:22px}
-          .brand-title{font-size:19px}
-          .brand-subtitle{font-size:10px;margin-top:3px}
-          .version-badge{font-size:8px;padding:3px 6px}
-          .nav-scroller{padding:0 10px}
-          .nav{gap:18px;width:max-content;min-width:max-content}
-          .nav-button{padding:9px 1px 11px;font-size:12px;min-height:42px;flex:none;justify-content:flex-start}
-          .nav-button ha-icon{--mdc-icon-size:18px}
-          .page{padding:12px 10px 0}
-          .hero{padding:22px;border-radius:24px}
-          .section{padding:15px}
-          .charge-control{align-items:stretch;flex-direction:column;padding:15px}.charge-action{justify-content:center;width:100%}
-          .session-grid,.overview-grid,.metrics{grid-template-columns:1fr}.hero-kpi-row{grid-template-columns:1fr 1fr}.hero-kpi:last-child{grid-column:1/-1}.power-ring{width:min(220px,72vw)}.power-track,.power-track-labels{width:min(220px,72vw)}
-          .chart-svg{height:180px}
-          .footer{padding:0 10px}
-        }
-      </style>
-
-      <div class="app ${forcedThemeClass}">
+      <style>${this._styles(dark)}</style>
+      <div class="wrap">
         <header class="topbar">
-          <div class="topbar-main">
-            <button class="menu-btn" data-menu-toggle type="button" aria-label="Apri menu Home Assistant" title="Menu Home Assistant">
-              <ha-icon icon="mdi:menu"></ha-icon>
-            </button>
-            <div class="app-identity">
-              <div class="app-icon"><ha-icon icon="mdi:ev-station"></ha-icon></div>
-              <div class="brand">
-                <div class="brand-line">
-                  <div class="brand-title">DAZE Dashboard</div>
-                  <span class="version-badge">${this._dashboardVersion()}</span>
-                </div>
-                <div class="brand-subtitle">${this._tr("Wallbox · Charge Center")}</div>
-              </div>
+          <div class="brand">
+            <div class="brand-logo">
+              <img src="/daze_home_static/brand/${iconFile}" alt="Daze Home" data-brand-img="1" />
+            </div>
+            <div>
+              <div class="brand-title">Daze Home</div>
+              <div class="brand-sub">${this._esc(this._tr("subtitle"))}</div>
             </div>
           </div>
-          <div class="nav-scroller">
-            ${this._languageSelector()}
-        <nav class="nav">
-              ${this._navButton("overview", "mdi:view-dashboard-outline", this._tr("Panoramica"))}
-              ${opts.show_diagnostics ? this._navButton("diagnostics", "mdi:stethoscope", this._tr("Diagnostica")) : ""}
-              ${this._navButton("info", "mdi:information-outline", this._tr("Informazioni"))}
+          <div class="top-controls">
+            <nav class="seg" aria-label="Navigation">
+              ${tabs
+                .map(
+                  ([id, label]) =>
+                    `<button type="button" class="seg-btn ${
+                      this._tab === id ? "active" : ""
+                    }" data-tab="${id}">${this._esc(label)}</button>`
+                )
+                .join("")}
             </nav>
+            <select class="select" id="lang-select" aria-label="Language">
+              ${DAZE_HOME_LANGS.map(
+                (l) => `<option value="${l.code}" ${curLang === l.code ? "selected" : ""}>${l.short}</option>`
+              ).join("")}
+            </select>
+            <button type="button" class="btn btn-ghost btn-xs" id="theme-toggle">${dark ? "☀" : "☾"}</button>
           </div>
         </header>
-
-        <main class="page">
-<section class="hero ${this._chargingPulseClass()}">
-        <div class="hero-ambient"></div>
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <div class="eyebrow-row">
-              <span class="status-pill ${this._statusTone()}">
-                <ha-icon icon="${this._statusIcon()}"></ha-icon>
-                ${this._statusLabel()}
-              </span>
-            </div>
-            <div class="hero-title">${this._tr("Energia in tempo reale")}</div>
-            <div class="hero-subtitle">${this._tr("Wallbox DAZE · aggiornamento live da Home Assistant")}</div>
-            <div class="hero-kpi-row">
-              <div class="hero-kpi">
-                <div class="hero-kpi-label">${this._tr("Energia sessione")}</div>
-                <div class="hero-kpi-value">${this._sessionEnergyHtml()}</div>
-              </div>
-              <div class="hero-kpi">
-                <div class="hero-kpi-label">${this._tr("Durata")}</div>
-                <div class="hero-kpi-value compact">${this._sessionDuration()}</div>
-              </div>
-              <div class="hero-kpi">
-                <div class="hero-kpi-label">${this._tr("Costo stimato")}</div>
-                <div class="hero-kpi-value compact">${this._estimatedCost()}</div>
-              </div>
-            </div>
-          </div>
-          <div class="power-block">
-            <div class="power-ring" style="--progress:${this._heroProgress()}">
-              <div class="power-ring-inner">
-                <div class="power-label">${this._tr("Potenza")}</div>
-                <div class="power-number">${this._chargingPowerHtml()}</div>
-                <div class="power-caption">${this._number("charging_current_l1", 1, " A")} · ${this._number("voltage_l1", 0, " V")}</div>
-              </div>
-            </div>
-            <div class="power-track"><div class="power-track-fill" style="width:${this._heroProgress()}%"></div></div>
-            <div class="power-track-labels"><span>0%</span><span>${Math.round(this._heroProgress())}% ${this._tr("del limite")}</span><span>100%</span></div>
-          </div>
-        </div>
-      </section>
-${this._data.available ? (
-          this._activeView === "diagnostics"
-            ? this._renderDiagnostics()
-            : this._activeView === "info"
-              ? this._renderInfo()
-              : this._renderOverview(evse,error,charging)
-        ) : `<div class="notice">${this._tr("Nessuna entità compatibile con daze è stata rilevata. Installa e configura prima l'integrazione daze.")}</div>`}
-
-        <div class="footer">
-          <span>DAZE Dashboard v${this._dashboardVersion()}</span>
-          <span>·</span>
-          
-          <span>Powered by <strong>daze_home</strong></span>
-        </div>
-        </main>
+        ${content}
+        <footer class="footer">
+          <span>Daze Home · v${this._esc(this._version())}</span>
+          <span>daze_home</span>
+        </footer>
+        ${
+          this._toast
+            ? `<div class="toast tone-${this._toast.tone}">${this._esc(this._toast.msg)}</div>`
+            : ""
+        }
       </div>
     `;
+
+    const brandImg = this.shadowRoot.querySelector("[data-brand-img]");
+    if (brandImg) {
+      brandImg.addEventListener("error", () => {
+        if (brandImg.parentElement) {
+          brandImg.parentElement.innerHTML = DAZE_HOME_SVG_FALLBACK;
+        }
+      });
+    }
 
     this._bindEvents();
   }
 }
 
 if (!customElements.get("daze-home-panel")) {
-  customElements.define("daze-home-panel", DazeDashboardPanel);
+  customElements.define("daze-home-panel", DazeHomePanel);
 }

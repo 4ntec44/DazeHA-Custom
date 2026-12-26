@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.0.0)
+# Documentation complète — Daze Home (v1.1.0)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.0.0` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.1.0` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -31,7 +31,7 @@ Principes d’architecture :
 - **Un coordinateur par compte Daze** (`DazeCoordinator`), typé via `entry.runtime_data` (`DazeConfigEntry = ConfigEntry[DazeCoordinator]`).
 - **Concurrency maîtrisée** : un sémaphore unique (`MAX_CONCURRENT_SOCKET_REQUESTS = 5`) borne les appels parallèles vers `/remoteInfo` et `/commandAuthorizations`.
 - **Tolérance aux pannes partielles** : si un endpoint secondaire (`remoteInfo` ou `commandAuthorizations`) échoue sur une prise ou une borne, les dernières valeurs valides sont conservées et l’erreur est journalisée en avertissement. Seules les erreurs d’authentification (`ConfigEntryAuthFailed`) déclenchent le flux de ré-authentification.
-- **Panneau latéral intégré** : `panel.py` enregistre les ressources statiques (`/daze_home_static`), le composant Web (`daze-home-panel`) et les commandes WebSocket (`daze_home/dashboard_subscribe`, `daze_home/dashboard_action`).
+- **Panneau latéral intégré** : `panel.py` enregistre les ressources statiques (`/daze_home_static` et `/daze_home_static/brand`), le composant Web (`daze-home-panel`) et les commandes WebSocket (`daze_home/dashboard_subscribe`, `daze_home/dashboard_action`, `daze_home/dashboard_history`).
 - **Domaine dédié `daze_home`** : évite toute collision de dossier ou de cache avec d’autres intégrations nommées `daze`.
 
 ---
@@ -178,13 +178,21 @@ Home Assistant crée trois niveaux d’appareils liés par `via_device` :
 Le panneau **Daze Home** (`/daze-home`) est servi directement depuis `/daze_home_static/daze-home-panel.js` et découvre automatiquement les entités de la plateforme `daze_home` grâce à `entity_map.py`, quels que soient les `entity_id` personnalisés par l’utilisateur.
 
 ### Commandes WebSocket exposées
-- **`daze_home/dashboard_subscribe`** : abonne l’interface aux changements d’état temps réel de toutes les entités découvertes et transmet les options d’affichage (`show_chart`, `show_diagnostics`, `show_session_stats`, `theme`, `language`).
-- **`daze_home/dashboard_action`** (`action`: `"start" | "resume" | "stop"`) : déclenche `button.press` sur l’entité correspondante et retourne `{"success": true}` (ou une erreur `entity_not_found`).
+- **`daze_home/dashboard_subscribe`** : abonne l’interface aux changements d’état temps réel de **toutes** les bornes découvertes (`chargers: [...]`) et transmet les options d’affichage (`show_chart`, `show_diagnostics`, `show_session_stats`, `theme`, `language`).
+- **`daze_home/dashboard_action`** (`action`: `"start" | "resume" | "stop"`, `charger_id?`: identifiant borne) : déclenche `button.press` sur la borne ciblée et retourne `{"success": true, "charger_id": "..."}`.
+- **`daze_home/dashboard_history`** (`charger_id?`, `days`: 1–90) : reconstruit l’historique des sessions de charge à partir du Recorder Home Assistant (avec repli automatique sur la session active si le Recorder est désactivé).
 
 ### Vues du panneau
-- **Aperçu** : bandeau temps réel (statut, énergie, durée, coût estimé avec devise dynamique, jauge de puissance), boutons de pilotage, statistiques de session, graphique live (échantillonnage toutes les 5 s sur 5 min) et paramètres électriques.
-- **Diagnostics** : températures boîtier et carte avec seuils (normal / élevée / critique), état ventilateur, Wi-Fi, erreur système, commande disponible, début/durée/ID/utilisateur de session.
-- **Informations** : tarif énergétique, versions firmware/logiciel, identifiant d’intégration `daze_home` et récapitulatif des préférences configurées.
+- **Parc de bornes (multi-bornes)** : synthèse agrégée (puissance totale, bornes actives, énergie en cours, tarif) et carte individuelle par borne avec pilotage direct.
+- **Aperçu** : jauge SVG temps réel, énergie/durée/coût estimé, courbe live 5 min, phases L1/L2/L3 et commandes.
+- **Historique** : périodes 7 / 30 / 90 jours, filtre par borne, recherche, totaux KPI et tableau détaillé des sessions.
+- **Diagnostics** : températures boîtier et carte, ventilateur, Wi-Fi, erreur système, courant réseau L1/L2/L3, ID et utilisateur de session.
+- **Informations** : tarif énergétique, versions firmware/logiciel, modes éco / DLM / photovoltaïque, identifiant `daze_home` et préférences actives.
+
+### Icônes de marque (`brand/`)
+Le dossier `custom_components/daze_home/brand/` contient les 8 variantes PNG RGBA (`icon.png`, `icon@2x.png`, `dark_icon.png`, `dark_icon@2x.png`, `logo.png`, `logo@2x.png`, `dark_logo.png`, `dark_logo@2x.png`), également servies dans le panneau via `/daze_home_static/brand/`.
+- Sur **Home Assistant 2026.3+**, l’icône locale est servie automatiquement hors ligne après un redémarrage complet et un rechargement forcé du navigateur (`Ctrl+F5`).
+- Sur **HACS** et les versions antérieures de Home Assistant, l’icône du catalogue est lue depuis `brands.home-assistant.io` : une soumission unique du dossier `custom_integrations/daze_home/` au dépôt `home-assistant/brands` permet d’afficher aussi l’icône dans la boutique HACS.
 
 ---
 
@@ -340,6 +348,12 @@ Vérifiez la stabilité réseau vers `cognito-idp.eu-central-1.amazonaws.com` et
 ---
 
 ## 13. Journal des modifications
+
+### v1.1.0 — Tableau de bord moderne, multi-bornes, historique et pack d’icônes complet
+- Refonte complète du panneau latéral **Daze Home** (`daze-home-panel.js`) au design moderne, unifié sous la marque **Daze Home**.
+- Support **multi-bornes** temps réel (découverte via `device_registry` dans `entity_map.py`, vue parc, totaux agrégés et commandes ciblées par `charger_id`).
+- Ajout de l’**historique des sessions de charge** via Recorder (`daze_home/dashboard_history`, périodes 7/30/90 j, filtres et recherche).
+- Pack complet des **8 icônes/logos RGBA** dans `brand/` (versions claires et sombres + `@2x`) et exposition statique `/daze_home_static/brand/`.
 
 ### v1.0.0 — Premier déploiement officiel
 - Domaine indépendant `daze_home` (**Daze Home**) prêt pour HACS et conforme `hassfest`.

@@ -1,7 +1,8 @@
-"""Enregistrement du panneau latéral DAZE Dashboard et API WebSocket."""
+"""Enregistrement du panneau latéral Daze Home et API WebSocket multi-bornes."""
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +33,7 @@ from .const import (
     STATIC_URL,
     VERSION,
 )
-from .entity_map import DazeEntityMap, discover_daze_entities
+from .entity_map import DazeChargerMap, discover_daze_chargers
 
 _DATA_WS = f"{DOMAIN}_dashboard_ws_registered"
 _DATA_STATIC = f"{DOMAIN}_dashboard_static_registered"
@@ -59,29 +60,274 @@ def _dashboard_options(hass: HomeAssistant) -> dict[str, Any]:
     }
 
 
-def _state_payload(hass: HomeAssistant, entity_map: DazeEntityMap) -> dict[str, Any]:
+def _extract_values(hass: HomeAssistant, charger: DazeChargerMap) -> dict[str, Any]:
     values: dict[str, Any] = {}
-    for logical_key, entity_id in entity_map.entities.items():
+    for logical_key, entity_id in charger.entities.items():
         state = hass.states.get(entity_id)
         if state is None:
             values[logical_key] = None
             continue
 
-        values[logical_key] = {
+        item: dict[str, Any] = {
             "state": state.state,
             "unit": state.attributes.get("unit_of_measurement"),
             "available": state.state not in ("unknown", "unavailable"),
         }
         if logical_key == "tariff":
-            values[logical_key]["currency_symbol"] = state.attributes.get("currency_symbol")
-            values[logical_key]["currency_code"] = state.attributes.get("currency_code")
+            item["currency_symbol"] = state.attributes.get("currency_symbol")
+            item["currency_code"] = state.attributes.get("currency_code")
+        values[logical_key] = item
+    return values
 
+
+def _serialize_charger(hass: HomeAssistant, charger: DazeChargerMap) -> dict[str, Any]:
     return {
-        "available": bool(entity_map.entities),
-        "integration": "daze_home",
-        "values": values,
+        "id": charger.charger_id,
+        "name": charger.name,
+        "model": charger.model,
+        "sw_version": charger.sw_version,
+        "values": _extract_values(hass, charger),
+    }
+
+
+def _state_payload(hass: HomeAssistant, chargers: list[DazeChargerMap]) -> dict[str, Any]:
+    serialized = [_serialize_charger(hass, charger) for charger in chargers]
+    primary_values = serialized[0]["values"] if serialized else {}
+    return {
+        "available": bool(serialized),
+        "integration": DOMAIN,
+        "version": VERSION,
+        "chargers": serialized,
+        "values": primary_values,
         "options": _dashboard_options(hass),
     }
+
+
+def _to_float(raw: Any) -> float | None:
+    if raw is None or raw in ("unknown", "unavailable", ""):
+        return None
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def _build_session_history_sync(
+    hass: HomeAssistant,
+    chargers: list[DazeChargerMap],
+    days: int,
+) -> list[dict[str, Any]]:
+    """Reconstruit l'historique des sessions de charge via le Recorder Home Assistant."""
+    try:
+        from homeassistant.components.recorder import history as recorder_history
+    except ImportError:
+        return []
+
+    now = datetime.now(timezone.utc)
+    start_utc = now - timedelta(days=days)
+    sessions: list[dict[str, Any]] = []
+
+    for charger in chargers:
+        sid_entity = charger.entities.get("session_id")
+        energy_entity = charger.entities.get("session_energy") or charger.entities.get(
+            "session_energy_remote"
+        )
+        duration_entity = charger.entities.get("session_duration")
+        user_entity = charger.entities.get("session_user")
+        tariff_entity = charger.entities.get("tariff")
+
+        tracked = [
+            eid
+            for eid in (sid_entity, energy_entity, duration_entity, user_entity, tariff_entity)
+            if eid
+        ]
+        if not tracked or not sid_entity:
+            continue
+
+        states_map = recorder_history.get_significant_states(
+            hass,
+            start_utc,
+            now,
+            entity_ids=tracked,
+            include_start_time_state=True,
+            significant_changes_only=True,
+        )
+
+        sid_states = states_map.get(sid_entity, [])
+        if not sid_states:
+            continue
+
+        def _value_at(entity_id: str | None, ts: datetime) -> tuple[str | None, dict[str, Any]]:
+            if not entity_id:
+                return None, {}
+            found_state: str | None = None
+            found_attrs: dict[str, Any] = {}
+            for st in states_map.get(entity_id, []):
+                if st.last_changed <= ts:
+                    found_state = st.state
+                    found_attrs = dict(st.attributes or {})
+                else:
+                    break
+            return found_state, found_attrs
+
+        def _max_numeric_in_window(
+            entity_id: str | None,
+            win_start: datetime,
+            win_end: datetime,
+        ) -> float | None:
+            if not entity_id:
+                return None
+            best: float | None = None
+            for st in states_map.get(entity_id, []):
+                if win_start <= st.last_changed <= win_end:
+                    val = _to_float(st.state)
+                    if val is not None and (best is None or val > best):
+                        best = val
+            return best
+
+        grouped: dict[str, dict[str, Any]] = {}
+        current_sid: str | None = None
+
+        for st in sid_states:
+            raw_sid = st.state
+            if raw_sid in ("unknown", "unavailable", "", "None"):
+                if current_sid and current_sid in grouped:
+                    grouped[current_sid]["end_dt"] = st.last_changed
+                    grouped[current_sid]["active"] = False
+                current_sid = None
+                continue
+
+            sid = str(raw_sid)
+            if current_sid and current_sid != sid and current_sid in grouped:
+                grouped[current_sid]["end_dt"] = st.last_changed
+                grouped[current_sid]["active"] = False
+
+            entry = grouped.setdefault(
+                sid,
+                {
+                    "session_id": sid,
+                    "charger_id": charger.charger_id,
+                    "charger_name": charger.name,
+                    "start_dt": st.last_changed,
+                    "end_dt": now,
+                    "active": True,
+                },
+            )
+            entry["end_dt"] = max(entry["end_dt"], st.last_changed)
+            current_sid = sid
+
+        # Marque uniquement la dernière session ouverte si toujours active actuellement
+        live_sid_state = hass.states.get(sid_entity)
+        live_sid = (
+            live_sid_state.state
+            if live_sid_state and live_sid_state.state not in ("unknown", "unavailable", "")
+            else None
+        )
+
+        for sid, entry in grouped.items():
+            is_active = sid == live_sid
+            end_dt = now if is_active else entry["end_dt"]
+            start_dt = entry["start_dt"]
+
+            energy = _max_numeric_in_window(energy_entity, start_dt, end_dt)
+            if energy is None and energy_entity:
+                e_raw, _ = _value_at(energy_entity, end_dt)
+                energy = _to_float(e_raw)
+
+            duration_val = _max_numeric_in_window(duration_entity, start_dt, end_dt)
+            if duration_val is None:
+                duration_val = max(0.0, (end_dt - start_dt).total_seconds() / 60.0)
+
+            user_raw, _ = _value_at(user_entity, start_dt)
+            if user_raw in ("unknown", "unavailable", "", "None"):
+                user_raw = None
+
+            tariff_raw, tariff_attrs = _value_at(tariff_entity, end_dt)
+            tariff_num = _to_float(tariff_raw)
+            currency_symbol = tariff_attrs.get("currency_symbol") or "€"
+            cost = (
+                round(energy * tariff_num, 2)
+                if energy is not None and tariff_num is not None
+                else None
+            )
+
+            # Ignore les sessions vides sans énergie ni durée significative
+            if (energy is None or energy <= 0.0) and duration_val < 1.0 and not is_active:
+                continue
+
+            sessions.append(
+                {
+                    "session_id": sid,
+                    "charger_id": entry["charger_id"],
+                    "charger_name": entry["charger_name"],
+                    "start_time": start_dt.isoformat(),
+                    "end_time": None if is_active else end_dt.isoformat(),
+                    "energy_kwh": round(energy, 3) if energy is not None else 0.0,
+                    "duration_min": round(duration_val, 1),
+                    "estimated_cost": cost,
+                    "currency_symbol": currency_symbol,
+                    "user": user_raw,
+                    "status": "active" if is_active else "completed",
+                }
+            )
+
+    sessions.sort(key=lambda item: item["start_time"], reverse=True)
+    return sessions[:200]
+
+
+def _fallback_live_sessions(
+    hass: HomeAssistant,
+    chargers: list[DazeChargerMap],
+) -> list[dict[str, Any]]:
+    """Retourne la session en cours lorsque le Recorder n'est pas disponible."""
+    now = datetime.now(timezone.utc)
+    items: list[dict[str, Any]] = []
+    for charger in chargers:
+        sid_id = charger.entities.get("session_id")
+        sid_state = hass.states.get(sid_id) if sid_id else None
+        if not sid_state or sid_state.state in ("unknown", "unavailable", ""):
+            continue
+        energy_id = charger.entities.get("session_energy")
+        energy_state = hass.states.get(energy_id) if energy_id else None
+        energy = _to_float(energy_state.state) if energy_state else None
+        duration_id = charger.entities.get("session_duration")
+        duration_state = hass.states.get(duration_id) if duration_id else None
+        duration = _to_float(duration_state.state) if duration_state else 0.0
+        tariff_id = charger.entities.get("tariff")
+        tariff_state = hass.states.get(tariff_id) if tariff_id else None
+        tariff = _to_float(tariff_state.state) if tariff_state else None
+        currency_symbol = (
+            tariff_state.attributes.get("currency_symbol")
+            if tariff_state
+            else None
+        ) or "€"
+        user_id = charger.entities.get("session_user")
+        user_state = hass.states.get(user_id) if user_id else None
+        user_val = (
+            user_state.state
+            if user_state and user_state.state not in ("unknown", "unavailable", "")
+            else None
+        )
+        items.append(
+            {
+                "session_id": sid_state.state,
+                "charger_id": charger.charger_id,
+                "charger_name": charger.name,
+                "start_time": sid_state.last_changed.isoformat()
+                if sid_state.last_changed
+                else now.isoformat(),
+                "end_time": None,
+                "energy_kwh": round(energy, 3) if energy is not None else 0.0,
+                "duration_min": round(duration or 0.0, 1),
+                "estimated_cost": round(energy * tariff, 2)
+                if energy is not None and tariff is not None
+                else None,
+                "currency_symbol": currency_symbol,
+                "user": user_val,
+                "status": "active",
+            }
+        )
+    return items
 
 
 @websocket_api.websocket_command({vol.Required("type"): "daze_home/dashboard_subscribe"})
@@ -91,19 +337,24 @@ async def websocket_subscribe(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Abonne le panneau Web aux mises à jour temps réel des entités Daze."""
-    entity_map = discover_daze_entities(hass)
+    """Abonne le panneau Web aux mises à jour temps réel de toutes les bornes Daze."""
+    chargers = discover_daze_chargers(hass)
+    tracked_ids = list(
+        dict.fromkeys(
+            entity_id for charger in chargers for entity_id in charger.entity_ids
+        )
+    )
 
     @callback
     def send_update(*_: Any) -> None:
-        connection.send_event(msg["id"], _state_payload(hass, entity_map))
+        connection.send_event(msg["id"], _state_payload(hass, chargers))
 
     connection.send_result(msg["id"])
 
-    if entity_map.entity_ids:
+    if tracked_ids:
         connection.subscriptions[msg["id"]] = async_track_state_change_event(
             hass,
-            entity_map.entity_ids,
+            tracked_ids,
             send_update,
         )
 
@@ -114,6 +365,7 @@ async def websocket_subscribe(
     {
         vol.Required("type"): "daze_home/dashboard_action",
         vol.Required("action"): vol.In(ACTION_TO_ENTITY_KEY),
+        vol.Optional("charger_id"): str,
     }
 )
 @websocket_api.async_response
@@ -122,10 +374,30 @@ async def websocket_action(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Exécute start/resume/stop via les boutons natifs de l'intégration."""
-    entity_map = discover_daze_entities(hass)
-    entity_id = entity_map.entities.get(ACTION_TO_ENTITY_KEY[msg["action"]])
+    """Exécute start/resume/stop sur la borne demandée."""
+    chargers = discover_daze_chargers(hass)
+    if not chargers:
+        connection.send_error(
+            msg["id"],
+            "entity_not_found",
+            "Aucune borne Daze Home détectée.",
+        )
+        return
 
+    requested_id = msg.get("charger_id")
+    target = next(
+        (charger for charger in chargers if charger.charger_id == requested_id),
+        chargers[0] if not requested_id else None,
+    )
+    if target is None:
+        connection.send_error(
+            msg["id"],
+            "charger_not_found",
+            "La borne demandée est introuvable.",
+        )
+        return
+
+    entity_id = target.entities.get(ACTION_TO_ENTITY_KEY[msg["action"]])
     if entity_id is None:
         connection.send_error(
             msg["id"],
@@ -140,21 +412,82 @@ async def websocket_action(
         {"entity_id": entity_id},
         blocking=True,
     )
-    connection.send_result(msg["id"], {"success": True})
+    connection.send_result(
+        msg["id"],
+        {"success": True, "charger_id": target.charger_id},
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "daze_home/dashboard_history",
+        vol.Optional("charger_id"): str,
+        vol.Optional("days", default=30): vol.All(vol.Coerce(int), vol.Range(min=1, max=90)),
+    }
+)
+@websocket_api.async_response
+async def websocket_history(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Retourne l'historique des sessions de charge pour une ou plusieurs bornes."""
+    chargers = discover_daze_chargers(hass)
+    requested_id = msg.get("charger_id")
+    if requested_id and requested_id != "all":
+        chargers = [c for c in chargers if c.charger_id == requested_id]
+
+    if not chargers:
+        connection.send_result(msg["id"], {"sessions": [], "days": msg["days"]})
+        return
+
+    days = int(msg["days"])
+    sessions: list[dict[str, Any]] = []
+    source = "recorder"
+
+    if "recorder" in hass.config.components:
+        from homeassistant.components.recorder import get_instance
+
+        sessions = await get_instance(hass).async_add_executor_job(
+            _build_session_history_sync,
+            hass,
+            chargers,
+            days,
+        )
+    else:
+        source = "live_only"
+        sessions = _fallback_live_sessions(hass, chargers)
+
+    if not sessions:
+        live = _fallback_live_sessions(hass, chargers)
+        if live:
+            sessions = live
+            source = "live_only"
+
+    connection.send_result(
+        msg["id"],
+        {"sessions": sessions, "days": days, "source": source},
+    )
 
 
 async def async_register_dashboard(hass: HomeAssistant) -> None:
-    """Enregistre WebSocket, ressources statiques et panneau latéral."""
+    """Enregistre WebSocket, ressources statiques (panel + brand) et panneau latéral."""
     if not hass.data.get(_DATA_WS):
         websocket_api.async_register_command(hass, websocket_subscribe)
         websocket_api.async_register_command(hass, websocket_action)
+        websocket_api.async_register_command(hass, websocket_history)
         hass.data[_DATA_WS] = True
 
     if not hass.data.get(_DATA_STATIC):
-        frontend_dir = Path(__file__).parent / "frontend"
-        await hass.http.async_register_static_paths(
-            [StaticPathConfig(STATIC_URL, str(frontend_dir), False)]
-        )
+        base_dir = Path(__file__).parent
+        frontend_dir = base_dir / "frontend"
+        brand_dir = base_dir / "brand"
+        static_paths = [StaticPathConfig(STATIC_URL, str(frontend_dir), False)]
+        if brand_dir.is_dir():
+            static_paths.append(
+                StaticPathConfig(f"{STATIC_URL}/brand", str(brand_dir), True)
+            )
+        await hass.http.async_register_static_paths(static_paths)
         hass.data[_DATA_STATIC] = True
 
     if not hass.data.get(_DATA_PANEL):
@@ -173,7 +506,7 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
 
 @callback
 def async_unregister_dashboard(hass: HomeAssistant) -> None:
-    """Retire proprement le panneau latéral si plus aucune entrée Daze n'est active."""
+    """Retire proprement le panneau latéral si plus aucune entrée Daze Home n'est active."""
     if hass.data.get(_DATA_PANEL):
         frontend.async_remove_panel(hass, PANEL_URL, warn_if_unknown=False)
         hass.data[_DATA_PANEL] = False

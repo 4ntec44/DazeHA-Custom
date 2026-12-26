@@ -1,7 +1,16 @@
 import JSZip from 'jszip';
 import { ALL_FIXED_FILES, type FixedFile } from '../data/fixedFiles';
 
-const BRAND_FILES = ['icon.png', 'icon@2x.png', 'logo.png', 'logo@2x.png'];
+const BRAND_FILES = [
+  'icon.png',
+  'icon@2x.png',
+  'dark_icon.png',
+  'dark_icon@2x.png',
+  'logo.png',
+  'logo@2x.png',
+  'dark_logo.png',
+  'dark_logo@2x.png',
+];
 
 function triggerDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -51,5 +60,5 @@ export async function downloadComponentZip(): Promise<void> {
   }
 
   const blob = await zip.generateAsync({ type: 'blob' });
-  triggerDownload(blob, 'daze-home-v1.0.0.zip');
+  triggerDownload(blob, 'daze-home-v1.1.0.zip');
 }

@@ -1,7 +1,7 @@
 # Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.0.0-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.1.0-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec un tableau de bord latéral intégré, entièrement configurable sans YAML.
@@ -20,9 +20,12 @@ Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettan
 - **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. `EUR/kWh`).
 - **9 capteurs binaires natifs (`binary_sensor`)** : charge en cours, charge en pause, pause programmée, pause tarif intelligent, problème détecté, connectivité borne, mode éco / solaire, délestage dynamique (DPM) et installation photovoltaïque.
 
-### Tableau de bord latéral intégré
+### Tableau de bord latéral moderne, multi-bornes et historique
 - **Panneau dédié dans la barre latérale** (`Daze Home`), embarqué directement dans l’intégration sans second composant à installer.
-- **Trois vues** : Aperçu (puissance en direct, graphique 5 min, pilotage et statistiques), Diagnostics avancés et Informations système.
+- **Vue multi-bornes** : supervisez et pilotez plusieurs Dazebox Home sur le même écran (puissance agrégée, bornes actives, commandes Démarrer / Reprendre / Arrêter par borne).
+- **Historique des sessions** : consultation des recharges sur 7, 30 ou 90 jours reconstruites depuis le Recorder Home Assistant (filtre par borne, recherche, énergie totale, coût estimé et durée moyenne).
+- **Quatre vues** : Aperçu (jauge SVG, courbe 5 min, phases L1/L2/L3), Historique, Diagnostics avancés et Informations.
+- **Icônes locales complètes** : pack `brand/` light et dark (`icon`, `dark_icon`, `logo`, `dark_logo` + `@2x`) pour Home Assistant 2026.3+.
 - **Thème adaptable** (auto, clair, sombre) et préférences modifiables directement dans **Options**, sans YAML.
 
 ### Multilingue (6 langues)

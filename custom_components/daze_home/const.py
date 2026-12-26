@@ -7,7 +7,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze_home"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -26,7 +26,7 @@ MAX_SCAN_INTERVAL = timedelta(seconds=300)
 MAX_CONCURRENT_SOCKET_REQUESTS = 5
 TOKEN_REFRESH_LEEWAY_SECONDS = 300
 
-# --- Panneau latéral DAZE Dashboard intégré ---
+# --- Panneau latéral Daze Home intégré ---
 PANEL_URL = "daze-home"
 PANEL_TITLE = "Daze Home"
 PANEL_ICON = "mdi:ev-station"

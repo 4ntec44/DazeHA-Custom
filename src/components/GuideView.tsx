@@ -7,10 +7,10 @@ const INSTALL_COMMANDS = [
     id: 'clone-and-copy',
     title: '01. Déployer l’arborescence conforme HACS / Home Assistant',
     description:
-      'La racine du dépôt (et le ZIP v1.0.0) ne contient plus aucune référence aux dépôts tiers. Si HACS indique qu’un ancien dépôt possède déjà le dossier daze, supprimez d’abord l’ancienne entrée HACS, effacez l’ancien dossier dans /config/custom_components/ et redémarrez Home Assistant.',
+      'La racine du dépôt (et le ZIP v1.1.0) embarque les 8 icônes/logos brand/ clairs et sombres, le tableau de bord multi-bornes et l’historique natif Recorder. Si HACS affiche encore un ancien texte « Fork de… », mettez à jour le champ Description dans les réglages GitHub de votre dépôt.',
     code: `# Option A : copie manuelle directe dans Home Assistant
 rm -rf /config/custom_components/daze_home
-unzip daze-home-v1.0.0.zip -d /tmp/daze-ha
+unzip daze-home-v1.1.0.zip -d /tmp/daze-ha
 cp -r /tmp/daze-ha/custom_components/daze_home /config/custom_components/daze_home
 
 # Option B : dépôt GitHub ajouté comme "Dépôt personnalisé" dans HACS (catégorie Intégration)`,

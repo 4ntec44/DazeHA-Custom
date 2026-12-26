@@ -1,6 +1,6 @@
 [project]
 name = "daze-home"
-version = "1.0.0"
+version = "1.1.0"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"
