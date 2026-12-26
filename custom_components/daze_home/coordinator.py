@@ -6,6 +6,7 @@ import asyncio
 import logging
 from datetime import timedelta
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -28,10 +29,12 @@ class DazeCoordinator(DataUpdateCoordinator[DazeAccountData]):
         email: str,
         identity_id: str,
         update_interval: timedelta,
+        config_entry: ConfigEntry | None = None,
     ) -> None:
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name=f"{DOMAIN} ({email})",
             update_interval=update_interval,
         )

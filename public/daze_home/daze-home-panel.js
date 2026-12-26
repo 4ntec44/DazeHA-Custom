@@ -1010,7 +1010,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.4";
+    return this._panel?.config?.version || this._data?.version || "1.3.5";
   }
 
   _renderSparkline(charger) {

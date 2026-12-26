@@ -1,7 +1,7 @@
 # Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.4-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.5-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
@@ -19,8 +19,8 @@ Remplacez à tout moment le tarif issu de l’API cloud Daze sur le capteur rés
 - **Tarif API Daze** : tarif automatique remonté par le cloud Daze (comportement par défaut).
 - **Tarif fixe manuel** : saisie directe du prix au kWh et de la devise (`EUR`, `CHF`, `GBP`, `USD`, `JPY`, `CNY`).
 - **Heures Pleines / Heures Creuses (HP / HC)** : prix HP et HC distincts avec plage horaire principale (supporte le passage à minuit, ex. `22:00` → `06:00`) et seconde plage HC méridienne optionnelle (ex. `12:30` → `14:30`).
-- **Tarif EDF Tempo** : saisie des 6 tarifs (**Bleu HC/HP**, **Blanc HC/HP**, **Rouge HC/HP**), sélection des horaires HC/HP, liaison optionnelle à une entité Home Assistant de couleur du jour (ex. intégration RTE Tempo) et couleur par défaut de repli.
-- **Basculement automatique à l’heure exacte** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC ou changement de couleur Tempo, et les coûts affichés dans le tableau de bord et la carte Lovelace utilisent immédiatement le tarif actif.
+- **Tarif EDF Tempo** : saisie des 6 tarifs (**Bleu HC/HP**, **Blanc HC/HP**, **Rouge HC/HP**), sélection des horaires HC/HP, liaison optionnelle à une entité Home Assistant de couleur du jour (ex. intégration RTE Tempo) avec respect de la journée Tempo **06:00 → 06:00** (couleur de la veille conservée entre `00:00` et `05:59`) et couleur par défaut de repli.
+- **Basculement automatique à l’heure exacte** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC ou changement de couleur Tempo, et les coûts de l’historique sont calculés **par tranche horaire** tout au long de la session.
 
 ### Télémétrie complète et capteurs binaires
 - **Par prise** : puissance instantanée (W), énergie de session (`lastEnergy` et `deliveredEnergyAsWattHour` en kWh), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
@@ -48,9 +48,10 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 
 ### Sécurité et fiabilité
 - **Aucun mot de passe stocké en clair** : seuls les jetons de session Cognito sont conservés (migration automatique v1 → v2 et flux `reauth` intégré).
-- **Rafraîchissement de token protégé** par verrou `asyncio.Lock` et déduplication en cas d’appels concurrents.
-- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues au lieu de rendre toute l’intégration indisponible.
-- **Architecture moderne** : `entry.runtime_data`, `OptionsFlow` compatible Home Assistant 2024.12+, décodage JSON défensif et encodage strict des URL.
+- **Rafraîchissement de token protégé** par verrou `asyncio.Lock`, déduplication en cas d’appels concurrents et sans rechargement intempestif des options.
+- **Commandes fiables et sécurisées** : aucune nouvelle tentative sur les requêtes `POST` en timeout, erreur explicite sur HTTP 404, contrôle des permissions `POLICY_CONTROL` et contexte utilisateur propagé depuis le panneau.
+- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues, les nouvelles bornes ajoutées sur le compte sont découvertes dynamiquement sans rechargement, et l’interrupteur renvoie `unknown` (`None`) lorsque la commande disponible est inconnue.
+- **Architecture moderne** : `entry.runtime_data`, `config_entry=entry` sur le coordinateur, `via_device_id`, `OptionsFlow` compatible Home Assistant 2026.8+, décodage JSON défensif et encodage strict des URL.
 - **Domaine indépendant `daze_home`** : installable proprement sans conflit avec d’autres intégrations.
 
 ## Installation rapide
@@ -68,7 +69,7 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 **Paramètres → Appareils et services → Ajouter une intégration → Daze Home**, puis renseignez vos identifiants `webportal.dazeservice.com`.
 
 ## Prérequis
-- **Home Assistant** `2024.12.0` ou supérieur (Python `>= 3.12`).
+- **Home Assistant** `2026.8.0` ou supérieur (Python `>= 3.12`, requis pour `via_device_id`).
 - Un compte DAZE actif (`webportal.dazeservice.com`).
 
 ## Documentation complète

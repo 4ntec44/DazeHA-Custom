@@ -54,7 +54,7 @@ export function AuditView({ onOpenFile }: AuditViewProps) {
     <div className="space-y-8">
       <section className="space-y-3">
         <div className="text-xs font-medium text-slate-500">
-          Dépôt analysé : 4ntec44/Daze-Prev · commit {REPO_META.commit} · v{REPO_META.versionOriginal} → v{REPO_META.versionProposed}
+          Dépôt analysé : 4ntec44/DazeHA-Custom · commit {REPO_META.commit} · v{REPO_META.versionOriginal} → v{REPO_META.versionProposed}
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900 text-balance max-w-3xl">
           Audit technique et corrections pour Home Assistant
@@ -177,7 +177,7 @@ export function AuditView({ onOpenFile }: AuditViewProps) {
                   <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                     <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
                       <div className="px-3.5 py-2 border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-                        Avant (4ntec44/Daze-Prev)
+                        Avant (4ntec44/DazeHA-Custom)
                       </div>
                       <pre className="p-3.5 text-xs font-mono text-slate-700 overflow-x-auto leading-relaxed">
                         <code>{finding.beforeCode}</code>

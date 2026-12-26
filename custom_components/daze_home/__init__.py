@@ -20,6 +20,7 @@ from .const import (
     OPTION_SHOW_DASHBOARD,
 )
 from .coordinator import DazeCoordinator
+from .entity import sync_ensure_devices
 from .panel import (
     async_register_dashboard,
     async_register_frontend_assets,
@@ -68,10 +69,40 @@ async def async_setup_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bool
         email=entry.data[CONF_EMAIL],
         identity_id=entry.unique_id or "",
         update_interval=_scan_interval(entry),
+        config_entry=entry,
     )
     await coordinator.async_config_entry_first_refresh()
 
+    if coordinator.data is not None:
+        sync_ensure_devices(hass, entry, coordinator.data)
+
     entry.runtime_data = coordinator
+    last_options: dict[str, object] = dict(entry.options)
+
+    async def _async_update_listener(
+        hass: HomeAssistant, updated_entry: DazeConfigEntry
+    ) -> None:
+        """Applique la mise à jour d'options uniquement si entry.options a changé."""
+        nonlocal last_options
+        current_options = dict(updated_entry.options)
+        if current_options == last_options:
+            return
+        last_options = current_options
+
+        scan_interval = _scan_interval(updated_entry)
+        if coordinator.update_interval != scan_interval:
+            coordinator.update_interval = scan_interval
+            await coordinator.async_request_refresh()
+        else:
+            # Notifie immédiatement les entités (notamment le capteur tarif) des nouvelles options.
+            coordinator.async_update_listeners()
+
+        await async_register_frontend_assets(hass)
+        if updated_entry.options.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD):
+            await async_register_dashboard(hass)
+        else:
+            async_unregister_dashboard(hass)
+
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -89,24 +120,6 @@ def _scan_interval(entry: DazeConfigEntry) -> timedelta:
             CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL.total_seconds()
         )
     )
-
-
-async def _async_update_listener(hass: HomeAssistant, entry: DazeConfigEntry) -> None:
-    """Applique la mise à jour d'options à chaud sans recharger les entités."""
-    coordinator = entry.runtime_data
-    scan_interval = _scan_interval(entry)
-    if coordinator.update_interval != scan_interval:
-        coordinator.update_interval = scan_interval
-        await coordinator.async_request_refresh()
-    else:
-        # Notifie immédiatement les entités (notamment le capteur tarif) des nouvelles options.
-        coordinator.async_update_listeners()
-
-    await async_register_frontend_assets(hass)
-    if entry.options.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD):
-        await async_register_dashboard(hass)
-    else:
-        async_unregister_dashboard(hass)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bool:

@@ -2,12 +2,26 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import DazeCoordinator
-from .models import DazeEvse, DazeNetwork, DazeNetworkData, DazeSocket
+from .models import DazeAccountData, DazeEvse, DazeNetwork, DazeNetworkData, DazeSocket
+
+
+@dataclass(slots=True)
+class DazeDeviceIds:
+    """Identifiants internes du registre d'appareils créés hiérarchiquement."""
+
+    network_ids: dict[str, str] = field(default_factory=dict)
+    evse_ids: dict[str, str] = field(default_factory=dict)
+    socket_ids: dict[str, str] = field(default_factory=dict)
 
 
 def network_device_info(network: DazeNetwork) -> DeviceInfo:
@@ -19,7 +33,12 @@ def network_device_info(network: DazeNetwork) -> DeviceInfo:
     )
 
 
-def evse_device_info(network: DazeNetwork, evse: DazeEvse) -> DeviceInfo:
+def evse_device_info(
+    network: DazeNetwork,
+    evse: DazeEvse,
+    *,
+    via_device_id: str | None = None,
+) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, evse.serial_number)},
         name=evse.evse_name or evse.serial_number,
@@ -28,18 +47,72 @@ def evse_device_info(network: DazeNetwork, evse: DazeEvse) -> DeviceInfo:
         sw_version=evse.software_version,
         hw_version=evse.firmware_version,
         serial_number=evse.serial_number,
-        via_device=(DOMAIN, network.uid),
+        via_device_id=via_device_id,
     )
 
 
-def socket_device_info(evse: DazeEvse, socket: DazeSocket) -> DeviceInfo:
+def socket_device_info(
+    evse: DazeEvse,
+    socket: DazeSocket,
+    *,
+    via_device_id: str | None = None,
+) -> DeviceInfo:
     return DeviceInfo(
         identifiers={(DOMAIN, socket.id)},
         name=f"{evse.evse_name or evse.serial_number} - {socket.serial_number}",
         manufacturer="Daze",
         model="Prise",
-        via_device=(DOMAIN, evse.serial_number),
+        via_device_id=via_device_id,
     )
+
+
+@callback
+def sync_ensure_devices(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    data: DazeAccountData,
+) -> DazeDeviceIds:
+    """Crée d'abord les appareils parents puis lie les enfants via via_device_id."""
+    dev_reg = dr.async_get(hass)
+    ids = DazeDeviceIds()
+
+    for network_uid, network_data in data.networks.items():
+        network = network_data.network
+        net_dev = dev_reg.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(DOMAIN, network.uid)},
+            name=network.name or network.uid,
+            manufacturer="Daze",
+            model="Réseau",
+        )
+        ids.network_ids[network_uid] = net_dev.id
+
+        for evse in network_data.evses:
+            evse_dev = dev_reg.async_get_or_create(
+                config_entry_id=entry.entry_id,
+                identifiers={(DOMAIN, evse.serial_number)},
+                name=evse.evse_name or evse.serial_number,
+                manufacturer="Daze",
+                model=evse.device_profile or "Dazebox",
+                sw_version=evse.software_version,
+                hw_version=evse.firmware_version,
+                serial_number=evse.serial_number,
+                via_device_id=net_dev.id,
+            )
+            ids.evse_ids[evse.serial_number] = evse_dev.id
+
+            for socket in evse.sockets:
+                socket_dev = dev_reg.async_get_or_create(
+                    config_entry_id=entry.entry_id,
+                    identifiers={(DOMAIN, socket.id)},
+                    name=f"{evse.evse_name or evse.serial_number} - {socket.serial_number}",
+                    manufacturer="Daze",
+                    model="Prise",
+                    via_device_id=evse_dev.id,
+                )
+                ids.socket_ids[socket.id] = socket_dev.id
+
+    return ids
 
 
 class DazeEntity(CoordinatorEntity[DazeCoordinator]):

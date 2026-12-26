@@ -28,7 +28,7 @@ from .const import (
     OPTIMISTIC_STATE_TIMEOUT_SECONDS,
 )
 from .coordinator import DazeCoordinator
-from .entity import DazeSocketEntity, socket_device_info
+from .entity import DazeSocketEntity, socket_device_info, sync_ensure_devices
 from .exceptions import DazeCannotConnectError
 
 
@@ -38,18 +38,36 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    known_unique_ids: set[str] = set()
 
-    entities: list[SwitchEntity] = []
-    for network_uid, network_data in coordinator.data.networks.items():
-        for evse in network_data.evses:
-            for socket in evse.sockets:
-                entities.append(
-                    DazeChargingSwitch(
-                        coordinator, network_uid, evse.serial_number, socket.id
+    @callback
+    def _async_add_new_entities() -> None:
+        if coordinator.data is None:
+            return
+        devices = sync_ensure_devices(hass, entry, coordinator.data)
+        new_entities: list[SwitchEntity] = []
+        for network_uid, network_data in coordinator.data.networks.items():
+            for evse in network_data.evses:
+                evse_dev_id = devices.evse_ids.get(evse.serial_number)
+                for socket in evse.sockets:
+                    unique_id = f"{socket.id}_charging"
+                    if unique_id in known_unique_ids:
+                        continue
+                    known_unique_ids.add(unique_id)
+                    new_entities.append(
+                        DazeChargingSwitch(
+                            coordinator,
+                            network_uid,
+                            evse.serial_number,
+                            socket.id,
+                            via_device_id=evse_dev_id,
+                        )
                     )
-                )
+        if new_entities:
+            async_add_entities(new_entities)
 
-    async_add_entities(entities)
+    _async_add_new_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_entities))
 
 
 class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
@@ -63,6 +81,8 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
         network_uid: str,
         evse_serial: str,
         socket_id: str,
+        *,
+        via_device_id: str | None = None,
     ) -> None:
         super().__init__(coordinator, network_uid, evse_serial, socket_id)
         self._attr_unique_id = f"{socket_id}_charging"
@@ -72,7 +92,9 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
         evse = self._evse
         socket = self._socket
         if evse is not None and socket is not None:
-            self._attr_device_info = socket_device_info(evse, socket)
+            self._attr_device_info = socket_device_info(
+                evse, socket, via_device_id=via_device_id
+            )
 
     async def async_will_remove_from_hass(self) -> None:
         self._cancel_optimistic_timer()
@@ -90,13 +112,13 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
         return None
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         if (
             self._optimistic_is_on is not None
             and time.monotonic() < self._optimistic_until
         ):
             return self._optimistic_is_on
-        return self._reported_is_on is True
+        return self._reported_is_on
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         socket = self._socket
@@ -174,14 +196,14 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from homeassistant.components.button import ButtonEntity, ButtonEntityDescription
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DazeConfigEntry
 from .api import DazeApiClient
 from .coordinator import DazeCoordinator
-from .entity import DazeSocketEntity, socket_device_info
+from .entity import DazeSocketEntity, socket_device_info, sync_ensure_devices
 from .exceptions import DazeCannotConnectError
 
 
@@ -215,21 +237,38 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    entities: list[ButtonEntity] = []
-    for network_uid, network_data in coordinator.data.networks.items():
-        for evse in network_data.evses:
-            for socket in evse.sockets:
-                for description in BUTTON_DESCRIPTIONS:
-                    entities.append(
-                        DazeChargeButton(
-                            coordinator,
-                            network_uid,
-                            evse.serial_number,
-                            socket.id,
-                            description,
+    known_unique_ids: set[str] = set()
+
+    @callback
+    def _async_add_new_entities() -> None:
+        if coordinator.data is None:
+            return
+        devices = sync_ensure_devices(hass, entry, coordinator.data)
+        new_entities: list[ButtonEntity] = []
+        for network_uid, network_data in coordinator.data.networks.items():
+            for evse in network_data.evses:
+                evse_dev_id = devices.evse_ids.get(evse.serial_number)
+                for socket in evse.sockets:
+                    for description in BUTTON_DESCRIPTIONS:
+                        unique_id = f"{socket.id}_{description.key}"
+                        if unique_id in known_unique_ids:
+                            continue
+                        known_unique_ids.add(unique_id)
+                        new_entities.append(
+                            DazeChargeButton(
+                                coordinator,
+                                network_uid,
+                                evse.serial_number,
+                                socket.id,
+                                description,
+                                via_device_id=evse_dev_id,
+                            )
                         )
-                    )
-    async_add_entities(entities)
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _async_add_new_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_entities))
 
 
 class DazeChargeButton(DazeSocketEntity, ButtonEntity):
@@ -244,6 +283,8 @@ class DazeChargeButton(DazeSocketEntity, ButtonEntity):
         evse_serial: str,
         socket_id: str,
         description: DazeButtonEntityDescription,
+        *,
+        via_device_id: str | None = None,
     ) -> None:
         super().__init__(coordinator, network_uid, evse_serial, socket_id)
         self.entity_description = description
@@ -251,7 +292,9 @@ class DazeChargeButton(DazeSocketEntity, ButtonEntity):
         evse = self._evse
         socket = self._socket
         if evse is not None and socket is not None:
-            self._attr_device_info = socket_device_info(evse, socket)
+            self._attr_device_info = socket_device_info(
+                evse, socket, via_device_id=via_device_id
+            )
 
     async def async_press(self) -> None:
         socket = self._socket
@@ -287,7 +330,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntityDescription,
 )
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DazeConfigEntry
@@ -299,6 +342,7 @@ from .entity import (
     evse_device_info,
     network_device_info,
     socket_device_info,
+    sync_ensure_devices,
 )
 from .models import DazeEvse, DazeNetwork, DazeSocket
 
@@ -391,35 +435,62 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    entities: list[BinarySensorEntity] = []
+    known_unique_ids: set[str] = set()
 
-    for network_uid, network_data in coordinator.data.networks.items():
-        for description in NETWORK_BINARY_SENSORS:
-            entities.append(
-                DazeNetworkBinarySensor(
-                    coordinator, network_uid, network_data.network, description
-                )
-            )
-        for evse in network_data.evses:
-            for description in EVSE_BINARY_SENSORS:
-                entities.append(
-                    DazeEvseBinarySensor(
-                        coordinator, network_uid, evse.serial_number, description
-                    )
-                )
-            for socket in evse.sockets:
-                for description in SOCKET_BINARY_SENSORS:
-                    entities.append(
-                        DazeSocketBinarySensor(
-                            coordinator,
-                            network_uid,
-                            evse.serial_number,
-                            socket.id,
-                            description,
+    @callback
+    def _async_add_new_entities() -> None:
+        if coordinator.data is None:
+            return
+        devices = sync_ensure_devices(hass, entry, coordinator.data)
+        new_entities: list[BinarySensorEntity] = []
+
+        for network_uid, network_data in coordinator.data.networks.items():
+            net_dev_id = devices.network_ids.get(network_uid)
+            for description in NETWORK_BINARY_SENSORS:
+                unique_id = f"{network_uid}_{description.key}"
+                if unique_id not in known_unique_ids:
+                    known_unique_ids.add(unique_id)
+                    new_entities.append(
+                        DazeNetworkBinarySensor(
+                            coordinator, network_uid, network_data.network, description
                         )
                     )
+            for evse in network_data.evses:
+                evse_dev_id = devices.evse_ids.get(evse.serial_number)
+                for description in EVSE_BINARY_SENSORS:
+                    unique_id = f"{evse.serial_number}_{description.key}"
+                    if unique_id not in known_unique_ids:
+                        known_unique_ids.add(unique_id)
+                        new_entities.append(
+                            DazeEvseBinarySensor(
+                                coordinator,
+                                network_uid,
+                                evse.serial_number,
+                                description,
+                                via_device_id=net_dev_id,
+                            )
+                        )
+                for socket in evse.sockets:
+                    for description in SOCKET_BINARY_SENSORS:
+                        unique_id = f"{socket.id}_{description.key}"
+                        if unique_id not in known_unique_ids:
+                            known_unique_ids.add(unique_id)
+                            new_entities.append(
+                                DazeSocketBinarySensor(
+                                    coordinator,
+                                    network_uid,
+                                    evse.serial_number,
+                                    socket.id,
+                                    description,
+                                    via_device_id=evse_dev_id,
+                                )
+                            )
 
-    async_add_entities(entities)
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _async_add_new_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_entities))
 
 
 class DazeSocketBinarySensor(DazeSocketEntity, BinarySensorEntity):
@@ -432,6 +503,8 @@ class DazeSocketBinarySensor(DazeSocketEntity, BinarySensorEntity):
         evse_serial: str,
         socket_id: str,
         description: DazeSocketBinarySensorDescription,
+        *,
+        via_device_id: str | None = None,
     ) -> None:
         super().__init__(coordinator, network_uid, evse_serial, socket_id)
         self.entity_description = description
@@ -439,7 +512,9 @@ class DazeSocketBinarySensor(DazeSocketEntity, BinarySensorEntity):
         evse = self._evse
         socket = self._socket
         if evse is not None and socket is not None:
-            self._attr_device_info = socket_device_info(evse, socket)
+            self._attr_device_info = socket_device_info(
+                evse, socket, via_device_id=via_device_id
+            )
 
     @property
     def is_on(self) -> bool | None:
@@ -456,6 +531,8 @@ class DazeEvseBinarySensor(DazeEvseEntity, BinarySensorEntity):
         network_uid: str,
         evse_serial: str,
         description: DazeEvseBinarySensorDescription,
+        *,
+        via_device_id: str | None = None,
     ) -> None:
         super().__init__(coordinator, network_uid, evse_serial)
         self.entity_description = description
@@ -463,7 +540,9 @@ class DazeEvseBinarySensor(DazeEvseEntity, BinarySensorEntity):
         evse = self._evse
         net_data = self._network_data
         if evse is not None and net_data is not None:
-            self._attr_device_info = evse_device_info(net_data.network, evse)
+            self._attr_device_info = evse_device_info(
+                net_data.network, evse, via_device_id=via_device_id
+            )
 
     @property
     def is_on(self) -> bool | None:
@@ -505,6 +584,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -548,6 +628,7 @@ from .entity import (
     evse_device_info,
     network_device_info,
     socket_device_info,
+    sync_ensure_devices,
 )
 from .models import DazeEvse, DazeNetwork, DazeSocket
 from .tariff import resolve_tariff, scheduled_change_times
@@ -600,7 +681,7 @@ SOCKET_SENSOR_DESCRIPTIONS: tuple[DazeSocketSensorEntityDescription, ...] = (
         key="session_energy",
         translation_key="session_energy",
         device_class=SensorDeviceClass.ENERGY,
-        state_class=SensorStateClass.TOTAL,
+        state_class=SensorStateClass.TOTAL_INCREASING,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         suggested_display_precision=2,
         value_fn=lambda s: _wh_to_kwh(s.last_energy),
@@ -609,7 +690,7 @@ SOCKET_SENSOR_DESCRIPTIONS: tuple[DazeSocketSensorEntityDescription, ...] = (
         key="session_energy_remote",
         translation_key="session_energy_remote",
         device_class=SensorDeviceClass.ENERGY,
-        state_class=SensorStateClass.TOTAL,
+        state_class=SensorStateClass.TOTAL_INCREASING,
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         suggested_display_precision=2,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -813,38 +894,65 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    entities: list[SensorEntity] = []
+    known_unique_ids: set[str] = set()
 
-    for network_uid, network_data in coordinator.data.networks.items():
-        entities.append(
-            DazeNetworkTariffSensor(
-                coordinator, entry, network_uid, network_data.network
-            )
-        )
-        for evse in network_data.evses:
-            for description in EVSE_SENSOR_DESCRIPTIONS:
-                if description.requires_three_phase and not evse.evse_is_three_phase:
-                    continue
-                entities.append(
-                    DazeEvseSensor(
-                        coordinator, network_uid, evse.serial_number, description
+    @callback
+    def _async_add_new_entities() -> None:
+        if coordinator.data is None:
+            return
+        devices = sync_ensure_devices(hass, entry, coordinator.data)
+        new_entities: list[SensorEntity] = []
+
+        for network_uid, network_data in coordinator.data.networks.items():
+            net_dev_id = devices.network_ids.get(network_uid)
+            tariff_uid = f"{network_uid}_tariff"
+            if tariff_uid not in known_unique_ids:
+                known_unique_ids.add(tariff_uid)
+                new_entities.append(
+                    DazeNetworkTariffSensor(
+                        coordinator, entry, network_uid, network_data.network
                     )
                 )
-            for socket in evse.sockets:
-                for description in SOCKET_SENSOR_DESCRIPTIONS:
+            for evse in network_data.evses:
+                evse_dev_id = devices.evse_ids.get(evse.serial_number)
+                for description in EVSE_SENSOR_DESCRIPTIONS:
                     if description.requires_three_phase and not evse.evse_is_three_phase:
                         continue
-                    entities.append(
-                        DazeSocketSensor(
-                            coordinator,
-                            network_uid,
-                            evse.serial_number,
-                            socket.id,
-                            description,
+                    unique_id = f"{evse.serial_number}_{description.key}"
+                    if unique_id not in known_unique_ids:
+                        known_unique_ids.add(unique_id)
+                        new_entities.append(
+                            DazeEvseSensor(
+                                coordinator,
+                                network_uid,
+                                evse.serial_number,
+                                description,
+                                via_device_id=net_dev_id,
+                            )
                         )
-                    )
+                for socket in evse.sockets:
+                    for description in SOCKET_SENSOR_DESCRIPTIONS:
+                        if description.requires_three_phase and not evse.evse_is_three_phase:
+                            continue
+                        unique_id = f"{socket.id}_{description.key}"
+                        if unique_id not in known_unique_ids:
+                            known_unique_ids.add(unique_id)
+                            new_entities.append(
+                                DazeSocketSensor(
+                                    coordinator,
+                                    network_uid,
+                                    evse.serial_number,
+                                    socket.id,
+                                    description,
+                                    via_device_id=evse_dev_id,
+                                )
+                            )
 
-    async_add_entities(entities)
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _async_add_new_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_entities))
 
 
 class DazeSocketSensor(DazeSocketEntity, SensorEntity):
@@ -857,6 +965,8 @@ class DazeSocketSensor(DazeSocketEntity, SensorEntity):
         evse_serial: str,
         socket_id: str,
         description: DazeSocketSensorEntityDescription,
+        *,
+        via_device_id: str | None = None,
     ) -> None:
         super().__init__(coordinator, network_uid, evse_serial, socket_id)
         self.entity_description = description
@@ -864,14 +974,9 @@ class DazeSocketSensor(DazeSocketEntity, SensorEntity):
         evse = self._evse
         socket = self._socket
         if evse is not None and socket is not None:
-            self._attr_device_info = socket_device_info(evse, socket)
-
-    @property
-    def last_reset(self) -> datetime | None:
-        if self.entity_description.key not in ("session_energy", "session_energy_remote"):
-            return None
-        socket = self._socket
-        return _iso_to_datetime(socket.session_start_time) if socket is not None else None
+            self._attr_device_info = socket_device_info(
+                evse, socket, via_device_id=via_device_id
+            )
 
     @property
     def native_value(self) -> StateType | datetime:
@@ -888,6 +993,8 @@ class DazeEvseSensor(DazeEvseEntity, SensorEntity):
         network_uid: str,
         evse_serial: str,
         description: DazeEvseSensorEntityDescription,
+        *,
+        via_device_id: str | None = None,
     ) -> None:
         super().__init__(coordinator, network_uid, evse_serial)
         self.entity_description = description
@@ -895,7 +1002,9 @@ class DazeEvseSensor(DazeEvseEntity, SensorEntity):
         evse = self._evse
         net_data = self._network_data
         if evse is not None and net_data is not None:
-            self._attr_device_info = evse_device_info(net_data.network, evse)
+            self._attr_device_info = evse_device_info(
+                net_data.network, evse, via_device_id=via_device_id
+            )
 
     @property
     def native_value(self) -> StateType:
@@ -1295,19 +1404,19 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), dépendances frontend/http/panel_custom et version 1.3.4.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), liens publics DazeHA-Custom et version 1.3.5.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
   "codeowners": ["@4ntec44"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom"],
-  "documentation": "https://github.com/4ntec44/Daze-Prev",
+  "documentation": "https://github.com/4ntec44/DazeHA-Custom",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/4ntec44/Daze-Prev/issues",
+  "issue_tracker": "https://github.com/4ntec44/DazeHA-Custom/issues",
   "requirements": [],
-  "version": "1.3.4"
+  "version": "1.3.5"
 }
 `,
   },
@@ -1347,11 +1456,11 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     path: 'hacs.json',
     language: 'json',
     status: 'modified',
-    summary: 'Alignement de la version minimale Home Assistant sur 2024.12.0 (OptionsFlow moderne).',
+    summary: 'Relèvement de la version minimale Home Assistant sur 2026.8.0 (via_device_id).',
     content: `{
   "name": "Daze Home",
   "render_readme": true,
-  "homeassistant": "2024.12.0"
+  "homeassistant": "2026.8.0"
 }
 `,
   },
@@ -1363,7 +1472,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze-home"
-version = "1.3.4"
+version = "1.3.5"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"

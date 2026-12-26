@@ -1307,6 +1307,15 @@ class DazeHomeCardEditor extends HTMLElement {
     }
   }
 
+  _esc(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   _tr(key) {
     const cfgLang = this._config?.language;
     const haLang = String(this._hass?.locale?.language || "fr").toLowerCase().slice(0, 2);
@@ -1339,25 +1348,25 @@ class DazeHomeCardEditor extends HTMLElement {
       </style>
       <div class="ed">
         <label class="field">
-          <span>${this._tr("ed_title")}</span>
-          <input type="text" id="ed-title" value="${String(this._config.title || "").replace(/"/g, "&quot;")}" />
+          <span>${this._esc(this._tr("ed_title"))}</span>
+          <input type="text" id="ed-title" value="${this._esc(this._config.title || "")}" />
         </label>
         <label class="field">
-          <span>${this._tr("ed_charger")}</span>
+          <span>${this._esc(this._tr("ed_charger"))}</span>
           <select id="ed-charger">
-            <option value="auto" ${chargerId === "auto" ? "selected" : ""}>${this._tr("ed_auto")}</option>
+            <option value="auto" ${chargerId === "auto" ? "selected" : ""}>${this._esc(this._tr("ed_auto"))}</option>
             ${this._chargers
               .map(
                 (c) =>
-                  `<option value="${String(c.id).replace(/"/g, "&quot;")}" ${chargerId === c.id ? "selected" : ""}>${c.name}</option>`
+                  `<option value="${this._esc(c.id)}" ${chargerId === c.id ? "selected" : ""}>${this._esc(c.name)}</option>`
               )
               .join("")}
           </select>
         </label>
         <label class="field">
-          <span>${this._tr("ed_lang")}</span>
+          <span>${this._esc(this._tr("ed_lang"))}</span>
           <select id="ed-lang">
-            <option value="auto" ${lang === "auto" ? "selected" : ""}>${this._tr("ed_lang_auto")}</option>
+            <option value="auto" ${lang === "auto" ? "selected" : ""}>${this._esc(this._tr("ed_lang_auto"))}</option>
             <option value="fr" ${lang === "fr" ? "selected" : ""}>Français</option>
             <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
             <option value="it" ${lang === "it" ? "selected" : ""}>Italiano</option>
@@ -1368,19 +1377,19 @@ class DazeHomeCardEditor extends HTMLElement {
         </label>
         <label class="chk">
           <input type="checkbox" id="ed-controls" ${this._config.show_controls !== false ? "checked" : ""} />
-          <span>${this._tr("ed_controls")}</span>
+          <span>${this._esc(this._tr("ed_controls"))}</span>
         </label>
         <label class="chk">
           <input type="checkbox" id="ed-phases" ${this._config.show_phases !== false ? "checked" : ""} />
-          <span>${this._tr("ed_phases")}</span>
+          <span>${this._esc(this._tr("ed_phases"))}</span>
         </label>
         <label class="chk">
           <input type="checkbox" id="ed-history" ${this._config.show_history !== false ? "checked" : ""} />
-          <span>${this._tr("ed_history")}</span>
+          <span>${this._esc(this._tr("ed_history"))}</span>
         </label>
         <label class="chk">
           <input type="checkbox" id="ed-compact" ${this._config.compact ? "checked" : ""} />
-          <span>${this._tr("ed_compact")}</span>
+          <span>${this._esc(this._tr("ed_compact"))}</span>
         </label>
       </div>
     `;

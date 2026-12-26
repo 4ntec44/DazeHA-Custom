@@ -16,13 +16,13 @@ export interface AuditFinding {
 }
 
 export const REPO_META = {
-  url: 'https://github.com/4ntec44/Daze-Prev',
+  url: 'https://github.com/4ntec44/DazeHA-Custom',
   domain: 'daze_home',
   versionOriginal: '0.3.1',
-  versionProposed: '1.3.4',
+  versionProposed: '1.3.5',
   commit: '0a0b179',
   haMinOriginal: '2024.1.0',
-  haMinProposed: '2024.12.0',
+  haMinProposed: '2026.8.0',
   pythonOriginal: '>=3.14',
   pythonProposed: '>=3.12',
   testLines: 1471,
@@ -345,7 +345,7 @@ return True`,
     impact:
       'Interface entièrement en anglais pour un utilisateur francophone, confusion sur les capacités de pilotage et risque de conflit ou de liens obsolètes lors du déploiement HACS.',
     fixSummary:
-      'Ajout des traductions complètes en 6 langues (fr, en, it, es, zh-Hans, ja), suppression de toute référence à des dépôts tiers dans manifest.json et README.md, et alignement sur 4ntec44/Daze-Prev.',
+      'Ajout des traductions complètes en 6 langues (fr, en, it, es, zh-Hans, ja), suppression de toute référence à des dépôts tiers dans manifest.json et README.md, et alignement sur 4ntec44/DazeHA-Custom.',
     beforeCode: `custom_components/daze_home/translations/
 ├── en.json
 ├── es.json
@@ -364,8 +364,8 @@ return True`,
 └── zh-Hans.json
 
 "codeowners": ["@4ntec44"],
-"documentation": "https://github.com/4ntec44/Daze-Prev",
-"version": "1.3.4"`,
+"documentation": "https://github.com/4ntec44/DazeHA-Custom",
+"version": "1.3.5"`,
     targetFileId: 'translations/fr.json',
   },
 ];

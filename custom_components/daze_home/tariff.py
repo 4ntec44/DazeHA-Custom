@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, time
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -15,11 +15,7 @@ from .const import (
     DEFAULT_TARIFF_CURRENCY,
     DEFAULT_TARIFF_FIXED_PRICE,
     DEFAULT_TARIFF_HC2_ENABLED,
-    DEFAULT_TARIFF_HC2_END,
-    DEFAULT_TARIFF_HC2_START,
-    DEFAULT_TARIFF_HC_END,
     DEFAULT_TARIFF_HC_PRICE,
-    DEFAULT_TARIFF_HC_START,
     DEFAULT_TARIFF_HP_PRICE,
     DEFAULT_TARIFF_MODE,
     DEFAULT_TARIFF_TEMPO_BLUE_HC,
@@ -53,6 +49,14 @@ from .const import (
     TARIFF_MODE_TOU,
 )
 from .models import DazeNetwork
+
+_TEMPO_DAY_CACHE_KEY = "_daze_tempo_day_colors"
+_TEMPO_YESTERDAY_ATTRS = (
+    "yesterday",
+    "yesterday_color",
+    "couleur_veille",
+    "previous_color",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,7 +115,7 @@ def is_offpeak_at(local_dt: datetime, options: Mapping[str, Any]) -> bool:
 
 
 def scheduled_change_times(options: Mapping[str, Any]) -> list[time]:
-    """Liste des horaires quotidiens où le tarif bascule (HP <-> HC)."""
+    """Liste des horaires quotidiens où le tarif bascule (HP <-> HC / journée Tempo)."""
     mode = options.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE)
     if mode not in (TARIFF_MODE_TOU, TARIFF_MODE_TEMPO):
         return []
@@ -119,6 +123,8 @@ def scheduled_change_times(options: Mapping[str, Any]) -> list[time]:
         parse_hhmm(options.get(OPTION_TARIFF_HC_START), time(22, 0)),
         parse_hhmm(options.get(OPTION_TARIFF_HC_END), time(6, 0)),
     ]
+    if mode == TARIFF_MODE_TEMPO:
+        candidates.append(time(6, 0))
     if mode == TARIFF_MODE_TOU and options.get(
         OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED
     ):
@@ -147,6 +153,68 @@ def normalize_tempo_color(raw: Any, fallback: str = "blue") -> str:
     return fallback
 
 
+def tempo_effective_date(local_dt: datetime) -> date:
+    """Retourne la date Tempo active (la journée EDF Tempo s'étend de 06:00 à 06:00)."""
+    if local_dt.time().replace(tzinfo=None) < time(6, 0):
+        return (local_dt - timedelta(days=1)).date()
+    return local_dt.date()
+
+
+def _resolve_tempo_color(
+    hass: HomeAssistant,
+    color_entity: Any,
+    local_dt: datetime,
+    fallback_color: str,
+) -> str:
+    """Résout la couleur Tempo en conservant la couleur de la veille entre 00:00 et 06:00."""
+    if not isinstance(color_entity, str) or not color_entity:
+        return fallback_color
+
+    state_obj = hass.states.get(color_entity)
+    hass_data = getattr(hass, "data", None)
+    entity_cache: dict[date, str] | None = None
+    if isinstance(hass_data, dict):
+        entity_cache = hass_data.setdefault(_TEMPO_DAY_CACHE_KEY, {}).setdefault(
+            color_entity, {}
+        )
+
+    raw_entity_color: str | None = None
+    attrs: Mapping[str, Any] = {}
+    if state_obj is not None:
+        attrs = getattr(state_obj, "attributes", None) or {}
+        if state_obj.state not in ("unknown", "unavailable", ""):
+            raw_entity_color = state_obj.state
+
+    now_t = local_dt.time().replace(tzinfo=None)
+    effective_day = tempo_effective_date(local_dt)
+
+    if now_t >= time(6, 0):
+        color = normalize_tempo_color(raw_entity_color, fallback_color)
+        if entity_cache is not None and raw_entity_color is not None:
+            entity_cache[effective_day] = color
+        return color
+
+    # Entre 00:00 et 05:59 : on conserve la couleur de la journée Tempo commencée la veille à 06:00.
+    for attr_name in _TEMPO_YESTERDAY_ATTRS:
+        attr_val = attrs.get(attr_name)
+        if attr_val not in (None, "", "unknown", "unavailable"):
+            return normalize_tempo_color(attr_val, fallback_color)
+
+    if entity_cache is not None and effective_day in entity_cache:
+        return entity_cache[effective_day]
+
+    # Si l'entité source a basculé après minuit sans cache préalable, on évite de prendre la couleur du jour suivant.
+    last_changed = getattr(state_obj, "last_changed", None) if state_obj else None
+    if isinstance(last_changed, datetime):
+        changed_local = dt_util.as_local(last_changed)
+        if changed_local.date() == local_dt.date() and changed_local.time().replace(
+            tzinfo=None
+        ) < time(6, 0):
+            return fallback_color
+
+    return normalize_tempo_color(raw_entity_color, fallback_color)
+
+
 def _to_price(raw: Any, fallback: float) -> float:
     try:
         return round(float(raw), 4)
@@ -159,6 +227,8 @@ def resolve_tariff(
     options: Mapping[str, Any],
     network: DazeNetwork | None,
     at_dt: datetime | None = None,
+    *,
+    tempo_color_override: str | None = None,
 ) -> TariffResolution:
     """Calcule le tarif actif selon la configuration utilisateur ou l'API Daze."""
     mode = str(options.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE))
@@ -218,18 +288,20 @@ def resolve_tariff(
             source="custom",
         )
 
-    # Mode EDF Tempo
+    # Mode EDF Tempo (journée de 06:00 à 06:00)
     fallback_color = normalize_tempo_color(
         options.get(OPTION_TARIFF_TEMPO_DEFAULT_COLOR),
         DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR,
     )
-    color_entity = options.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
-    raw_entity_color: str | None = None
-    if isinstance(color_entity, str) and color_entity:
-        state_obj = hass.states.get(color_entity)
-        if state_obj and state_obj.state not in ("unknown", "unavailable", ""):
-            raw_entity_color = state_obj.state
-    color = normalize_tempo_color(raw_entity_color, fallback_color)
+    if tempo_color_override is not None:
+        color = normalize_tempo_color(tempo_color_override, fallback_color)
+    else:
+        color = _resolve_tempo_color(
+            hass,
+            options.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY),
+            local_dt,
+            fallback_color,
+        )
 
     tempo_table: dict[tuple[str, str], tuple[str, float]] = {
         ("blue", "hc"): (OPTION_TARIFF_TEMPO_BLUE_HC, DEFAULT_TARIFF_TEMPO_BLUE_HC),

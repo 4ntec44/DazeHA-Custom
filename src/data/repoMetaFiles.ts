@@ -18,11 +18,11 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.4 (sans arborescence).',
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.5 (sans arborescence).',
     content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.4-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.5-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
@@ -40,8 +40,8 @@ Remplacez à tout moment le tarif issu de l’API cloud Daze sur le capteur rés
 - **Tarif API Daze** : tarif automatique remonté par le cloud Daze (comportement par défaut).
 - **Tarif fixe manuel** : saisie directe du prix au kWh et de la devise (\`EUR\`, \`CHF\`, \`GBP\`, \`USD\`, \`JPY\`, \`CNY\`).
 - **Heures Pleines / Heures Creuses (HP / HC)** : prix HP et HC distincts avec plage horaire principale (supporte le passage à minuit, ex. \`22:00\` → \`06:00\`) et seconde plage HC méridienne optionnelle (ex. \`12:30\` → \`14:30\`).
-- **Tarif EDF Tempo** : saisie des 6 tarifs (**Bleu HC/HP**, **Blanc HC/HP**, **Rouge HC/HP**), sélection des horaires HC/HP, liaison optionnelle à une entité Home Assistant de couleur du jour (ex. intégration RTE Tempo) et couleur par défaut de repli.
-- **Basculement automatique à l’heure exacte** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC ou changement de couleur Tempo, et les coûts affichés dans le tableau de bord et la carte Lovelace utilisent immédiatement le tarif actif.
+- **Tarif EDF Tempo** : saisie des 6 tarifs (**Bleu HC/HP**, **Blanc HC/HP**, **Rouge HC/HP**), sélection des horaires HC/HP, liaison optionnelle à une entité Home Assistant de couleur du jour (ex. intégration RTE Tempo) avec respect de la journée Tempo **06:00 → 06:00** (couleur de la veille conservée entre \`00:00\` et \`05:59\`) et couleur par défaut de repli.
+- **Basculement automatique à l’heure exacte** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC ou changement de couleur Tempo, et les coûts de l’historique sont calculés **par tranche horaire** tout au long de la session.
 
 ### Télémétrie complète et capteurs binaires
 - **Par prise** : puissance instantanée (W), énergie de session (\`lastEnergy\` et \`deliveredEnergyAsWattHour\` en kWh), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
@@ -69,9 +69,10 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 
 ### Sécurité et fiabilité
 - **Aucun mot de passe stocké en clair** : seuls les jetons de session Cognito sont conservés (migration automatique v1 → v2 et flux \`reauth\` intégré).
-- **Rafraîchissement de token protégé** par verrou \`asyncio.Lock\` et déduplication en cas d’appels concurrents.
-- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues au lieu de rendre toute l’intégration indisponible.
-- **Architecture moderne** : \`entry.runtime_data\`, \`OptionsFlow\` compatible Home Assistant 2024.12+, décodage JSON défensif et encodage strict des URL.
+- **Rafraîchissement de token protégé** par verrou \`asyncio.Lock\`, déduplication en cas d’appels concurrents et sans rechargement intempestif des options.
+- **Commandes fiables et sécurisées** : aucune nouvelle tentative sur les requêtes \`POST\` en timeout, erreur explicite sur HTTP 404, contrôle des permissions \`POLICY_CONTROL\` et contexte utilisateur propagé depuis le panneau.
+- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues, les nouvelles bornes ajoutées sur le compte sont découvertes dynamiquement sans rechargement, et l’interrupteur renvoie \`unknown\` (\`None\`) lorsque la commande disponible est inconnue.
+- **Architecture moderne** : \`entry.runtime_data\`, \`config_entry=entry\` sur le coordinateur, \`via_device_id\`, \`OptionsFlow\` compatible Home Assistant 2026.8+, décodage JSON défensif et encodage strict des URL.
 - **Domaine indépendant \`daze_home\`** : installable proprement sans conflit avec d’autres intégrations.
 
 ## Installation rapide
@@ -89,7 +90,7 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 **Paramètres → Appareils et services → Ajouter une intégration → Daze Home**, puis renseignez vos identifiants \`webportal.dazeservice.com\`.
 
 ## Prérequis
-- **Home Assistant** \`2024.12.0\` ou supérieur (Python \`>= 3.12\`).
+- **Home Assistant** \`2026.8.0\` ou supérieur (Python \`>= 3.12\`, requis pour \`via_device_id\`).
 - Un compte DAZE actif (\`webportal.dazeservice.com\`).
 
 ## Documentation complète
@@ -104,11 +105,11 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE).
     path: 'DOCUMENTATION.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.4 (architecture, tarification personnalisée, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
-    content: `# Documentation complète — Daze Home (v1.3.4)
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.5 (architecture, tarification personnalisée, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.3.5)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : \`daze_home\` · Version : \`1.3.4\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+> Domaine : \`daze_home\` · Version : \`1.3.5\` · Classe IoT : \`cloud_polling\` · Licence : MIT
 
 ---
 
@@ -147,7 +148,7 @@ Principes d’architecture :
 
 | Composant | Version minimale | Notes |
 | --- | --- | --- |
-| Home Assistant | \`2024.12.0\` | Requis pour \`OptionsFlow\` moderne sans \`__init__\` et \`entry.runtime_data\`. |
+| Home Assistant | \`2026.8.0\` | Requis pour \`via_device_id\`, \`OptionsFlow\` moderne et \`entry.runtime_data\`. |
 | Python | \`3.12+\` | Compatible 3.12, 3.13 et 3.14 (aucune syntaxe exclusive à 3.14). |
 | HACS (optionnel) | \`1.34+\` | Compatible dépôt personnalisé de catégorie *Intégration*. |
 | Compte DAZE | Actif | Identifiants identiques à \`webportal.dazeservice.com\` / application mobile. |
@@ -220,16 +221,16 @@ L’entité \`sensor.*_tariff\` (\`reseau_tarif_energie\`) programme automatique
 
 ## 5. Hiérarchie des appareils et référence des entités
 
-Home Assistant crée trois niveaux d’appareils liés par \`via_device\` :
+Home Assistant crée d’abord les appareils parents dans \`device_registry\` puis lie les enfants via \`via_device_id\` (\`sync_ensure_devices\`), et découvre dynamiquement toute nouvelle borne ajoutée sans rechargement :
 1. **Réseau** (*site / installation physique*)
-2. **Borne (EVSE)** (*Dazebox Home*, rattachée au réseau)
-3. **Prise (Socket)** (*connecteur de charge*, rattaché à la borne)
+2. **Borne (EVSE)** (*Dazebox Home*, rattachée au réseau par \`via_device_id\`)
+3. **Prise (Socket)** (*connecteur de charge*, rattaché à la borne par \`via_device_id\`)
 
 ### 5.1 Commandes (niveau Prise)
 
 | Plateforme | Clé | Rôle | Comportement |
 | --- | --- | --- | --- |
-| \`switch\` | \`charging\` | Charge On/Off | Envoie \`playcharge\` si la session est en pause (\`is_paused\` ou \`available_charge_command == 3\`), sinon \`startcharge\`. \`turn_off\` envoie \`stopcharge\`. État optimiste 45 s avec timer \`async_call_later\`. |
+| \`switch\` | \`charging\` | Charge On/Off | Renvoie \`None\` (\`unknown\`) si la commande disponible est inconnue. Envoie \`playcharge\` si la session est en pause (\`is_paused\` ou \`available_charge_command == 3\`), sinon \`startcharge\`. \`turn_off\` envoie \`stopcharge\`. État optimiste 45 s avec timer \`async_call_later\`. |
 | \`button\` | \`start_charge\` | Démarrer la charge | Envoie \`POST /commands/startcharge\` (ouvre une session et arme la fenêtre d’autorisation ~60 s). |
 | \`button\` | \`resume_charge\` | Reprendre la charge | Envoie \`POST /commands/playcharge\` (reprend une session en pause). |
 | \`button\` | \`stop_charge\` | Arrêter la charge | Envoie \`POST /commands/stopcharge\` (met la session en pause sans la fermer). |
@@ -240,8 +241,8 @@ Home Assistant crée trois niveaux d’appareils liés par \`via_device\` :
 | Clé | Unité | Device class / State class | Catégorie | Source API |
 | --- | --- | --- | --- | --- |
 | \`power\` | \`W\` | \`POWER\` / \`MEASUREMENT\` | principale | \`lastPower\` |
-| \`session_energy\` | \`kWh\` | \`ENERGY\` / \`TOTAL\` (\`last_reset\`) | principale | \`lastEnergy / 1000\` |
-| \`session_energy_remote\` | \`kWh\` | \`ENERGY\` / \`TOTAL\` (\`last_reset\`) | diagnostic | \`chargeSession.deliveredEnergyAsWattHour / 1000\` |
+| \`session_energy\` | \`kWh\` | \`ENERGY\` / \`TOTAL_INCREASING\` | principale | \`lastEnergy / 1000\` |
+| \`session_energy_remote\` | \`kWh\` | \`ENERGY\` / \`TOTAL_INCREASING\` | diagnostic | \`chargeSession.deliveredEnergyAsWattHour / 1000\` |
 | \`charging_current_l1\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale | \`lastChargingCurrentInstantL1 / 1000\` |
 | \`charging_current_l2\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale (triphasé) | \`lastChargingCurrentInstantL2 / 1000\` |
 | \`charging_current_l3\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale (triphasé) | \`lastChargingCurrentInstantL3 / 1000\` |
@@ -330,8 +331,8 @@ language: auto
 
 ### Commandes WebSocket exposées
 - **\`daze_home/dashboard_subscribe\`** : abonne l’interface aux changements d’état temps réel de **toutes** les bornes découvertes (\`chargers: [...]\`) et transmet les options d’affichage (\`show_chart\`, \`show_diagnostics\`, \`show_session_stats\`, \`theme\`, \`language\`).
-- **\`daze_home/dashboard_action\`** (\`action\`: \`"start" | "resume" | "stop"\`, \`charger_id?\`: identifiant borne) : déclenche \`button.press\` sur la borne ciblée et retourne \`{"success": true, "charger_id": "..."}\`.
-- **\`daze_home/dashboard_history\`** (\`charger_id?\`, \`days\`: 1–90) : reconstruit l’historique des sessions de charge à partir du Recorder Home Assistant (avec repli automatique sur la session active si le Recorder est désactivé).
+- **\`daze_home/dashboard_action\`** (\`action\`: \`"start" | "resume" | "stop"\`, \`charger_id?\`: identifiant borne) : vérifie les droits \`POLICY_CONTROL\` de l’utilisateur sur l’entité cible, exécute \`button.press\` avec \`context=connection.context(msg)\` et retourne \`{"success": true, "charger_id": "..."}\`.
+- **\`daze_home/dashboard_history\`** (\`charger_id?\`, \`days\`: 1–90) : reconstruit l’historique des sessions de charge à partir du Recorder Home Assistant avec calcul du coût **par tranche horaire** (transitions HP/HC, journée Tempo 06:00 → 06:00 et variations API).
 
 ### Vues du panneau
 - **Parc de bornes (multi-bornes)** : synthèse agrégée (puissance totale, bornes actives, énergie en cours, tarif) et carte individuelle par borne avec pilotage direct.
@@ -370,7 +371,7 @@ En mode \`Auto\`, le panneau applique dans l’ordre :
 - **\`startcharge\` vs \`playcharge\`** : après un \`stopcharge\`, la session reste ouverte côté borne et \`startcharge\` est ignoré silencieusement. Privilégiez toujours \`switch.turn_on\`, qui sélectionne automatiquement la bonne commande.
 - **Fenêtre d’autorisation (~60 s)** : lorsque le câble n’est pas encore branché, l’activation de \`switch.turn_on\` ou \`start_charge\` arme une fenêtre d’environ 60 secondes durant laquelle il faut brancher le véhicule.
 - **Latence de propagation cloud (10–16 s)** : le backend renvoie HTTP 200 immédiatement mais les capteurs peuvent mettre jusqu’à 16 secondes à refléter le nouvel état. L’état optimiste de 45 secondes compense ce délai et est annulé automatiquement dès que le coordinateur confirme l’état ou à l’expiration du timer \`async_call_later\`.
-- **Énergie de session** : \`lastEnergy\` et \`deliveredEnergyAsWattHour\` mesurent la session courante. Ils sont déclarés en \`SensorStateClass.TOTAL\` avec \`last_reset\` basé sur \`session_start\`.
+- **Énergie de session** : \`lastEnergy\` et \`deliveredEnergyAsWattHour\` mesurent la session courante et reviennent à zéro à chaque nouvelle recharge. Ils sont déclarés en \`SensorStateClass.TOTAL_INCREASING\` (sans \`last_reset\`) afin d’éviter toute valeur négative dans le tableau Énergie de Home Assistant.
 
 ---
 
@@ -406,13 +407,34 @@ actions:
       - conditions:
           - condition: trigger
             id: stop
-          - condition: state
-            entity_id: binary_sensor.dazebox_test0000001_charging
-            state: "on"
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: switch.dazebox_test0000001_charging
+                state: "off"
         sequence:
           - action: switch.turn_off
             target:
               entity_id: switch.dazebox_test0000001_charging
+\`\`\`
+
+### Arrêt automatique à 06h30 (fin des Heures Creuses)
+\`\`\`yaml
+alias: "Dazebox — Arrêt 06h30 fin Heures Creuses"
+mode: single
+triggers:
+  - trigger: time
+    at: "06:30:00"
+conditions:
+  - condition: not
+    conditions:
+      - condition: state
+        entity_id: switch.dazebox_test0000001_charging
+        state: "off"
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.dazebox_test0000001_charging
 \`\`\`
 
 ### Alerte erreur borne ou fin de charge
@@ -503,6 +525,15 @@ Home Assistant met en cache les fichiers \`translations/*.json\` côté serveur 
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.5 — Fiabilité, sécurité WebSocket, tarification par tranche, Tempo 6 h–6 h et ajout dynamique
+- **\`switch.py\` & automatisations** : \`DazeChargingSwitch.is_on\` renvoie \`None\` (\`unknown\`) lorsque \`available_charge_command\` est inconnu au lieu de \`False\` ; exemples d’automatisation (dont l’arrêt à 06h30) adaptés avec \`condition: not\` sur \`state: "off"\`.
+- **\`api.py\`** : limitation des nouvelles tentatives après timeout aux requêtes \`GET\` uniquement (aucun rejeu sur \`POST\`), et levée de \`DazeCannotConnectError\` sur HTTP \`404\` lors d’un \`POST\`.
+- **\`panel.py\` & \`daze-home-card.js\`** : vérification des droits \`POLICY_CONTROL\` sur l’entité cible (\`ERR_UNAUTHORIZED\`) et transmission de \`connection.context(msg)\` dans \`websocket_action\`; calcul du coût des sessions **par tranche horaire** (\`calculate_session_cost\`); échappement HTML complet de \`c.name\` via \`_esc()\` dans l’éditeur de carte.
+- **\`sensor.py\`** : passage de \`session_energy\` et \`session_energy_remote\` à \`SensorStateClass.TOTAL_INCREASING\` (sans \`last_reset\`) pour éviter les valeurs négatives dans le tableau Énergie, et import de \`Any\`.
+- **\`tariff.py\`** : gestion de la journée EDF Tempo de \`06:00\` à \`06:00\` (conservation de la couleur de la veille entre \`00:00\` et \`05:59\`) et suppression des imports inutilisés.
+- **\`entity.py\`, plateformes & \`hacs.json\`** : création hiérarchique préalable des appareils parents puis liaison par \`via_device_id\`, ajout dynamique des entités de nouvelles bornes sans rechargement, et relèvement de la version minimale Home Assistant à \`2026.8.0\`.
+- **\`__init__.py\`, \`coordinator.py\` & \`manifest.json\`** : passage de \`config_entry=entry\` à \`DazeCoordinator\`, filtrage de \`_async_update_listener\` lors du simple renouvellement des jetons, liens publics mis à jour vers \`4ntec44/DazeHA-Custom\` et ajout d’une suite de tests avec API Daze simulée (\`tests/\`).
 
 ### v1.3.4 — Menu Home Assistant rétabli en vue mobile
 - Ajout du bouton menu hamburger natif (\`hass-toggle-menu\`) dans l’en-tête du panneau \`daze-home-panel.js\` en vue mobile / écran étroit (\`narrow\`, \`max-width: 870px\`) ou lorsque la barre latérale est masquée (\`dockedSidebar === "always_hidden"\`), permettant de rouvrir le tiroir Home Assistant et de changer de tableau de bord depuis un smartphone ou l’application Companion.

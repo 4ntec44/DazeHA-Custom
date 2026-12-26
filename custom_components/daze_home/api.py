@@ -27,8 +27,9 @@ class DazeApiClient:
 
     async def _request(self, method: str, path: str, **kwargs: Any) -> Any:
         url = f"{WEBAPI_BASE_URL}{path}"
+        normalized_method = method.upper()
         refreshed = False
-        retries_left = REQUEST_TIMEOUT_RETRIES
+        retries_left = REQUEST_TIMEOUT_RETRIES if normalized_method == "GET" else 0
 
         while True:
             try:
@@ -38,7 +39,7 @@ class DazeApiClient:
 
             try:
                 async with self._session.request(
-                    method,
+                    normalized_method,
                     url,
                     headers={"Authorization": f"Bearer {token}"},
                     timeout=REQUEST_TIMEOUT,
@@ -58,12 +59,17 @@ class DazeApiClient:
                         continue
 
                     if resp.status == 404:
+                        if normalized_method != "GET":
+                            text = await resp.text()
+                            raise DazeCannotConnectError(
+                                f"{normalized_method} {path} -> HTTP 404: {text[:300]}"
+                            )
                         return None
 
                     if resp.status >= 400:
                         text = await resp.text()
                         raise DazeCannotConnectError(
-                            f"{method} {path} -> HTTP {resp.status}: {text[:300]}"
+                            f"{normalized_method} {path} -> HTTP {resp.status}: {text[:300]}"
                         )
 
                     if resp.status == 204:

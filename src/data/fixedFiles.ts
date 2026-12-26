@@ -22,7 +22,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze_home"
-VERSION = "1.3.4"
+VERSION = "1.3.5"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -210,7 +210,7 @@ export const AUTOMATION_EXAMPLES = [
     id: 'solar-charge',
     title: 'Recharge sur surplus photovoltaïque',
     description:
-      'Active la prise dès que l’export réseau dépasse 1,6 kW pendant 2 minutes et met en pause si l’import redevient trop élevé.',
+      'Active la prise dès que l’export réseau dépasse 1,6 kW pendant 2 minutes et met en pause si l’import redevient trop élevé (arrête aussi la charge si l’état est inconnu).',
     yaml: `alias: "Dazebox — Charge sur surplus solaire"
 mode: single
 triggers:
@@ -239,13 +239,36 @@ actions:
       - conditions:
           - condition: trigger
             id: stop
-          - condition: state
-            entity_id: binary_sensor.dazebox_test0000001_charging
-            state: "on"
+          - condition: not
+            conditions:
+              - condition: state
+                entity_id: switch.dazebox_test0000001_charging
+                state: "off"
         sequence:
           - action: switch.turn_off
             target:
               entity_id: switch.dazebox_test0000001_charging`,
+  },
+  {
+    id: 'stop-0630-hc',
+    title: 'Arrêt automatique à 06h30 (fin des Heures Creuses)',
+    description:
+      'Arrête la charge à 06h30 dès que l’interrupteur n’est pas explicitement sur « off » (couvre « on », « unknown » et « unavailable »).',
+    yaml: `alias: "Dazebox — Arrêt 06h30 fin Heures Creuses"
+mode: single
+triggers:
+  - trigger: time
+    at: "06:30:00"
+conditions:
+  - condition: not
+    conditions:
+      - condition: state
+        entity_id: switch.dazebox_test0000001_charging
+        state: "off"
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.dazebox_test0000001_charging`,
   },
   {
     id: 'notify-error-or-done',

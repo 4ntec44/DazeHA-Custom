@@ -19,7 +19,7 @@ from .const import (
     OPTIMISTIC_STATE_TIMEOUT_SECONDS,
 )
 from .coordinator import DazeCoordinator
-from .entity import DazeSocketEntity, socket_device_info
+from .entity import DazeSocketEntity, socket_device_info, sync_ensure_devices
 from .exceptions import DazeCannotConnectError
 
 
@@ -29,18 +29,36 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    known_unique_ids: set[str] = set()
 
-    entities: list[SwitchEntity] = []
-    for network_uid, network_data in coordinator.data.networks.items():
-        for evse in network_data.evses:
-            for socket in evse.sockets:
-                entities.append(
-                    DazeChargingSwitch(
-                        coordinator, network_uid, evse.serial_number, socket.id
+    @callback
+    def _async_add_new_entities() -> None:
+        if coordinator.data is None:
+            return
+        devices = sync_ensure_devices(hass, entry, coordinator.data)
+        new_entities: list[SwitchEntity] = []
+        for network_uid, network_data in coordinator.data.networks.items():
+            for evse in network_data.evses:
+                evse_dev_id = devices.evse_ids.get(evse.serial_number)
+                for socket in evse.sockets:
+                    unique_id = f"{socket.id}_charging"
+                    if unique_id in known_unique_ids:
+                        continue
+                    known_unique_ids.add(unique_id)
+                    new_entities.append(
+                        DazeChargingSwitch(
+                            coordinator,
+                            network_uid,
+                            evse.serial_number,
+                            socket.id,
+                            via_device_id=evse_dev_id,
+                        )
                     )
-                )
+        if new_entities:
+            async_add_entities(new_entities)
 
-    async_add_entities(entities)
+    _async_add_new_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_entities))
 
 
 class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
@@ -54,6 +72,8 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
         network_uid: str,
         evse_serial: str,
         socket_id: str,
+        *,
+        via_device_id: str | None = None,
     ) -> None:
         super().__init__(coordinator, network_uid, evse_serial, socket_id)
         self._attr_unique_id = f"{socket_id}_charging"
@@ -63,7 +83,9 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
         evse = self._evse
         socket = self._socket
         if evse is not None and socket is not None:
-            self._attr_device_info = socket_device_info(evse, socket)
+            self._attr_device_info = socket_device_info(
+                evse, socket, via_device_id=via_device_id
+            )
 
     async def async_will_remove_from_hass(self) -> None:
         self._cancel_optimistic_timer()
@@ -81,13 +103,13 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
         return None
 
     @property
-    def is_on(self) -> bool:
+    def is_on(self) -> bool | None:
         if (
             self._optimistic_is_on is not None
             and time.monotonic() < self._optimistic_until
         ):
             return self._optimistic_is_on
-        return self._reported_is_on is True
+        return self._reported_is_on
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         socket = self._socket

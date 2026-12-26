@@ -118,8 +118,8 @@ export default function App() {
 
         <div className="p-5 border-t border-slate-200 space-y-1.5 text-xs text-slate-500">
           <div className="font-medium text-slate-700">Dépôt principal</div>
-          <div className="font-mono text-slate-600 break-all">4ntec44/Daze-Prev</div>
-          <div>v1.3.4 · HACS / hassfest · 6 langues</div>
+          <div className="font-mono text-slate-600 break-all">4ntec44/DazeHA-Custom</div>
+          <div>v1.3.5 · HACS / hassfest · 6 langues</div>
         </div>
       </aside>
 

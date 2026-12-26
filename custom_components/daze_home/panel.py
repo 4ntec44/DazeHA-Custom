@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from collections.abc import Mapping
+from datetime import datetime, time as dt_time, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
+from homeassistant.auth.permissions.const import POLICY_CONTROL
 from homeassistant.components import frontend, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.panel_custom import async_register_panel
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CARD_FILE,
@@ -28,16 +31,18 @@ from .const import (
     OPTION_SHOW_DIAGNOSTICS,
     OPTION_SHOW_SESSION_STATS,
     OPTION_TARIFF_MODE,
+    OPTION_TARIFF_TEMPO_COLOR_ENTITY,
     PANEL_COMPONENT,
     PANEL_ICON,
     PANEL_TITLE,
     PANEL_URL,
     STATIC_URL,
     TARIFF_MODE_API,
+    TARIFF_MODE_TEMPO,
     VERSION,
 )
 from .entity_map import DazeChargerMap, discover_daze_chargers
-from .tariff import resolve_tariff
+from .tariff import resolve_tariff, scheduled_change_times, tempo_effective_date
 
 _DATA_WS = f"{DOMAIN}_dashboard_ws_registered"
 _DATA_STATIC = f"{DOMAIN}_dashboard_static_registered"
@@ -121,6 +126,162 @@ def _to_float(raw: Any) -> float | None:
         return None
 
 
+def _tariff_boundaries_between(
+    start_dt: datetime,
+    end_dt: datetime,
+    options: Mapping[str, Any],
+    tariff_states: list[Any],
+    tariff_mode: str,
+) -> list[datetime]:
+    """Retourne les instants de changement tarifaire compris dans (start_dt, end_dt)."""
+    boundaries: list[datetime] = []
+    if end_dt <= start_dt:
+        return boundaries
+
+    if tariff_mode != TARIFF_MODE_API:
+        change_times = scheduled_change_times(options)
+        if change_times:
+            start_local = dt_util.as_local(start_dt)
+            end_local = dt_util.as_local(end_dt)
+            day_cursor = start_local.date() - timedelta(days=1)
+            end_date = end_local.date() + timedelta(days=1)
+            tz = start_local.tzinfo
+            while day_cursor <= end_date:
+                for ch_t in change_times:
+                    candidate = datetime.combine(day_cursor, ch_t, tzinfo=tz)
+                    if start_dt < candidate < end_dt:
+                        boundaries.append(candidate)
+                day_cursor += timedelta(days=1)
+    else:
+        for st in tariff_states:
+            ts = st.last_changed
+            if start_dt < ts < end_dt:
+                boundaries.append(ts)
+
+    return sorted(set(boundaries))
+
+
+def calculate_session_cost(
+    hass: HomeAssistant,
+    start_dt: datetime,
+    end_dt: datetime,
+    total_energy: float | None,
+    energy_states: list[Any],
+    tariff_states: list[Any],
+    entry_options: Mapping[str, Any],
+    tempo_states: list[Any] | None = None,
+) -> tuple[float | None, str]:
+    """Calcule le coût d'une session par tranche horaire (au lieu du seul tarif final)."""
+    if total_energy is None or total_energy < 0:
+        return None, "€"
+
+    tariff_mode = str(entry_options.get(OPTION_TARIFF_MODE, TARIFF_MODE_API))
+    currency_symbol = "€"
+
+    def _state_at(states: list[Any], ts: datetime) -> tuple[str | None, dict[str, Any]]:
+        found_state: str | None = None
+        found_attrs: dict[str, Any] = {}
+        for st in states:
+            if st.last_changed <= ts:
+                found_state = st.state
+                found_attrs = dict(st.attributes or {})
+            else:
+                break
+        return found_state, found_attrs
+
+    def _tempo_color_at(ts: datetime) -> str | None:
+        if not tempo_states:
+            return None
+        local_ts = dt_util.as_local(ts)
+        eff_date = tempo_effective_date(local_ts)
+        probe = datetime.combine(eff_date, dt_time(12, 0), tzinfo=local_ts.tzinfo)
+        raw, _ = _state_at(tempo_states, probe)
+        if raw in (None, "unknown", "unavailable", ""):
+            raw, _ = _state_at(tempo_states, ts)
+        return raw if raw not in ("unknown", "unavailable", "") else None
+
+    def _price_at(ts: datetime) -> tuple[float | None, str]:
+        if tariff_mode != TARIFF_MODE_API:
+            resolved = resolve_tariff(
+                hass,
+                entry_options,
+                None,
+                at_dt=ts,
+                tempo_color_override=_tempo_color_at(ts),
+            )
+            return resolved.price, resolved.currency_symbol
+
+        raw, attrs = _state_at(tariff_states, ts)
+        price = _to_float(raw)
+        sym = attrs.get("currency_symbol") or "€"
+        if price is None:
+            resolved = resolve_tariff(hass, entry_options, None, at_dt=ts)
+            return resolved.price, resolved.currency_symbol
+        return price, sym
+
+    checkpoints: list[tuple[datetime, float]] = []
+    max_seen = 0.0
+    for st in energy_states:
+        if start_dt <= st.last_changed <= end_dt:
+            val = _to_float(st.state)
+            if val is not None and val >= max_seen:
+                checkpoints.append((st.last_changed, val))
+                max_seen = val
+
+    if not checkpoints:
+        segments = [(start_dt, end_dt, total_energy)]
+    else:
+        segments: list[tuple[datetime, datetime, float]] = []
+        first_ts, first_val = checkpoints[0]
+        if first_ts > start_dt and first_val > 0:
+            segments.append((start_dt, first_ts, first_val))
+        prev_ts, prev_val = first_ts, first_val
+        for ts, val in checkpoints[1:]:
+            delta = max(0.0, val - prev_val)
+            if delta > 0:
+                segments.append((prev_ts, ts, delta))
+            prev_ts, prev_val = ts, val
+        if total_energy > prev_val:
+            segments.append((prev_ts, end_dt, total_energy - prev_val))
+        elif not segments:
+            segments.append((start_dt, end_dt, total_energy))
+
+    total_cost = 0.0
+    has_price = False
+    for seg_start, seg_end, seg_kwh in segments:
+        if seg_kwh <= 0:
+            continue
+        if seg_end <= seg_start:
+            price, sym = _price_at(seg_end)
+            currency_symbol = sym
+            if price is not None:
+                has_price = True
+                total_cost += seg_kwh * price
+            continue
+
+        boundaries = _tariff_boundaries_between(
+            seg_start, seg_end, entry_options, tariff_states, tariff_mode
+        )
+        points = [seg_start, *boundaries, seg_end]
+        seg_seconds = (seg_end - seg_start).total_seconds()
+        for idx in range(len(points) - 1):
+            u0, u1 = points[idx], points[idx + 1]
+            slice_seconds = (u1 - u0).total_seconds()
+            if slice_seconds <= 0:
+                continue
+            mid = u0 + timedelta(seconds=slice_seconds / 2)
+            price, sym = _price_at(mid)
+            currency_symbol = sym
+            if price is not None:
+                has_price = True
+                total_cost += (seg_kwh * (slice_seconds / seg_seconds)) * price
+
+    if not has_price:
+        _, currency_symbol = _price_at(end_dt)
+        return None, currency_symbol
+    return round(total_cost, 2), currency_symbol
+
+
 def _build_session_history_sync(
     hass: HomeAssistant,
     chargers: list[DazeChargerMap],
@@ -136,6 +297,15 @@ def _build_session_history_sync(
     start_utc = now - timedelta(days=days)
     sessions: list[dict[str, Any]] = []
 
+    entries = hass.config_entries.async_entries(DOMAIN)
+    entry_options = entries[0].options if entries else {}
+    tariff_mode = entry_options.get(OPTION_TARIFF_MODE, TARIFF_MODE_API)
+    tempo_entity = (
+        entry_options.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
+        if tariff_mode == TARIFF_MODE_TEMPO
+        else None
+    )
+
     for charger in chargers:
         sid_entity = charger.entities.get("session_id")
         energy_entity = charger.entities.get("session_energy") or charger.entities.get(
@@ -147,7 +317,14 @@ def _build_session_history_sync(
 
         tracked = [
             eid
-            for eid in (sid_entity, energy_entity, duration_entity, user_entity, tariff_entity)
+            for eid in (
+                sid_entity,
+                energy_entity,
+                duration_entity,
+                user_entity,
+                tariff_entity,
+                tempo_entity if isinstance(tempo_entity, str) and tempo_entity else None,
+            )
             if eid
         ]
         if not tracked or not sid_entity:
@@ -233,6 +410,14 @@ def _build_session_history_sync(
             else None
         )
 
+        energy_states = states_map.get(energy_entity, []) if energy_entity else []
+        tariff_states = states_map.get(tariff_entity, []) if tariff_entity else []
+        tempo_states = (
+            states_map.get(tempo_entity, [])
+            if isinstance(tempo_entity, str) and tempo_entity
+            else []
+        )
+
         for sid, entry in grouped.items():
             is_active = sid == live_sid
             end_dt = now if is_active else entry["end_dt"]
@@ -251,22 +436,15 @@ def _build_session_history_sync(
             if user_raw in ("unknown", "unavailable", "", "None"):
                 user_raw = None
 
-            entries = hass.config_entries.async_entries(DOMAIN)
-            entry_options = entries[0].options if entries else {}
-            tariff_mode = entry_options.get(OPTION_TARIFF_MODE, TARIFF_MODE_API)
-
-            tariff_raw, tariff_attrs = _value_at(tariff_entity, end_dt)
-            tariff_num = _to_float(tariff_raw)
-            currency_symbol = tariff_attrs.get("currency_symbol") or "€"
-            if tariff_mode != TARIFF_MODE_API or tariff_num is None:
-                resolved = resolve_tariff(hass, entry_options, None, at_dt=end_dt)
-                if resolved.price is not None:
-                    tariff_num = resolved.price
-                    currency_symbol = resolved.currency_symbol
-            cost = (
-                round(energy * tariff_num, 2)
-                if energy is not None and tariff_num is not None
-                else None
+            cost, currency_symbol = calculate_session_cost(
+                hass,
+                start_dt,
+                end_dt,
+                energy,
+                energy_states,
+                tariff_states,
+                entry_options,
+                tempo_states,
             )
 
             # Ignore les sessions vides sans énergie ni durée significative
@@ -424,11 +602,21 @@ async def websocket_action(
         )
         return
 
+    user = getattr(connection, "user", None)
+    if user is None or not user.permissions.check_entity(entity_id, POLICY_CONTROL):
+        connection.send_error(
+            msg["id"],
+            websocket_api.ERR_UNAUTHORIZED,
+            "Permissions insuffisantes pour piloter cette borne.",
+        )
+        return
+
     await hass.services.async_call(
         "button",
         "press",
         {"entity_id": entity_id},
         blocking=True,
+        context=connection.context(msg),
     )
     connection.send_result(
         msg["id"],
