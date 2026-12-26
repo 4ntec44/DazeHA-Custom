@@ -1,5 +1,7 @@
+import { DASHBOARD_BACKEND_FILES } from './dashboardBackendFiles';
 import { CORE_FIXED_FILES, type FixedFile } from './fixedCoreFiles';
 import { PLATFORM_FIXED_FILES } from './fixedPlatformFiles';
+import { HA_MULTILANG_TRANSLATIONS } from './haTranslations';
 
 export type { FixedFile };
 
@@ -9,8 +11,8 @@ export const CONST_UNCHANGED_FILES: FixedFile[] = [
     path: 'custom_components/daze/const.py',
     language: 'python',
     status: 'modified',
-    summary: 'Constantes existantes conservées avec documentation claire des valeurs d’enum EVSE et timeouts.',
-    content: `"""Constantes pour l'intégration Daze."""
+    summary: 'Constantes de l’API Daze + constantes et options par défaut du panneau latéral DAZE Dashboard intégré (6 langues).',
+    content: `"""Constantes pour l'intégration Daze et son panneau latéral intégré."""
 
 from __future__ import annotations
 
@@ -19,6 +21,7 @@ from datetime import timedelta
 import aiohttp
 
 DOMAIN = "daze"
+VERSION = "0.5.0"
 
 COGNITO_REGION = "eu-central-1"
 COGNITO_USER_POOL_ID = "eu-central-1_vXrLKLO3t"
@@ -36,6 +39,31 @@ MIN_SCAN_INTERVAL = timedelta(seconds=30)
 MAX_SCAN_INTERVAL = timedelta(seconds=300)
 MAX_CONCURRENT_SOCKET_REQUESTS = 5
 TOKEN_REFRESH_LEEWAY_SECONDS = 300
+
+# --- Panneau latéral DAZE Dashboard intégré ---
+PANEL_URL = "daze-dashboard"
+PANEL_TITLE = "DAZE"
+PANEL_ICON = "mdi:ev-station"
+PANEL_COMPONENT = "daze-dashboard-panel"
+STATIC_URL = "/daze_static"
+FRONTEND_FILE = "daze-dashboard-panel.js"
+
+OPTION_SHOW_DASHBOARD = "show_dashboard"
+OPTION_SHOW_CHART = "show_chart"
+OPTION_SHOW_DIAGNOSTICS = "show_diagnostics"
+OPTION_SHOW_SESSION_STATS = "show_session_stats"
+OPTION_DASHBOARD_THEME = "dashboard_theme"
+OPTION_DASHBOARD_LANGUAGE = "dashboard_language"
+
+DEFAULT_SHOW_DASHBOARD = True
+DEFAULT_SHOW_CHART = True
+DEFAULT_SHOW_DIAGNOSTICS = True
+DEFAULT_SHOW_SESSION_STATS = True
+DEFAULT_DASHBOARD_THEME = "auto"
+DEFAULT_DASHBOARD_LANGUAGE = "auto"
+
+SUPPORTED_DASHBOARD_LANGUAGES = ("auto", "fr", "en", "it", "es", "zh", "ja")
+SUPPORTED_DASHBOARD_THEMES = ("auto", "dark", "light")
 
 EVSE_STATE_LABELS: dict[int, str] = {
     0: "unknown",
@@ -110,7 +138,9 @@ class DazeCannotConnectError(DazeError):
 
 export const ALL_FIXED_FILES: FixedFile[] = [
   ...CORE_FIXED_FILES,
+  ...DASHBOARD_BACKEND_FILES,
   ...PLATFORM_FIXED_FILES,
+  ...HA_MULTILANG_TRANSLATIONS,
   ...CONST_UNCHANGED_FILES,
 ];
 

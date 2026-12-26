@@ -10,7 +10,7 @@ const INSTALL_COMMANDS = [
       'Clonez votre dépôt existant puis remplacez le contenu de custom_components/daze par l’archive ZIP téléchargée depuis cet outil (conservez le dossier brand/ et strings.json).',
     code: `git clone https://github.com/4ntec44/Daze-Prev.git
 cd Daze-Prev
-# Extraire daze-homeassistant-v0.4.0.zip par-dessus le dépôt, puis :
+# Extraire daze-homeassistant-v0.5.0.zip par-dessus le dépôt, puis :
 cp -r custom_components/daze /config/custom_components/daze`,
   },
   {

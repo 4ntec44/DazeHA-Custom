@@ -970,9 +970,16 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
   "options": {
     "step": {
       "init": {
-        "description": "Fréquence d'interrogation de l'API Daze pour mettre à jour les capteurs.",
+        "title": "Options Daze et tableau de bord",
+        "description": "Fréquence d'interrogation de l'API Daze et préférences du panneau latéral (sans YAML).",
         "data": {
-          "scan_interval": "Intervalle d'actualisation (secondes)"
+          "scan_interval": "Intervalle d'actualisation (secondes)",
+          "show_dashboard": "Activer le panneau latéral",
+          "show_chart": "Afficher le graphique de puissance en direct",
+          "show_session_stats": "Afficher les statistiques de session",
+          "show_diagnostics": "Afficher la vue diagnostics",
+          "dashboard_theme": "Thème du panneau",
+          "dashboard_language": "Langue par défaut du panneau"
         }
       }
     }
@@ -1092,18 +1099,19 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     path: 'custom_components/daze/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Mise à jour des liens vers 4ntec44/Daze-Prev et passage en version 0.4.0.',
+    summary: 'Ajout des dépendances frontend, http et panel_custom pour le tableau de bord intégré et passage en version 0.5.0.',
     content: `{
   "domain": "daze",
   "name": "Daze",
-  "codeowners": ["@4ntec44", "@rdndnl"],
+  "codeowners": ["@4ntec44", "@rdndnl", "@fabiovit"],
   "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom"],
   "documentation": "https://github.com/4ntec44/Daze-Prev",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/Daze-Prev/issues",
   "requirements": [],
-  "version": "0.4.0"
+  "version": "0.5.0"
 }
 `,
   },
@@ -1159,7 +1167,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze"
-version = "0.4.0"
+version = "0.5.0"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"

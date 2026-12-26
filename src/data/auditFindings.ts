@@ -19,7 +19,7 @@ export const REPO_META = {
   url: 'https://github.com/4ntec44/Daze-Prev',
   domain: 'daze',
   versionOriginal: '0.3.1',
-  versionProposed: '0.4.0',
+  versionProposed: '0.5.0',
   commit: '0a0b179',
   haMinOriginal: '2024.1.0',
   haMinProposed: '2024.12.0',

@@ -3,21 +3,24 @@ import {
   BookOpen,
   Download,
   FileCode2,
+  LayoutDashboard,
   ListChecks,
   Menu,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { AuditView } from './components/AuditView';
+import { DashboardPreviewView } from './components/DashboardPreviewView';
 import { EntitiesView } from './components/EntitiesView';
 import { FilesView } from './components/FilesView';
 import { GuideView } from './components/GuideView';
 import { ALL_FIXED_FILES } from './data/fixedFiles';
 import { downloadComponentZip } from './utils/downloadPackage';
 
-type SectionId = 'audit' | 'files' | 'entities' | 'guide';
+type SectionId = 'dashboard' | 'audit' | 'files' | 'entities' | 'guide';
 
 const NAV_ITEMS: { id: SectionId; label: string; icon: typeof ListChecks }[] = [
+  { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { id: 'audit', label: 'Audit & diffs', icon: ListChecks },
   { id: 'files', label: 'Fichiers corrigés', icon: FileCode2 },
   { id: 'entities', label: 'Entités HA', icon: SlidersHorizontal },
@@ -25,6 +28,7 @@ const NAV_ITEMS: { id: SectionId; label: string; icon: typeof ListChecks }[] = [
 ];
 
 const SECTION_TITLES: Record<SectionId, string> = {
+  dashboard: 'Tableau de bord multilingue',
   audit: 'Audit & correctifs',
   files: 'Composant personnalisé',
   entities: 'Entités simulées',
@@ -32,7 +36,7 @@ const SECTION_TITLES: Record<SectionId, string> = {
 };
 
 export default function App() {
-  const [section, setSection] = useState<SectionId>('audit');
+  const [section, setSection] = useState<SectionId>('dashboard');
   const [selectedFileId, setSelectedFileId] = useState<string>(ALL_FIXED_FILES[0].id);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -112,10 +116,11 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="p-5 border-t border-slate-200 space-y-2 text-xs text-slate-500">
-          <div className="font-medium text-slate-700">Source clonée</div>
+        <div className="p-5 border-t border-slate-200 space-y-1.5 text-xs text-slate-500">
+          <div className="font-medium text-slate-700">Sources intégrées</div>
           <div className="font-mono text-slate-600 break-all">4ntec44/Daze-Prev</div>
-          <div>v0.3.1 → v0.4.0 · HA 2024.12+</div>
+          <div className="font-mono text-slate-600 break-all">4ntec44/DazeDashboard-Prev</div>
+          <div>v0.5.0 · 6 langues · HA 2024.12+</div>
         </div>
       </aside>
 
@@ -149,6 +154,7 @@ export default function App() {
         </header>
 
         <main className="flex-1 px-4 sm:px-8 py-8 max-w-6xl w-full mx-auto">
+          {section === 'dashboard' && <DashboardPreviewView onOpenFile={handleOpenFile} />}
           {section === 'audit' && <AuditView onOpenFile={handleOpenFile} />}
           {section === 'files' && (
             <FilesView

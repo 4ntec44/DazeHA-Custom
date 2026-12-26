@@ -28,8 +28,15 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import DazeApiClient
 from .auth import CognitoDirectAuthStrategy, DazeAuth, TokenSet
-from .const import CONF_SCAN_INTERVAL, CONF_TOKEN, DEFAULT_SCAN_INTERVAL
+from .const import (
+    CONF_SCAN_INTERVAL,
+    CONF_TOKEN,
+    DEFAULT_SCAN_INTERVAL,
+    DEFAULT_SHOW_DASHBOARD,
+    OPTION_SHOW_DASHBOARD,
+)
 from .coordinator import DazeCoordinator
+from .panel import async_register_dashboard, async_unregister_dashboard
 
 DazeConfigEntry: TypeAlias = ConfigEntry[DazeCoordinator]
 
@@ -51,7 +58,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bo
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bool:
-    """Configure une entrée Daze à partir d'une config entry."""
+    """Configure une entrée Daze et son panneau latéral intégré."""
     session = async_get_clientsession(hass)
     tokens = TokenSet.from_dict(entry.data[CONF_TOKEN])
 
@@ -80,6 +87,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bool
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    if entry.options.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD):
+        await async_register_dashboard(hass)
+
     return True
 
 
@@ -92,18 +103,31 @@ def _scan_interval(entry: DazeConfigEntry) -> timedelta:
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: DazeConfigEntry) -> None:
-    """Applique la mise à jour d'options à chaud sans recharger l'entrée."""
+    """Applique la mise à jour d'options à chaud sans recharger les entités."""
     coordinator = entry.runtime_data
     scan_interval = _scan_interval(entry)
-    if coordinator.update_interval == scan_interval:
-        return
-    coordinator.update_interval = scan_interval
-    await coordinator.async_request_refresh()
+    if coordinator.update_interval != scan_interval:
+        coordinator.update_interval = scan_interval
+        await coordinator.async_request_refresh()
+
+    if entry.options.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD):
+        await async_register_dashboard(hass)
+    else:
+        async_unregister_dashboard(hass)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bool:
-    """Décharge proprement l'intégration."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    """Décharge proprement l'intégration et retire le panneau si plus aucune entrée."""
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok:
+        remaining = [
+            e
+            for e in hass.config_entries.async_entries(entry.domain)
+            if e.entry_id != entry.entry_id
+        ]
+        if not remaining:
+            async_unregister_dashboard(hass)
+    return unload_ok
 `,
   },
   {
@@ -689,10 +713,22 @@ from .api import DazeApiClient
 from .const import (
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,
+    DEFAULT_DASHBOARD_LANGUAGE,
+    DEFAULT_DASHBOARD_THEME,
     DEFAULT_SCAN_INTERVAL,
+    DEFAULT_SHOW_CHART,
+    DEFAULT_SHOW_DASHBOARD,
+    DEFAULT_SHOW_DIAGNOSTICS,
+    DEFAULT_SHOW_SESSION_STATS,
     DOMAIN,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
+    OPTION_DASHBOARD_LANGUAGE,
+    OPTION_DASHBOARD_THEME,
+    OPTION_SHOW_CHART,
+    OPTION_SHOW_DASHBOARD,
+    OPTION_SHOW_DIAGNOSTICS,
+    OPTION_SHOW_SESSION_STATS,
 )
 from .exceptions import DazeCannotConnectError, DazeInvalidAuthError
 
@@ -803,7 +839,7 @@ class DazeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class DazeOptionsFlow(OptionsFlow):
-    """Options utilisateur (intervalle de rafraîchissement)."""
+    """Options utilisateur (intervalle de rafraîchissement et tableau de bord)."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -811,22 +847,58 @@ class DazeOptionsFlow(OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(data=user_input)
 
-        current = int(
-            self.config_entry.options.get(
-                CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL.total_seconds()
-            )
-        )
+        opts = self.config_entry.options
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
+                    vol.Required(
+                        CONF_SCAN_INTERVAL,
+                        default=int(
+                            opts.get(
+                                CONF_SCAN_INTERVAL,
+                                DEFAULT_SCAN_INTERVAL.total_seconds(),
+                            )
+                        ),
+                    ): vol.All(
                         vol.Coerce(int),
                         vol.Range(
                             min=int(MIN_SCAN_INTERVAL.total_seconds()),
                             max=int(MAX_SCAN_INTERVAL.total_seconds()),
                         ),
-                    )
+                    ),
+                    vol.Optional(
+                        OPTION_SHOW_DASHBOARD,
+                        default=opts.get(OPTION_SHOW_DASHBOARD, DEFAULT_SHOW_DASHBOARD),
+                    ): bool,
+                    vol.Optional(
+                        OPTION_SHOW_CHART,
+                        default=opts.get(OPTION_SHOW_CHART, DEFAULT_SHOW_CHART),
+                    ): bool,
+                    vol.Optional(
+                        OPTION_SHOW_SESSION_STATS,
+                        default=opts.get(
+                            OPTION_SHOW_SESSION_STATS, DEFAULT_SHOW_SESSION_STATS
+                        ),
+                    ): bool,
+                    vol.Optional(
+                        OPTION_SHOW_DIAGNOSTICS,
+                        default=opts.get(
+                            OPTION_SHOW_DIAGNOSTICS, DEFAULT_SHOW_DIAGNOSTICS
+                        ),
+                    ): bool,
+                    vol.Optional(
+                        OPTION_DASHBOARD_THEME,
+                        default=opts.get(
+                            OPTION_DASHBOARD_THEME, DEFAULT_DASHBOARD_THEME
+                        ),
+                    ): vol.In(["auto", "dark", "light"]),
+                    vol.Optional(
+                        OPTION_DASHBOARD_LANGUAGE,
+                        default=opts.get(
+                            OPTION_DASHBOARD_LANGUAGE, DEFAULT_DASHBOARD_LANGUAGE
+                        ),
+                    ): vol.In(["auto", "fr", "en", "it", "es", "zh", "ja"]),
                 }
             ),
         )
