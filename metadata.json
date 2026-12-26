@@ -1,0 +1,6 @@
+{
+  "name": "Dazebox HA — Audit & Intégration",
+  "description": "Audit technique du dépôt 4ntec44/Daze-Prev, correctifs Home Assistant prêts à l'emploi, traduction française et guide d'intégration pour la borne DAZE Dazebox Home.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
