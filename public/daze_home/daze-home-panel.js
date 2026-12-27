@@ -22,6 +22,10 @@ const DAZE_HOME_I18N = {
     "active_chargers": "Bornes actives",
     "session_total": "Énergie en cours",
     "tariff": "Tarif énergie",
+    "tariff_fixed": "Fixe",
+    "tempo_blue": "Bleu",
+    "tempo_white": "Blanc",
+    "tempo_red": "Rouge",
     "select_charger": "Borne sélectionnée",
     "show_fleet": "Afficher le parc",
     "power": "Puissance",
@@ -124,6 +128,10 @@ const DAZE_HOME_I18N = {
     "active_chargers": "Active chargers",
     "session_total": "Active energy",
     "tariff": "Energy tariff",
+    "tariff_fixed": "Fixed",
+    "tempo_blue": "Blue",
+    "tempo_white": "White",
+    "tempo_red": "Red",
     "select_charger": "Selected charger",
     "show_fleet": "Show fleet",
     "power": "Power",
@@ -226,6 +234,10 @@ const DAZE_HOME_I18N = {
     "active_chargers": "Wallbox attive",
     "session_total": "Energia in corso",
     "tariff": "Tariffa energia",
+    "tariff_fixed": "Fissa",
+    "tempo_blue": "Blu",
+    "tempo_white": "Bianco",
+    "tempo_red": "Rosso",
     "select_charger": "Wallbox selezionata",
     "show_fleet": "Mostra parco",
     "power": "Potenza",
@@ -328,6 +340,10 @@ const DAZE_HOME_I18N = {
     "active_chargers": "Cargadores activos",
     "session_total": "Energía en curso",
     "tariff": "Tarifa eléctrica",
+    "tariff_fixed": "Fija",
+    "tempo_blue": "Azul",
+    "tempo_white": "Blanco",
+    "tempo_red": "Rojo",
     "select_charger": "Cargador seleccionado",
     "show_fleet": "Ver flota",
     "power": "Potencia",
@@ -430,6 +446,10 @@ const DAZE_HOME_I18N = {
     "active_chargers": "运行中",
     "session_total": "当前电量",
     "tariff": "电价",
+    "tariff_fixed": "固定",
+    "tempo_blue": "蓝",
+    "tempo_white": "白",
+    "tempo_red": "红",
     "select_charger": "当前选择",
     "show_fleet": "显示全部",
     "power": "功率",
@@ -532,6 +552,10 @@ const DAZE_HOME_I18N = {
     "active_chargers": "稼働中",
     "session_total": "現在の電力量",
     "tariff": "電気料金単価",
+    "tariff_fixed": "固定",
+    "tempo_blue": "青",
+    "tempo_white": "白",
+    "tempo_red": "赤",
     "select_charger": "選択中の充電器",
     "show_fleet": "一覧を表示",
     "power": "電力",
@@ -834,11 +858,18 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _tariffTag(tariff) {
-    if (!tariff || !tariff.mode || tariff.mode === "api") return "";
+    if (!tariff) return "";
+    if (!tariff.mode || tariff.mode === "api") {
+      return tariff.source === "api" || tariff.mode === "api" ? "API" : "";
+    }
     const parts = [];
-    if (tariff.mode === "fixed") parts.push("Fixe");
+    if (tariff.mode === "fixed") parts.push(this._tr("tariff_fixed"));
     if (tariff.mode === "tempo" && tariff.tempoColor) {
-      const colorMap = { blue: "Bleu", white: "Blanc", red: "Rouge" };
+      const colorMap = {
+        blue: this._tr("tempo_blue"),
+        white: this._tr("tempo_white"),
+        red: this._tr("tempo_red"),
+      };
       parts.push(colorMap[tariff.tempoColor] || tariff.tempoColor);
     }
     if (tariff.period === "hc" || tariff.period === "hp") {
@@ -1010,7 +1041,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.7";
+    return this._panel?.config?.version || this._data?.version || "1.3.8";
   }
 
   _renderSparkline(charger) {
@@ -1083,7 +1114,7 @@ class DazeHomePanel extends HTMLElement {
         <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("total_power"))}</span><span class="kpi-val">${this._fmt(totalPower, 2)} <small>kW</small></span></div>
         <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("active_chargers"))}</span><span class="kpi-val">${activeCount} <small>/ ${chargers.length}</small></span></div>
         <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("session_total"))}</span><span class="kpi-val">${this._fmt(totalEnergy, 2)} <small>kWh</small></span></div>
-        <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("tariff"))}${this._tariffTag(refTariff) ? ` (${this._esc(this._tariffTag(refTariff))})` : ""}</span><span class="kpi-val">${refTariff.price !== null ? this._fmt(refTariff.price, 3) : "—"} <small>${this._esc(refTariff.symbol)}/kWh</small></span></div>
+        <div class="kpi"><span class="kpi-lbl">${this._esc(this._tr("tariff"))}${this._tariffTag(refTariff) ? ` (${this._esc(this._tariffTag(refTariff))})` : ""}</span><span class="kpi-val">${refTariff.price !== null ? this._fmt(refTariff.price, 4) : "—"} <small>${this._esc(refTariff.symbol)}/kWh</small></span></div>
       </div>`
         : "";
 
@@ -1162,22 +1193,25 @@ class DazeHomePanel extends HTMLElement {
     const v2 = this._num(this._val(charger, "voltage_l2"));
     const v3 = this._num(this._val(charger, "voltage_l3"));
 
+    const tariffTag = this._tariffTag(tariff);
+
     return `
       <section class="hero-card">
         <div class="hero-main">
           <div class="hero-kicker tone-${st.tone}">${this._esc(charger.name)} · ${this._esc(st.label)}</div>
           <h2 class="hero-title">${this._esc(this._tr("live_power"))}</h2>
           <p class="hero-sub">${this._esc(this._tr("live_power_desc"))}</p>
-          ${
-            showStats
-              ? `
           <div class="hero-metrics">
+            ${
+              showStats
+                ? `
             <div><span class="lbl">${this._esc(this._tr("session_energy"))}</span><span class="num">${this._fmt(kwh, 2)} <small>kWh</small></span></div>
             <div><span class="lbl">${this._esc(this._tr("duration"))}</span><span class="num">${this._esc(this._fmtDuration(dur))}</span></div>
-            <div><span class="lbl">${this._esc(this._tr("estimated_cost"))}</span><span class="num">${cost !== null ? this._fmt(cost, 2) : "—"} <small>${this._esc(tariff.symbol)}</small></span></div>
-          </div>`
-              : ""
-          }
+            <div><span class="lbl">${this._esc(this._tr("estimated_cost"))}</span><span class="num">${cost !== null ? this._fmt(cost, 2) : "—"} <small>${this._esc(tariff.symbol)}</small></span></div>`
+                : ""
+            }
+            <div><span class="lbl">${this._esc(this._tr("tariff"))}${tariffTag ? ` (${this._esc(tariffTag)})` : ""}</span><span class="num">${tariff.price !== null ? this._fmt(tariff.price, 4) : "—"} <small>${this._esc(tariff.symbol)}/kWh</small></span></div>
+          </div>
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" data-action="${canResume ? "resume" : "start"}" data-charger="${this._esc(charger.id)}" ${this._busyAction ? "disabled" : ""}>
               ${this._esc(canResume ? this._tr("resume_charge") : this._tr("start_charge"))}
@@ -1547,8 +1581,8 @@ class DazeHomePanel extends HTMLElement {
       .hero-kicker { font-size: 12px; font-weight: 600; }
       .hero-title { font-size: 26px; font-weight: 700; letter-spacing: -0.025em; margin: 0; }
       .hero-sub { font-size: 13px; color: var(--muted); margin: 0; }
-      .hero-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 6px; }
-      .hero-metrics .num { display: block; font-size: 18px; margin-top: 2px; }
+      .hero-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 16px; padding-top: 6px; }
+      .hero-metrics .num { display: block; font-size: 17px; margin-top: 2px; white-space: nowrap; }
       .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
       .gauge-wrap { position: relative; width: 150px; height: 150px; }
       .gauge-svg { width: 100%; height: 100%; }

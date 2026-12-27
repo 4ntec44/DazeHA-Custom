@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.7)
+# Documentation complète — Daze Home (v1.3.8)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.7` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.8` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -418,6 +418,10 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.8 — Prix du kWh en temps réel sur le tableau de bord et la carte Lovelace
+- **`daze-home-panel.js`** : affichage permanent du prix en temps réel du kWh (à 4 décimales) dans l’aperçu principal, aussi bien en mode une seule borne qu’en multi-bornes et même si les statistiques de session sont masquées, avec alignement à 4 décimales sur la barre de synthèse du parc et étiquettes traduites (API, Fixe, HP/HC, couleurs Tempo) dans les 6 langues.
+- **`daze-home-card.js`** : ajout d’un bandeau dédié affichant le prix en temps réel du kWh (à 4 décimales) et le mode/période tarifaire actif directement sur le recto de la carte Lovelace, y compris en mode compact, avec traductions complètes dans les 6 langues.
 
 ### v1.3.7 — Veille switch propre, nom du tarif, persistance Tempo et coûts historiques figés
 - **`switch.py`** : lorsque la borne est en veille (`evse_state == 1`) sans session ouverte ni puissance active et sans commande connue, l’interrupteur affiche `off` (`False`) au lieu de `unknown`, tout en conservant `None` (`unknown`) en cas de doute réel.

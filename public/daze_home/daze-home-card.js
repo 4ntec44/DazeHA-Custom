@@ -18,6 +18,11 @@ const DAZE_CARD_I18N = {
     energy: "Énergie session",
     duration: "Durée",
     cost: "Coût estimé",
+    tariff: "Tarif énergie",
+    tariff_fixed: "Fixe",
+    tempo_blue: "Bleu",
+    tempo_white: "Blanc",
+    tempo_red: "Rouge",
     limit: "Limite",
     grid: "Réseau",
     phases: "Phases",
@@ -68,6 +73,11 @@ const DAZE_CARD_I18N = {
     energy: "Session energy",
     duration: "Duration",
     cost: "Est. cost",
+    tariff: "Energy tariff",
+    tariff_fixed: "Fixed",
+    tempo_blue: "Blue",
+    tempo_white: "White",
+    tempo_red: "Red",
     limit: "Limit",
     grid: "Grid",
     phases: "Phases",
@@ -118,6 +128,11 @@ const DAZE_CARD_I18N = {
     energy: "Energia sessione",
     duration: "Durata",
     cost: "Costo stim.",
+    tariff: "Tariffa energia",
+    tariff_fixed: "Fissa",
+    tempo_blue: "Blu",
+    tempo_white: "Bianco",
+    tempo_red: "Rosso",
     limit: "Limite",
     grid: "Rete",
     phases: "Fasi",
@@ -168,6 +183,11 @@ const DAZE_CARD_I18N = {
     energy: "Energía sesión",
     duration: "Duración",
     cost: "Costo est.",
+    tariff: "Tarifa eléctrica",
+    tariff_fixed: "Fija",
+    tempo_blue: "Azul",
+    tempo_white: "Blanco",
+    tempo_red: "Rojo",
     limit: "Límite",
     grid: "Red",
     phases: "Fases",
@@ -218,6 +238,11 @@ const DAZE_CARD_I18N = {
     energy: "本次电量",
     duration: "时长",
     cost: "预估费用",
+    tariff: "电价",
+    tariff_fixed: "固定",
+    tempo_blue: "蓝",
+    tempo_white: "白",
+    tempo_red: "红",
     limit: "上限",
     grid: "电网",
     phases: "相位",
@@ -268,6 +293,11 @@ const DAZE_CARD_I18N = {
     energy: "セッション電力量",
     duration: "時間",
     cost: "推定コスト",
+    tariff: "電気料金単価",
+    tariff_fixed: "固定",
+    tempo_blue: "青",
+    tempo_white: "白",
+    tempo_red: "赤",
     limit: "上限",
     grid: "系統",
     phases: "相",
@@ -548,14 +578,23 @@ class DazeHomeCard extends HTMLElement {
       mode: entry?.tariff_mode || null,
       period: entry?.tariff_period || null,
       tempoColor: entry?.tempo_color || null,
+      source: entry?.tariff_source || null,
     };
   }
 
   _tariffTag(tariff) {
-    if (!tariff || !tariff.mode || tariff.mode === "api") return "";
+    if (!tariff) return "";
+    if (!tariff.mode || tariff.mode === "api") {
+      return tariff.source === "api" || tariff.mode === "api" ? "API" : "";
+    }
     const parts = [];
+    if (tariff.mode === "fixed") parts.push(this._tr("tariff_fixed"));
     if (tariff.mode === "tempo" && tariff.tempoColor) {
-      const colorMap = { blue: "Bleu", white: "Blanc", red: "Rouge" };
+      const colorMap = {
+        blue: this._tr("tempo_blue"),
+        white: this._tr("tempo_white"),
+        red: this._tr("tempo_red"),
+      };
       parts.push(colorMap[tariff.tempoColor] || tariff.tempoColor);
     }
     if (tariff.period === "hc" || tariff.period === "hp") {
@@ -818,6 +857,35 @@ class DazeHomeCard extends HTMLElement {
         white-space: nowrap;
       }
       .m-val small { font-size: 11px; font-weight: 500; color: var(--dz-muted); }
+      .tariff-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        background: var(--dz-sub);
+        border: 1px solid var(--dz-border);
+        font-size: 12px;
+      }
+      .tariff-lbl {
+        color: var(--dz-muted);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tariff-tag { color: var(--dz-accent); font-weight: 600; }
+      .tariff-val {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--dz-text);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .tariff-val small { font-size: 11px; font-weight: 500; color: var(--dz-muted); }
       .details {
         display: flex;
         flex-wrap: wrap;
@@ -1120,6 +1188,7 @@ class DazeHomeCard extends HTMLElement {
     const grid = this._gridKw(charger);
     const dur = this._val(charger, "session_duration");
     const tariff = this._tariff(charger);
+    const tariffTag = this._tariffTag(tariff);
     const cost = tariff.price !== null ? kwh * tariff.price : null;
 
     const c1 = this._num(this._val(charger, "charging_current_l1"));
@@ -1186,13 +1255,18 @@ class DazeHomeCard extends HTMLElement {
               <div class="m-val">${this._esc(this._fmtDuration(dur))}</div>
             </div>
             <div class="metric">
-              <div class="m-lbl">${this._esc(this._tr("cost"))}${this._tariffTag(tariff) ? ` (${this._esc(this._tariffTag(tariff))})` : ""}</div>
+              <div class="m-lbl">${this._esc(this._tr("cost"))}${tariffTag ? ` (${this._esc(tariffTag)})` : ""}</div>
               <div class="m-val">${cost !== null ? `${this._fmt(cost, 2)} <small>${this._esc(tariff.symbol)}</small>` : "—"}</div>
             </div>
             <div class="metric">
               <div class="m-lbl">${this._esc(this._tr("grid"))}</div>
               <div class="m-val">${this._fmt(grid, 2)} <small>kW</small></div>
             </div>
+          </div>
+
+          <div class="tariff-strip">
+            <span class="tariff-lbl">${this._esc(this._tr("tariff"))}${tariffTag ? ` <span class="tariff-tag">· ${this._esc(tariffTag)}</span>` : ""}</span>
+            <span class="tariff-val">${tariff.price !== null ? `${this._fmt(tariff.price, 4)} <small>${this._esc(tariff.symbol)}/kWh</small>` : "—"}</span>
           </div>
 
           ${

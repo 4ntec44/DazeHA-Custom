@@ -308,7 +308,7 @@ compact: ${cardCompact}`;
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="text-xs font-medium text-slate-500">
-          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.7
+          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.8
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Tableau de bord &amp; carte Lovelace Daze Home
@@ -609,6 +609,26 @@ compact: ${cardCompact}`;
                       ))}
                     </div>
 
+                    <div
+                      className={`border rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 text-xs ${
+                        darkTheme ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
+                      }`}
+                    >
+                      <span className={`truncate ${mutedCls}`}>
+                        {tr('tariff')}
+                        {activeTariff.tag && (
+                          <span className={`font-semibold ${darkTheme ? 'text-teal-400' : 'text-teal-700'}`}>
+                            {' '}
+                            · {activeTariff.tag}
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-mono font-bold tabular-nums whitespace-nowrap shrink-0 text-[13px]">
+                        {fmt(activeTariff.price, 4)}{' '}
+                        <span className={`text-[11px] font-medium ${mutedCls}`}>€/kWh</span>
+                      </span>
+                    </div>
+
                     {!cardCompact && cardShowPhases && (
                       <div className={`pt-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs ${dividerCls} ${mutedCls}`}>
                         <span>
@@ -773,7 +793,7 @@ compact: ${cardCompact}`;
             <div>
               <div className="text-base font-bold tracking-tight">Daze Home</div>
               <div className={`text-xs ${mutedCls}`}>
-                {tr('subtitle')} · v1.3.7
+                {tr('subtitle')} · v1.3.8
               </div>
             </div>
           </div>
@@ -825,7 +845,7 @@ compact: ${cardCompact}`;
                   { label: tr('session_total'), value: fmt(totalEnergyKwh, 2), unit: 'kWh' },
                   {
                     label: activeTariff.tag ? `${tr('tariff')} (${activeTariff.tag})` : tr('tariff'),
-                    value: fmt(activeTariff.price, 3),
+                    value: fmt(activeTariff.price, 4),
                     unit: '€/kWh',
                   },
                 ].map((k) => (
@@ -925,25 +945,34 @@ compact: ${cardCompact}`;
                   <p className={`text-xs ${mutedCls}`}>
                     {actionMsg ?? tr('live_power_desc')}
                   </p>
-                  <div className="grid grid-cols-3 gap-4 pt-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-1">
                     <div>
                       <div className={`text-xs ${mutedCls}`}>{tr('session_energy')}</div>
-                      <div className="mt-0.5 text-lg font-bold font-mono tabular-nums">
+                      <div className="mt-0.5 text-lg font-bold font-mono tabular-nums whitespace-nowrap">
                         {fmt(activeCharger.sessionKwh, 2)}{' '}
                         <span className={`text-xs font-normal ${mutedCls}`}>kWh</span>
                       </div>
                     </div>
                     <div>
                       <div className={`text-xs ${mutedCls}`}>{tr('duration')}</div>
-                      <div className="mt-0.5 text-lg font-bold font-mono tabular-nums">
+                      <div className="mt-0.5 text-lg font-bold font-mono tabular-nums whitespace-nowrap">
                         {fmtDuration(activeCharger.durationMin)}
                       </div>
                     </div>
                     <div>
                       <div className={`text-xs ${mutedCls}`}>{tr('estimated_cost')}</div>
-                      <div className="mt-0.5 text-lg font-bold font-mono tabular-nums">
+                      <div className="mt-0.5 text-lg font-bold font-mono tabular-nums whitespace-nowrap">
                         {fmt(activeCharger.sessionKwh * activeTariff.price, 2)}{' '}
                         <span className={`text-xs font-normal ${mutedCls}`}>€</span>
+                      </div>
+                    </div>
+                    <div>
+                      <div className={`text-xs ${mutedCls}`}>
+                        {activeTariff.tag ? `${tr('tariff')} (${activeTariff.tag})` : tr('tariff')}
+                      </div>
+                      <div className="mt-0.5 text-lg font-bold font-mono tabular-nums whitespace-nowrap">
+                        {fmt(activeTariff.price, 4)}{' '}
+                        <span className={`text-xs font-normal ${mutedCls}`}>€/kWh</span>
                       </div>
                     </div>
                   </div>
@@ -1239,7 +1268,7 @@ compact: ${cardCompact}`;
                     { k: tr('eco_mode'), v: tr('enabled') },
                     { k: tr('dlm'), v: tr('enabled') },
                     { k: tr('solar'), v: tr('disabled') },
-                    { k: tr('integration'), v: 'daze_home · v1.3.7' },
+                    { k: tr('integration'), v: 'daze_home · v1.3.8' },
                   ].map((item) => (
                     <div key={item.k} className="py-2 flex items-center justify-between">
                       <span className={mutedCls}>{item.k}</span>
