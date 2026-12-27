@@ -28,6 +28,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CARD_FILE,
+    CURRENCY_SYMBOLS,
     DEFAULT_DASHBOARD_LANGUAGE,
     DEFAULT_DASHBOARD_THEME,
     DEFAULT_SHOW_CHART,
@@ -40,6 +41,7 @@ from .const import (
     OPTION_SHOW_CHART,
     OPTION_SHOW_DIAGNOSTICS,
     OPTION_SHOW_SESSION_STATS,
+    OPTION_TARIFF_CURRENCY,
     OPTION_TARIFF_MODE,
     OPTION_TARIFF_TEMPO_COLOR_ENTITY,
     PANEL_COMPONENT,
@@ -52,7 +54,12 @@ from .const import (
     VERSION,
 )
 from .entity_map import DazeChargerMap, discover_daze_chargers
-from .tariff import resolve_tariff, scheduled_change_times, tempo_effective_date
+from .tariff import (
+    get_cached_tempo_color,
+    resolve_tariff,
+    scheduled_change_times,
+    tempo_effective_date,
+)
 
 _DATA_WS = f"{DOMAIN}_dashboard_ws_registered"
 _DATA_STATIC = f"{DOMAIN}_dashboard_static_registered"
@@ -149,6 +156,11 @@ def _tariff_boundaries_between(
     if end_dt <= start_dt:
         return boundaries
 
+    for st in tariff_states:
+        ts = st.last_changed
+        if start_dt < ts < end_dt:
+            boundaries.append(ts)
+
     if tariff_mode != TARIFF_MODE_API:
         change_times = scheduled_change_times(options, hass=hass)
         if change_times:
@@ -161,13 +173,15 @@ def _tariff_boundaries_between(
                 for ch_t in change_times:
                     candidate = datetime.combine(day_cursor, ch_t, tzinfo=tz)
                     if start_dt < candidate < end_dt:
-                        boundaries.append(candidate)
+                        recorded_at_cand: float | None = None
+                        for st in tariff_states:
+                            if st.last_changed <= candidate:
+                                recorded_at_cand = _to_float(st.state)
+                            else:
+                                break
+                        if recorded_at_cand is None:
+                            boundaries.append(candidate)
                 day_cursor += timedelta(days=1)
-    else:
-        for st in tariff_states:
-            ts = st.last_changed
-            if start_dt < ts < end_dt:
-                boundaries.append(ts)
 
     return sorted(set(boundaries))
 
@@ -182,12 +196,16 @@ def calculate_session_cost(
     entry_options: Mapping[str, Any],
     tempo_states: list[Any] | None = None,
 ) -> tuple[float | None, str]:
-    """Calcule le coût d'une session par tranche horaire (au lieu du seul tarif final)."""
+    """Calcule le coût d'une session par tranche horaire sans recalculer le passé si enregistré."""
+    fallback_symbol = CURRENCY_SYMBOLS.get(
+        str(entry_options.get(OPTION_TARIFF_CURRENCY, "")), "€"
+    )
     if total_energy is None or total_energy < 0:
-        return None, "€"
+        return None, fallback_symbol
 
     tariff_mode = str(entry_options.get(OPTION_TARIFF_MODE, TARIFF_MODE_API))
-    currency_symbol = "€"
+    tempo_entity = entry_options.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
+    currency_symbol = fallback_symbol
 
     def _state_at(states: list[Any], ts: datetime) -> tuple[str | None, dict[str, Any]]:
         found_state: str | None = None
@@ -201,17 +219,26 @@ def calculate_session_cost(
         return found_state, found_attrs
 
     def _tempo_color_at(ts: datetime) -> str | None:
-        if not tempo_states:
-            return None
         local_ts = dt_util.as_local(ts)
         eff_date = tempo_effective_date(local_ts)
-        probe = datetime.combine(eff_date, dt_time(12, 0), tzinfo=local_ts.tzinfo)
-        raw, _ = _state_at(tempo_states, probe)
-        if raw in (None, "unknown", "unavailable", ""):
-            raw, _ = _state_at(tempo_states, ts)
-        return raw if raw not in ("unknown", "unavailable", "") else None
+        if tempo_states:
+            probe = datetime.combine(eff_date, dt_time(12, 0), tzinfo=local_ts.tzinfo)
+            raw, _ = _state_at(tempo_states, probe)
+            if raw in (None, "unknown", "unavailable", ""):
+                raw, _ = _state_at(tempo_states, ts)
+            if raw not in (None, "unknown", "unavailable", ""):
+                return raw
+        return get_cached_tempo_color(hass, tempo_entity, eff_date)
 
     def _price_at(ts: datetime) -> tuple[float | None, str]:
+        # Privilégier systématiquement le tarif historique enregistré au moment de la session
+        # afin qu'une modification ultérieure des réglages ne modifie pas les anciens coûts.
+        raw, attrs = _state_at(tariff_states, ts)
+        recorded_price = _to_float(raw)
+        if recorded_price is not None:
+            sym = attrs.get("currency_symbol") or fallback_symbol
+            return recorded_price, sym
+
         if tariff_mode != TARIFF_MODE_API:
             resolved = resolve_tariff(
                 hass,
@@ -222,13 +249,7 @@ def calculate_session_cost(
             )
             return resolved.price, resolved.currency_symbol
 
-        raw, attrs = _state_at(tariff_states, ts)
-        price = _to_float(raw)
-        sym = attrs.get("currency_symbol") or "€"
-        if price is None:
-            resolved = resolve_tariff(hass, entry_options, None, at_dt=ts)
-            return resolved.price, resolved.currency_symbol
-        return price, sym
+        return None, attrs.get("currency_symbol") or fallback_symbol
 
     checkpoints: list[tuple[datetime, float]] = []
     max_seen = 0.0

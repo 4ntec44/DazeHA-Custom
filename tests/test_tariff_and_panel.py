@@ -23,6 +23,7 @@ from custom_components.daze_home.const import (  # noqa: E402
     CONF_SCAN_INTERVAL,
     DOMAIN,
     OPTION_TARIFF_CURRENCY,
+    OPTION_TARIFF_FIXED_PRICE,
     OPTION_TARIFF_HC2_ENABLED,
     OPTION_TARIFF_HC2_END,
     OPTION_TARIFF_HC2_END_ENTITY,
@@ -43,6 +44,7 @@ from custom_components.daze_home.const import (  # noqa: E402
     OPTION_TARIFF_TEMPO_RED_HP,
     OPTION_TARIFF_TEMPO_WHITE_HC,
     OPTION_TARIFF_TEMPO_WHITE_HP,
+    TARIFF_MODE_FIXED,
     TARIFF_MODE_TEMPO,
     TARIFF_MODE_TOU,
 )
@@ -53,6 +55,8 @@ from custom_components.daze_home.panel import (  # noqa: E402
 )
 from custom_components.daze_home.sensor import DazeNetworkTariffSensor  # noqa: E402
 from custom_components.daze_home.tariff import (  # noqa: E402
+    async_load_tempo_cache,
+    async_save_tempo_cache,
     parse_entity_time,
     resolve_tariff,
     scheduled_change_times,
@@ -112,6 +116,70 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res_morning.tempo_color, "blue")
         self.assertEqual(res_morning.period, "hp")
         self.assertEqual(res_morning.price, 0.16)
+
+    async def test_tempo_color_persisted_across_restart_and_restore_entity(self) -> None:
+        storage_backing: dict[str, object] = {}
+        opts = {
+            OPTION_TARIFF_MODE: TARIFF_MODE_TEMPO,
+            OPTION_TARIFF_TEMPO_COLOR_ENTITY: "sensor.rte_tempo",
+            OPTION_TARIFF_TEMPO_DEFAULT_COLOR: "blue",
+            OPTION_TARIFF_HC_START: "22:00:00",
+            OPTION_TARIFF_HC_END: "06:00:00",
+            OPTION_TARIFF_TEMPO_BLUE_HC: 0.13,
+            OPTION_TARIFF_TEMPO_RED_HC: 0.16,
+        }
+
+        # Session 1 avant redémarrage : journée Tempo 25/12 = Rouge mémorisée puis sauvegardée
+        hass1 = FakeHass(storage_backing=storage_backing)
+        await async_load_tempo_cache(hass1)
+        hass1.states.async_set("sensor.rte_tempo", "Rouge")
+        resolve_tariff(
+            hass1, opts, None, at_dt=datetime(2026, 12, 25, 18, 0, tzinfo=timezone.utc)
+        )
+        await async_save_tempo_cache(hass1)
+
+        # Session 2 après redémarrage à 02:30 le 26/12 alors que l'entité source indique déjà Bleu
+        hass2 = FakeHass(storage_backing=storage_backing)
+        await async_load_tempo_cache(hass2)
+        hass2.states.async_set(
+            "sensor.rte_tempo",
+            "Bleu",
+            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=timezone.utc),
+        )
+        res_after_restart = resolve_tariff(
+            hass2, opts, None, at_dt=datetime(2026, 12, 26, 2, 30, tzinfo=timezone.utc)
+        )
+        self.assertEqual(res_after_restart.tempo_color, "red")
+        self.assertEqual(res_after_restart.price, 0.16)
+
+        # Filet RestoreEntity si aucun Store préalable : restaure la couleur depuis le dernier état du capteur
+        hass3 = FakeHass()
+        entry3 = FakeConfigEntry(options=opts)
+
+        class _DummyCoord:
+            def __init__(self, h: FakeHass) -> None:
+                self.hass = h
+                self.data = None
+                self.last_update_success = True
+
+        net3 = DazeNetwork.from_dict({"uid": "net-3", "name": "Maison"})
+        sensor3 = DazeNetworkTariffSensor(_DummyCoord(hass3), entry3, "net-3", net3)  # type: ignore[arg-type]
+        sensor3._last_state = FakeState(
+            "sensor.maison_tarif",
+            "0.16",
+            attributes={"tempo_color": "red"},
+            last_changed=datetime(2026, 12, 25, 23, 30, tzinfo=timezone.utc),
+        )
+        await sensor3.async_added_to_hass()
+        hass3.states.async_set(
+            "sensor.rte_tempo",
+            "Bleu",
+            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=timezone.utc),
+        )
+        res_restored = resolve_tariff(
+            hass3, opts, None, at_dt=datetime(2026, 12, 26, 3, 0, tzinfo=timezone.utc)
+        )
+        self.assertEqual(res_restored.tempo_color, "red")
 
     def test_hc_entity_times_tou_and_tempo_with_plage2_and_fallback(self) -> None:
         hass = FakeHass()
@@ -389,6 +457,51 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         )
         # 30 min HC (1 kWh * 0.20) + 30 min HP (1 kWh * 0.40) = 0.60
         self.assertEqual(cost_ent, 0.60)
+
+    def test_past_session_cost_not_recalculated_after_tariff_options_change(self) -> None:
+        hass = FakeHass()
+        t0 = datetime(2026, 12, 20, 2, 0, tzinfo=timezone.utc)
+        t1 = datetime(2026, 12, 20, 4, 0, tzinfo=timezone.utc)
+
+        # Tarif historisé au moment de la recharge : 0.15 €/kWh (10 kWh -> 1.50 €)
+        recorded_tariffs = [
+            FakeState(
+                "sensor.daze_tariff",
+                "0.15",
+                attributes={"currency_symbol": "€"},
+                last_changed=datetime(2026, 12, 20, 1, 0, tzinfo=timezone.utc),
+            )
+        ]
+
+        # Même si l'utilisateur change ensuite ses réglages vers Fixe 0.40 ou HP/HC 0.50,
+        # le coût de la session passée reste figé à 1.50 €.
+        cost_after_fixed, _ = calculate_session_cost(
+            hass,
+            t0,
+            t1,
+            10.0,
+            [],
+            recorded_tariffs,
+            {OPTION_TARIFF_MODE: TARIFF_MODE_FIXED, OPTION_TARIFF_FIXED_PRICE: 0.40},
+        )
+        self.assertEqual(cost_after_fixed, 1.50)
+
+        cost_after_tou, _ = calculate_session_cost(
+            hass,
+            t0,
+            t1,
+            10.0,
+            [],
+            recorded_tariffs,
+            {
+                OPTION_TARIFF_MODE: TARIFF_MODE_TOU,
+                OPTION_TARIFF_HC_START: "22:00:00",
+                OPTION_TARIFF_HC_END: "06:00:00",
+                OPTION_TARIFF_HC_PRICE: 0.50,
+                OPTION_TARIFF_HP_PRICE: 0.80,
+            },
+        )
+        self.assertEqual(cost_after_tou, 1.50)
 
     def test_translations_parity_for_tariff_steps(self) -> None:
         base = ROOT / "custom_components/daze_home"

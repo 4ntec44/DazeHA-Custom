@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.6)
+# Documentation complète — Daze Home (v1.3.7)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.6` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.7` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -122,7 +122,7 @@ Home Assistant crée d’abord les appareils parents dans `device_registry` puis
 
 | Plateforme | Clé | Rôle | Comportement |
 | --- | --- | --- | --- |
-| `switch` | `charging` | Charge On/Off | Renvoie `None` (`unknown`) si la commande disponible est inconnue. Envoie `playcharge` si la session est en pause (`is_paused` ou `available_charge_command == 3`), sinon `startcharge`. `turn_off` envoie `stopcharge`. État optimiste 45 s avec timer `async_call_later`. |
+| `switch` | `charging` | Charge On/Off | Affiche `off` (`False`) lorsque la borne est en veille sans session active ni puissance mesurée, et renvoie `None` (`unknown`) uniquement en cas de doute réel. Envoie `playcharge` si la session est en pause (`is_paused` ou `available_charge_command == 3`), sinon `startcharge`. `turn_off` envoie `stopcharge`. État optimiste 45 s avec timer `async_call_later`. |
 | `button` | `start_charge` | Démarrer la charge | Envoie `POST /commands/startcharge` (ouvre une session et arme la fenêtre d’autorisation ~60 s). |
 | `button` | `resume_charge` | Reprendre la charge | Envoie `POST /commands/playcharge` (reprend une session en pause). |
 | `button` | `stop_charge` | Arrêter la charge | Envoie `POST /commands/stopcharge` (met la session en pause sans la fermer). |
@@ -134,7 +134,7 @@ Home Assistant crée d’abord les appareils parents dans `device_registry` puis
 | --- | --- | --- | --- | --- |
 | `power` | `W` | `POWER` / `MEASUREMENT` | principale | `lastPower` |
 | `session_energy` | `kWh` | `ENERGY` / `TOTAL_INCREASING` | principale | `lastEnergy / 1000` |
-| `session_energy_remote` | `kWh` | `ENERGY` / `TOTAL_INCREASING` | diagnostic | `chargeSession.deliveredEnergyAsWattHour / 1000` |
+| `session_energy_remote` | `kWh` | `ENERGY` / `TOTAL_INCREASING` | diagnostic *(désactivé par défaut)* | `chargeSession.deliveredEnergyAsWattHour / 1000` |
 | `charging_current_l1` | `A` | `CURRENT` / `MEASUREMENT` | principale | `lastChargingCurrentInstantL1 / 1000` |
 | `charging_current_l2` | `A` | `CURRENT` / `MEASUREMENT` | principale (triphasé) | `lastChargingCurrentInstantL2 / 1000` |
 | `charging_current_l3` | `A` | `CURRENT` / `MEASUREMENT` | principale (triphasé) | `lastChargingCurrentInstantL3 / 1000` |
@@ -393,6 +393,7 @@ uv run python -m pytest tests/ -q
 Le workflow GitHub Actions `.github/workflows/validate.yml` exécute automatiquement :
 - `home-assistant/actions/hassfest` (ordre strict de `manifest.json`, présence de `strings.json`, validité des traductions et icônes).
 - `hacs/action` (catégorie `integration`).
+- `pytest` (`pytest-homeassistant-custom-component`) et `ruff check` sur `custom_components/daze_home` et `tests/`.
 
 ---
 
@@ -417,6 +418,13 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.7 — Veille switch propre, nom du tarif, persistance Tempo et coûts historiques figés
+- **`switch.py`** : lorsque la borne est en veille (`evse_state == 1`) sans session ouverte ni puissance active et sans commande connue, l’interrupteur affiche `off` (`False`) au lieu de `unknown`, tout en conservant `None` (`unknown`) en cas de doute réel.
+- **`sensor.py`** : désactivation par défaut de `session_energy_remote` (`entity_registry_enabled_default=False`) pour éviter l’entité `unknown` en double à côté de `session_energy` ; suppression automatique du préfixe répété « Tarif Tarif énergie » lorsque l’appareil réseau est déjà nommé « Tarif » ; ajout de `RestoreEntity` sur `DazeNetworkTariffSensor` pour restaurer la couleur Tempo au redémarrage.
+- **`tariff.py` & `__init__.py`** : persistance de la couleur Tempo journalière (`06:00 → 06:00`) dans `.storage/daze_home.tempo_colors` via `Store` (jusqu’à 90 jours) chargée au démarrage et sauvegardée au déchargement.
+- **`panel.py`** : `calculate_session_cost` privilégie systématiquement les états historiques du tarif enregistrés au moment de la recharge, afin que les changements ultérieurs de réglage tarifaire ne modifient plus le coût des anciennes sessions.
+- **Tests & CI** : ajout de `tests/conftest.py` et `tests/test_ha_integration_real.py` s’appuyant sur `pytest-homeassistant-custom-component` (registres d’entités/appareils, permissions utilisateurs, WebSockets, `OptionsFlow` et persistance `Store`) et ajout du job `pytest` + `ruff` dans `.github/workflows/validate.yml`.
 
 ### v1.3.6 — Entités horaires Home Assistant et 2e plage HC pour HP/HC et Tempo EDF
 - **`config_flow.py` & traductions (6 langues)** : ajout des sélecteurs d’entités Home Assistant optionnels (`input_datetime`, `time`, `sensor`) pour le début et la fin des plages Heures Creuses (`tariff_hc_start_entity`, `tariff_hc_end_entity`, `tariff_hc2_start_entity`, `tariff_hc2_end_entity`) et activation de la 2e plage HC optionnelle aussi bien en mode **EDF Tempo** qu’en mode **Heures Pleines / Heures Creuses**.

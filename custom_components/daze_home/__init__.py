@@ -26,6 +26,7 @@ from .panel import (
     async_register_frontend_assets,
     async_unregister_dashboard,
 )
+from .tariff import async_load_tempo_cache, async_save_tempo_cache
 
 DazeConfigEntry: TypeAlias = ConfigEntry[DazeCoordinator]
 
@@ -103,6 +104,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bool
         else:
             async_unregister_dashboard(hass)
 
+    await async_load_tempo_cache(hass)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -126,6 +128,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> boo
     """Décharge proprement l'intégration et retire le panneau si plus aucune entrée."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
+        await async_save_tempo_cache(hass)
         remaining = [
             e
             for e in hass.config_entries.async_entries(entry.domain)

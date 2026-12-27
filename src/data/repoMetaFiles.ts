@@ -18,11 +18,11 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.6 (sans arborescence).',
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.7 (sans arborescence).',
     content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.6-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.7-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
@@ -41,12 +41,12 @@ Remplacez à tout moment le tarif issu de l’API cloud Daze sur le capteur rés
 - **Tarif fixe manuel** : saisie directe du prix au kWh et de la devise (\`EUR\`, \`CHF\`, \`GBP\`, \`USD\`, \`JPY\`, \`CNY\`).
 - **Heures Pleines / Heures Creuses (HP / HC)** : prix HP et HC distincts avec plage horaire principale (supporte le passage à minuit, ex. \`22:00\` → \`06:00\`) et seconde plage HC optionnelle (ex. \`12:30\` → \`14:30\`). Chaque horaire de début et de fin peut être saisi manuellement **ou lié à une entité Home Assistant** (\`input_datetime\`, \`time\`, \`sensor\`) pour centraliser vos plages horaires entre intégration, automatisations et scripts.
 - **Tarif EDF Tempo** : saisie des 6 tarifs (**Bleu HC/HP**, **Blanc HC/HP**, **Rouge HC/HP**), plages HC 1 et 2 configurables manuellement ou via des entités Home Assistant, liaison optionnelle à une entité de couleur du jour (ex. intégration RTE Tempo) avec respect de la journée Tempo **06:00 → 06:00** (couleur de la veille conservée entre \`00:00\` et \`05:59\`) et couleur par défaut de repli.
-- **Basculement automatique à l’heure exacte** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC, changement d’entité horaire ou changement de couleur Tempo, et les coûts de l’historique sont calculés **par tranche horaire** tout au long de la session.
+- **Basculement automatique à l’heure exacte & persistance** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC, changement d’entité horaire ou changement de couleur Tempo ; la couleur Tempo de la journée (\`06:00 → 06:00\`) est **persistée sur disque (\`.storage/daze_home.tempo_colors\`)** et restaurée après redémarrage, et les coûts de l’historique sont calculés **par tranche horaire** tout au long de la session sans recalculer les sessions passées après modification des réglages.
 
 ### Télémétrie complète et capteurs binaires
-- **Par prise** : puissance instantanée (W), énergie de session (\`lastEnergy\` et \`deliveredEnergyAsWattHour\` en kWh), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
+- **Par prise** : puissance instantanée (W), énergie de session (\`lastEnergy\` et \`deliveredEnergyAsWattHour\` en kWh, cette dernière étant désactivée par défaut pour éviter les doublons \`unknown\`), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
 - **Par borne** : SSID Wi-Fi, versions logicielle et firmware, courant réseau par phase (L1/L2/L3).
-- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. \`EUR/kWh\`), piloté par l’API ou par la tarification personnalisée configurée.
+- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. \`EUR/kWh\`), piloté par l’API ou par la tarification personnalisée configurée (sans répétition « Tarif Tarif énergie » si l’appareil est nommé « Tarif »).
 - **9 capteurs binaires natifs (\`binary_sensor\`)** : charge en cours, charge en pause, pause programmée, pause tarif intelligent, problème détecté, connectivité borne, mode éco / solaire, délestage dynamique (DPM) et installation photovoltaïque.
 
 ### Tableau de bord latéral moderne, multi-bornes et historique
@@ -71,7 +71,7 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 - **Aucun mot de passe stocké en clair** : seuls les jetons de session Cognito sont conservés (migration automatique v1 → v2 et flux \`reauth\` intégré).
 - **Rafraîchissement de token protégé** par verrou \`asyncio.Lock\`, déduplication en cas d’appels concurrents et sans rechargement intempestif des options.
 - **Commandes fiables et sécurisées** : aucune nouvelle tentative sur les requêtes \`POST\` en timeout, erreur explicite sur HTTP 404, contrôle des permissions \`POLICY_CONTROL\` et contexte utilisateur propagé depuis le panneau.
-- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues, les nouvelles bornes ajoutées sur le compte sont découvertes dynamiquement sans rechargement, et l’interrupteur renvoie \`unknown\` (\`None\`) lorsque la commande disponible est inconnue.
+- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues, les nouvelles bornes ajoutées sur le compte sont découvertes dynamiquement sans rechargement, et l’interrupteur affiche « éteint » en veille propre tout en renvoyant \`unknown\` (\`None\`) uniquement en cas de doute réel.
 - **Architecture moderne** : \`entry.runtime_data\`, \`config_entry=entry\` sur le coordinateur, \`via_device_id\`, \`OptionsFlow\` compatible Home Assistant 2026.8+, décodage JSON défensif et encodage strict des URL.
 - **Domaine indépendant \`daze_home\`** : installable proprement sans conflit avec d’autres intégrations.
 
@@ -105,11 +105,11 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE).
     path: 'DOCUMENTATION.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.6 (architecture, tarification personnalisée avec entités horaires HA, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
-    content: `# Documentation complète — Daze Home (v1.3.6)
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.7 (architecture, tarification personnalisée avec entités horaires HA, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.3.7)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : \`daze_home\` · Version : \`1.3.6\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+> Domaine : \`daze_home\` · Version : \`1.3.7\` · Classe IoT : \`cloud_polling\` · Licence : MIT
 
 ---
 
@@ -230,7 +230,7 @@ Home Assistant crée d’abord les appareils parents dans \`device_registry\` pu
 
 | Plateforme | Clé | Rôle | Comportement |
 | --- | --- | --- | --- |
-| \`switch\` | \`charging\` | Charge On/Off | Renvoie \`None\` (\`unknown\`) si la commande disponible est inconnue. Envoie \`playcharge\` si la session est en pause (\`is_paused\` ou \`available_charge_command == 3\`), sinon \`startcharge\`. \`turn_off\` envoie \`stopcharge\`. État optimiste 45 s avec timer \`async_call_later\`. |
+| \`switch\` | \`charging\` | Charge On/Off | Affiche \`off\` (\`False\`) lorsque la borne est en veille sans session active ni puissance mesurée, et renvoie \`None\` (\`unknown\`) uniquement en cas de doute réel. Envoie \`playcharge\` si la session est en pause (\`is_paused\` ou \`available_charge_command == 3\`), sinon \`startcharge\`. \`turn_off\` envoie \`stopcharge\`. État optimiste 45 s avec timer \`async_call_later\`. |
 | \`button\` | \`start_charge\` | Démarrer la charge | Envoie \`POST /commands/startcharge\` (ouvre une session et arme la fenêtre d’autorisation ~60 s). |
 | \`button\` | \`resume_charge\` | Reprendre la charge | Envoie \`POST /commands/playcharge\` (reprend une session en pause). |
 | \`button\` | \`stop_charge\` | Arrêter la charge | Envoie \`POST /commands/stopcharge\` (met la session en pause sans la fermer). |
@@ -242,7 +242,7 @@ Home Assistant crée d’abord les appareils parents dans \`device_registry\` pu
 | --- | --- | --- | --- | --- |
 | \`power\` | \`W\` | \`POWER\` / \`MEASUREMENT\` | principale | \`lastPower\` |
 | \`session_energy\` | \`kWh\` | \`ENERGY\` / \`TOTAL_INCREASING\` | principale | \`lastEnergy / 1000\` |
-| \`session_energy_remote\` | \`kWh\` | \`ENERGY\` / \`TOTAL_INCREASING\` | diagnostic | \`chargeSession.deliveredEnergyAsWattHour / 1000\` |
+| \`session_energy_remote\` | \`kWh\` | \`ENERGY\` / \`TOTAL_INCREASING\` | diagnostic *(désactivé par défaut)* | \`chargeSession.deliveredEnergyAsWattHour / 1000\` |
 | \`charging_current_l1\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale | \`lastChargingCurrentInstantL1 / 1000\` |
 | \`charging_current_l2\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale (triphasé) | \`lastChargingCurrentInstantL2 / 1000\` |
 | \`charging_current_l3\` | \`A\` | \`CURRENT\` / \`MEASUREMENT\` | principale (triphasé) | \`lastChargingCurrentInstantL3 / 1000\` |
@@ -501,6 +501,7 @@ uv run python -m pytest tests/ -q
 Le workflow GitHub Actions \`.github/workflows/validate.yml\` exécute automatiquement :
 - \`home-assistant/actions/hassfest\` (ordre strict de \`manifest.json\`, présence de \`strings.json\`, validité des traductions et icônes).
 - \`hacs/action\` (catégorie \`integration\`).
+- \`pytest\` (\`pytest-homeassistant-custom-component\`) et \`ruff check\` sur \`custom_components/daze_home\` et \`tests/\`.
 
 ---
 
@@ -525,6 +526,13 @@ Home Assistant met en cache les fichiers \`translations/*.json\` côté serveur 
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.7 — Veille switch propre, nom du tarif, persistance Tempo et coûts historiques figés
+- **\`switch.py\`** : lorsque la borne est en veille (\`evse_state == 1\`) sans session ouverte ni puissance active et sans commande connue, l’interrupteur affiche \`off\` (\`False\`) au lieu de \`unknown\`, tout en conservant \`None\` (\`unknown\`) en cas de doute réel.
+- **\`sensor.py\`** : désactivation par défaut de \`session_energy_remote\` (\`entity_registry_enabled_default=False\`) pour éviter l’entité \`unknown\` en double à côté de \`session_energy\` ; suppression automatique du préfixe répété « Tarif Tarif énergie » lorsque l’appareil réseau est déjà nommé « Tarif » ; ajout de \`RestoreEntity\` sur \`DazeNetworkTariffSensor\` pour restaurer la couleur Tempo au redémarrage.
+- **\`tariff.py\` & \`__init__.py\`** : persistance de la couleur Tempo journalière (\`06:00 → 06:00\`) dans \`.storage/daze_home.tempo_colors\` via \`Store\` (jusqu’à 90 jours) chargée au démarrage et sauvegardée au déchargement.
+- **\`panel.py\`** : \`calculate_session_cost\` privilégie systématiquement les états historiques du tarif enregistrés au moment de la recharge, afin que les changements ultérieurs de réglage tarifaire ne modifient plus le coût des anciennes sessions.
+- **Tests & CI** : ajout de \`tests/conftest.py\` et \`tests/test_ha_integration_real.py\` s’appuyant sur \`pytest-homeassistant-custom-component\` (registres d’entités/appareils, permissions utilisateurs, WebSockets, \`OptionsFlow\` et persistance \`Store\`) et ajout du job \`pytest\` + \`ruff\` dans \`.github/workflows/validate.yml\`.
 
 ### v1.3.6 — Entités horaires Home Assistant et 2e plage HC pour HP/HC et Tempo EDF
 - **\`config_flow.py\` & traductions (6 langues)** : ajout des sélecteurs d’entités Home Assistant optionnels (\`input_datetime\`, \`time\`, \`sensor\`) pour le début et la fin des plages Heures Creuses (\`tariff_hc_start_entity\`, \`tariff_hc_end_entity\`, \`tariff_hc2_start_entity\`, \`tariff_hc2_end_entity\`) et activation de la 2e plage HC optionnelle aussi bien en mode **EDF Tempo** qu’en mode **Heures Pleines / Heures Creuses**.
@@ -640,6 +648,23 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+
+  tests:
+    name: Pytest (pytest-homeassistant-custom-component) & Ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest pytest-asyncio pytest-homeassistant-custom-component ruff
+      - name: Lint with ruff
+        run: ruff check custom_components/daze_home tests/
+      - name: Run test suite
+        run: pytest tests/ -v
 `,
   },
 ];

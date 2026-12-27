@@ -20,7 +20,11 @@ from homeassistant.helpers import device_registry as dr  # noqa: E402
 
 import custom_components.daze_home as daze_init  # noqa: E402
 from custom_components.daze_home.const import CONF_TOKEN, DOMAIN  # noqa: E402
-from custom_components.daze_home.sensor import SOCKET_SENSOR_DESCRIPTIONS  # noqa: E402
+from custom_components.daze_home.models import DazeNetwork  # noqa: E402
+from custom_components.daze_home.sensor import (  # noqa: E402
+    SOCKET_SENSOR_DESCRIPTIONS,
+    DazeNetworkTariffSensor,
+)
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -86,13 +90,29 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(switches), 1)
         sw = switches[0]
 
-        # Commande 3 = pause -> éteint ; commande 2 = charge -> allumé ; None/0 -> None (inconnu)
+        # Commande 3 = pause -> éteint ; commande 2 = charge -> allumé
         self.assertFalse(sw.is_on)
         sw._socket.available_charge_command = 2
         self.assertTrue(sw.is_on)
+
+        # Sans commande connue mais avec session encore signalée -> doute réel -> None (inconnu)
         sw._socket.available_charge_command = None
         self.assertIsNone(sw.is_on)
         sw._socket.available_charge_command = 0
+        self.assertIsNone(sw.is_on)
+
+        # Borne en veille propre (evse_state == 1, aucune session, aucune puissance) -> False (éteint)
+        sw._socket.session_id = None
+        sw._socket.last_power = 0
+        sw._socket.last_status = 1
+        sw._socket.is_paused = False
+        self.assertFalse(sw.is_on)
+
+        # Doute réel si puissance > 0 ou état EVSE hors veille sans commande connue -> None
+        sw._socket.last_power = 120
+        self.assertIsNone(sw.is_on)
+        sw._socket.last_power = 0
+        sw._socket.evse_state = 2
         self.assertIsNone(sw.is_on)
 
         # Condition d'automatisation 06h30 : stoppe si on / unknown / unavailable, mais pas si off
@@ -158,10 +178,44 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
         by_key = {desc.key: desc for desc in SOCKET_SENSOR_DESCRIPTIONS}
         for key in ("session_energy", "session_energy_remote"):
             self.assertEqual(by_key[key].state_class, SensorStateClass.TOTAL_INCREASING)
+        self.assertTrue(by_key["session_energy"].entity_registry_enabled_default)
+        self.assertFalse(by_key["session_energy_remote"].entity_registry_enabled_default)
 
         sensor_src = (ROOT / "custom_components/daze_home/sensor.py").read_text(encoding="utf-8")
         self.assertIn("from typing import Any", sensor_src)
         self.assertNotIn("last_reset", sensor_src)
+
+    def test_tariff_sensor_name_avoids_tarif_repetition(self) -> None:
+        class _DummyCoord:
+            def __init__(self, h: FakeHass) -> None:
+                self.hass = h
+                self.data = None
+                self.last_update_success = True
+
+        # Appareil nommé « Tarif » -> supprime le suffixe répété (« Tarif » au lieu de « Tarif Tarif énergie »)
+        hass_tarif = FakeHass()
+        dev_reg = dr.async_get(hass_tarif)
+        dev_reg.async_get_or_create(
+            config_entry_id="entry_1",
+            identifiers={(DOMAIN, "net-tarif")},
+            name="Tarif",
+        )
+        net_tarif = DazeNetwork.from_dict({"uid": "net-tarif", "name": "Tarif"})
+        sensor_tarif = DazeNetworkTariffSensor(_DummyCoord(hass_tarif), self.entry, "net-tarif", net_tarif)  # type: ignore[arg-type]
+        self.assertIsNone(sensor_tarif.translation_key)
+        self.assertIsNone(sensor_tarif.name)
+
+        # Appareil nommé « Maison Principale » -> conserve « Tarif énergie »
+        hass_home = FakeHass()
+        dr.async_get(hass_home).async_get_or_create(
+            config_entry_id="entry_1",
+            identifiers={(DOMAIN, "net-home")},
+            name="Maison Principale",
+        )
+        net_home = DazeNetwork.from_dict({"uid": "net-home", "name": "Maison Principale"})
+        sensor_home = DazeNetworkTariffSensor(_DummyCoord(hass_home), self.entry, "net-home", net_home)  # type: ignore[arg-type]
+        self.assertEqual(sensor_home.translation_key, "tariff")
+        self.assertIsNotNone(sensor_home.name)
 
     def test_hacs_manifest_and_clean_imports(self) -> None:
         hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))

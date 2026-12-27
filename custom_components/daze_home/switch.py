@@ -100,6 +100,16 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
             return True
         if socket.available_charge_command == CHARGE_COMMAND_PLAY:
             return False
+        # Borne en veille sans session active ni puissance mesurée -> considérée comme éteinte ;
+        # en cas de doute (session présente, état inconnu/autre ou puissance > 0), renvoyer None.
+        if (
+            socket.evse_state == 1
+            and socket.session_id is None
+            and socket.last_status in (None, 1)
+            and not socket.is_paused
+            and (socket.last_power is None or socket.last_power <= 0)
+        ):
+            return False
         return None
 
     @property

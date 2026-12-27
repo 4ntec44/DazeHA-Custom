@@ -42,6 +42,7 @@ from .panel import (
     async_register_frontend_assets,
     async_unregister_dashboard,
 )
+from .tariff import async_load_tempo_cache, async_save_tempo_cache
 
 DazeConfigEntry: TypeAlias = ConfigEntry[DazeCoordinator]
 
@@ -119,6 +120,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> bool
         else:
             async_unregister_dashboard(hass)
 
+    await async_load_tempo_cache(hass)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -142,6 +144,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: DazeConfigEntry) -> boo
     """Décharge proprement l'intégration et retire le panneau si plus aucune entrée."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
+        await async_save_tempo_cache(hass)
         remaining = [
             e
             for e in hass.config_entries.async_entries(entry.domain)
@@ -1375,6 +1378,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -1392,6 +1396,7 @@ from .const import (
     DEFAULT_TARIFF_TEMPO_RED_HP,
     DEFAULT_TARIFF_TEMPO_WHITE_HC,
     DEFAULT_TARIFF_TEMPO_WHITE_HP,
+    DOMAIN,
     OPTION_TARIFF_CURRENCY,
     OPTION_TARIFF_FIXED_PRICE,
     OPTION_TARIFF_HC2_ENABLED,
@@ -1422,6 +1427,10 @@ from .const import (
 from .models import DazeNetwork
 
 _TEMPO_DAY_CACHE_KEY = "_daze_tempo_day_colors"
+_TEMPO_STORE_REF_KEY = "_daze_tempo_store"
+_TEMPO_STORE_VERSION = 1
+_TEMPO_STORE_KEY = f"{DOMAIN}.tempo_colors"
+_TEMPO_CACHE_MAX_DAYS = 90
 _TEMPO_YESTERDAY_ATTRS = (
     "yesterday",
     "yesterday_color",
@@ -1659,6 +1668,132 @@ def tempo_effective_date(local_dt: datetime) -> date:
     return local_dt.date()
 
 
+def _can_use_store(hass: HomeAssistant | None) -> bool:
+    if hass is None:
+        return False
+    return bool(
+        getattr(hass, "_enable_test_store", False)
+        or (
+            hasattr(hass, "bus")
+            and hasattr(hass, "loop")
+            and hasattr(getattr(hass, "config", None), "path")
+        )
+    )
+
+
+def _get_tempo_cache(hass: HomeAssistant) -> dict[str, dict[date, str]] | None:
+    hass_data = getattr(hass, "data", None)
+    if not isinstance(hass_data, dict):
+        return None
+    return hass_data.setdefault(_TEMPO_DAY_CACHE_KEY, {})
+
+
+def _serialize_tempo_cache(
+    cache: Mapping[str, Mapping[date, str]],
+) -> dict[str, dict[str, str]]:
+    payload: dict[str, dict[str, str]] = {}
+    for entity_id, day_map in cache.items():
+        if not isinstance(entity_id, str) or not isinstance(day_map, Mapping):
+            continue
+        sorted_days = sorted(day_map.items(), key=lambda kv: kv[0])[-_TEMPO_CACHE_MAX_DAYS:]
+        if sorted_days:
+            payload[entity_id] = {d.isoformat(): col for d, col in sorted_days}
+    return payload
+
+
+def _schedule_tempo_save(hass: HomeAssistant) -> None:
+    hass_data = getattr(hass, "data", None)
+    if not isinstance(hass_data, dict):
+        return
+    store = hass_data.get(_TEMPO_STORE_REF_KEY)
+    if store is None:
+        return
+    store.async_delay_save(
+        lambda: _serialize_tempo_cache(hass_data.get(_TEMPO_DAY_CACHE_KEY, {})),
+        5,
+    )
+
+
+async def async_load_tempo_cache(hass: HomeAssistant) -> None:
+    """Charge le cache persistant des couleurs Tempo journalières depuis .storage."""
+    cache = _get_tempo_cache(hass)
+    if cache is None or not _can_use_store(hass):
+        return
+    hass_data = hass.data
+    store = hass_data.get(_TEMPO_STORE_REF_KEY)
+    if store is None:
+        store = Store(hass, _TEMPO_STORE_VERSION, _TEMPO_STORE_KEY)
+        hass_data[_TEMPO_STORE_REF_KEY] = store
+    raw = await store.async_load()
+    if not isinstance(raw, Mapping):
+        return
+    for entity_id, day_map in raw.items():
+        if not isinstance(entity_id, str) or not isinstance(day_map, Mapping):
+            continue
+        target = cache.setdefault(entity_id, {})
+        for day_str, color in day_map.items():
+            if not isinstance(day_str, str) or not isinstance(color, str):
+                continue
+            try:
+                parsed_day = date.fromisoformat(day_str)
+            except ValueError:
+                continue
+            target.setdefault(parsed_day, normalize_tempo_color(color))
+
+
+async def async_save_tempo_cache(hass: HomeAssistant) -> None:
+    """Persiste immédiatement les couleurs Tempo mémorisées sur disque."""
+    hass_data = getattr(hass, "data", None)
+    if not isinstance(hass_data, dict):
+        return
+    store = hass_data.get(_TEMPO_STORE_REF_KEY)
+    if store is None:
+        return
+    await store.async_save(
+        _serialize_tempo_cache(hass_data.get(_TEMPO_DAY_CACHE_KEY, {}))
+    )
+
+
+def record_tempo_color(
+    hass: HomeAssistant,
+    color_entity: str,
+    effective_day: date,
+    color: str,
+) -> None:
+    """Mémorise la couleur Tempo d'une journée (06:00->06:00) et planifie l'écriture disque."""
+    cache = _get_tempo_cache(hass)
+    if cache is None or not color_entity:
+        return
+    entity_cache = cache.setdefault(color_entity, {})
+    if entity_cache.get(effective_day) == color:
+        return
+    entity_cache[effective_day] = color
+    if len(entity_cache) > _TEMPO_CACHE_MAX_DAYS:
+        for old_day in sorted(entity_cache.keys())[:-_TEMPO_CACHE_MAX_DAYS]:
+            entity_cache.pop(old_day, None)
+    _schedule_tempo_save(hass)
+
+
+def get_cached_tempo_color(
+    hass: HomeAssistant | None,
+    color_entity: Any,
+    effective_day: date,
+) -> str | None:
+    """Retourne la couleur Tempo mémorisée pour une journée Tempo donnée, sinon None."""
+    if hass is None or not isinstance(color_entity, str) or not color_entity:
+        return None
+    hass_data = getattr(hass, "data", None)
+    if not isinstance(hass_data, dict):
+        return None
+    cache = hass_data.get(_TEMPO_DAY_CACHE_KEY)
+    if not isinstance(cache, Mapping):
+        return None
+    entity_cache = cache.get(color_entity)
+    if not isinstance(entity_cache, Mapping):
+        return None
+    return entity_cache.get(effective_day)
+
+
 def _resolve_tempo_color(
     hass: HomeAssistant,
     color_entity: Any,
@@ -1670,13 +1805,6 @@ def _resolve_tempo_color(
         return fallback_color
 
     state_obj = hass.states.get(color_entity)
-    hass_data = getattr(hass, "data", None)
-    entity_cache: dict[date, str] | None = None
-    if isinstance(hass_data, dict):
-        entity_cache = hass_data.setdefault(_TEMPO_DAY_CACHE_KEY, {}).setdefault(
-            color_entity, {}
-        )
-
     raw_entity_color: str | None = None
     attrs: Mapping[str, Any] = {}
     if state_obj is not None:
@@ -1689,18 +1817,21 @@ def _resolve_tempo_color(
 
     if now_t >= time(6, 0):
         color = normalize_tempo_color(raw_entity_color, fallback_color)
-        if entity_cache is not None and raw_entity_color is not None:
-            entity_cache[effective_day] = color
+        if raw_entity_color is not None:
+            record_tempo_color(hass, color_entity, effective_day, color)
         return color
 
     # Entre 00:00 et 05:59 : on conserve la couleur de la journée Tempo commencée la veille à 06:00.
     for attr_name in _TEMPO_YESTERDAY_ATTRS:
         attr_val = attrs.get(attr_name)
         if attr_val not in (None, "", "unknown", "unavailable"):
-            return normalize_tempo_color(attr_val, fallback_color)
+            y_color = normalize_tempo_color(attr_val, fallback_color)
+            record_tempo_color(hass, color_entity, effective_day, y_color)
+            return y_color
 
-    if entity_cache is not None and effective_day in entity_cache:
-        return entity_cache[effective_day]
+    cached_color = get_cached_tempo_color(hass, color_entity, effective_day)
+    if cached_color is not None:
+        return cached_color
 
     # Si l'entité source a basculé après minuit sans cache préalable, on évite de prendre la couleur du jour suivant.
     last_changed = getattr(state_obj, "last_changed", None) if state_obj else None

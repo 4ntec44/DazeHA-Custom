@@ -109,6 +109,16 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
             return True
         if socket.available_charge_command == CHARGE_COMMAND_PLAY:
             return False
+        # Borne en veille sans session active ni puissance mesurée -> considérée comme éteinte ;
+        # en cas de doute (session présente, état inconnu/autre ou puissance > 0), renvoyer None.
+        if (
+            socket.evse_state == 1
+            and socket.session_id is None
+            and socket.last_status in (None, 1)
+            and not socket.is_paused
+            and (socket.last_power is None or socket.last_power <= 0)
+        ):
+            return False
         return None
 
     @property
@@ -602,11 +612,13 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import (
     async_track_state_change_event,
     async_track_time_change,
 )
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import StateType
 from homeassistant.util import dt as dt_util
 
@@ -614,6 +626,7 @@ from . import DazeConfigEntry
 from .const import (
     CHARGE_COMMAND_LABELS,
     DEFAULT_TARIFF_MODE,
+    DOMAIN,
     EVSE_STATE_LABELS,
     EVSE_SYSTEM_ERROR_LABELS,
     OPTION_TARIFF_MODE,
@@ -632,7 +645,13 @@ from .entity import (
     sync_ensure_devices,
 )
 from .models import DazeEvse, DazeNetwork, DazeSocket
-from .tariff import configured_hc_entity_ids, resolve_tariff, scheduled_change_times
+from .tariff import (
+    configured_hc_entity_ids,
+    record_tempo_color,
+    resolve_tariff,
+    scheduled_change_times,
+    tempo_effective_date,
+)
 
 
 def _ma_to_a(value: int | None) -> float | None:
@@ -695,6 +714,7 @@ SOCKET_SENSOR_DESCRIPTIONS: tuple[DazeSocketSensorEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         suggested_display_precision=2,
         entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
         value_fn=lambda s: _wh_to_kwh(s.session_energy_wh),
     ),
     DazeSocketSensorEntityDescription(
@@ -1013,8 +1033,7 @@ class DazeEvseSensor(DazeEvseEntity, SensorEntity):
         return self.entity_description.value_fn(evse) if evse is not None else None
 
 
-class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
-    _attr_translation_key = "tariff"
+class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_suggested_display_precision = 4
 
@@ -1032,8 +1051,53 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
         self._tariff_unsubs: list[CALLBACK_TYPE] = []
         self._tracker_sig: tuple[Any, ...] | None = None
 
+    def _device_name_starts_with_tariff(self) -> bool:
+        dev_name: str | None = None
+        dev_entry = getattr(self, "device_entry", None)
+        if dev_entry is not None:
+            dev_name = dev_entry.name_by_user or dev_entry.name
+        elif self.hass is not None:
+            reg_dev = dr.async_get(self.hass).async_get_device(
+                identifiers={(DOMAIN, self._network_uid)}
+            )
+            if reg_dev is not None:
+                dev_name = reg_dev.name_by_user or reg_dev.name
+        if not dev_name:
+            network = self._network
+            dev_name = network.name if network else None
+        if not dev_name:
+            return False
+        return dev_name.strip().lower().startswith(("tarif", "tariff"))
+
+    @property
+    def translation_key(self) -> str | None:
+        if self._device_name_starts_with_tariff():
+            return None
+        return "tariff"
+
+    @property
+    def name(self) -> Any:
+        if self._device_name_starts_with_tariff():
+            return None
+        return super().name
+
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
+        tempo_entity = self._entry.options.get(OPTION_TARIFF_TEMPO_COLOR_ENTITY)
+        if (
+            self.hass is not None
+            and isinstance(tempo_entity, str)
+            and tempo_entity
+        ):
+            last_state = await self.async_get_last_state()
+            if last_state is not None:
+                last_color = (last_state.attributes or {}).get("tempo_color")
+                last_ts = getattr(last_state, "last_updated", None) or getattr(
+                    last_state, "last_changed", None
+                )
+                if last_color in ("blue", "white", "red") and isinstance(last_ts, datetime):
+                    eff_day = tempo_effective_date(dt_util.as_local(last_ts))
+                    record_tempo_color(self.hass, tempo_entity, eff_day, last_color)
         self._sync_tariff_trackers()
 
     async def async_will_remove_from_hass(self) -> None:
@@ -1441,7 +1505,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), liens publics DazeHA-Custom et version 1.3.6.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), liens publics DazeHA-Custom et version 1.3.7.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
@@ -1453,7 +1517,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/DazeHA-Custom/issues",
   "requirements": [],
-  "version": "1.3.6"
+  "version": "1.3.7"
 }
 `,
   },
@@ -1509,7 +1573,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze-home"
-version = "1.3.6"
+version = "1.3.7"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -1526,6 +1590,10 @@ dev = [
     "requests",
     "ruff",
 ]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100

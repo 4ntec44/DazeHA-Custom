@@ -7,6 +7,7 @@ Permet d'exécuter les tests aussi bien dans un environnement Home Assistant com
 from __future__ import annotations
 
 import asyncio
+import copy
 import importlib
 import json
 import sys
@@ -569,11 +570,49 @@ def _install_homeassistant_shim() -> None:
     coord_mod.CoordinatorEntity = CoordinatorEntity  # type: ignore[attr-defined]
     coord_mod.UpdateFailed = UpdateFailed  # type: ignore[attr-defined]
 
+    # storage & restore_state
+    store_mod = _ensure_pkg("homeassistant.helpers.storage")
+
+    class Store(Generic[T]):
+        def __init__(self, hass: Any, version: int, key: str) -> None:
+            self.hass = hass
+            self.version = version
+            self.key = key
+            self.delay_save_calls = 0
+
+        def _backing(self) -> dict[str, Any]:
+            if not hasattr(self.hass, "_storage_backing") or self.hass._storage_backing is None:
+                self.hass._storage_backing = {}
+            return self.hass._storage_backing
+
+        async def async_load(self) -> Any:
+            return copy.deepcopy(self._backing().get(self.key))
+
+        async def async_save(self, data: Any) -> None:
+            self._backing()[self.key] = copy.deepcopy(data)
+
+        def async_delay_save(self, data_func: Any, delay: float = 0) -> None:
+            self.delay_save_calls += 1
+            self._backing()[self.key] = copy.deepcopy(data_func())
+
+    store_mod.Store = Store  # type: ignore[attr-defined]
+
+    restore_mod = _ensure_pkg("homeassistant.helpers.restore_state")
+
+    class RestoreEntity:
+        _last_state: Any = None
+
+        async def async_get_last_state(self) -> Any:
+            return getattr(self, "_last_state", None)
+
+    restore_mod.RestoreEntity = RestoreEntity  # type: ignore[attr-defined]
+
     # component entities
     class _BaseEntity:
         _attr_unique_id: str | None = None
         _attr_device_info: Any = None
         _attr_translation_key: str | None = None
+        _attr_name: str | None = None
         _attr_entity_category: Any = None
         _attr_suggested_display_precision: int | None = None
         hass: Any = None
@@ -586,6 +625,17 @@ def _install_homeassistant_shim() -> None:
         @property
         def device_info(self) -> Any:
             return self._attr_device_info
+
+        @property
+        def translation_key(self) -> str | None:
+            if self.entity_description is not None:
+                return getattr(self.entity_description, "translation_key", None)
+            return self._attr_translation_key
+
+        @property
+        def name(self) -> str | None:
+            tkey = self.translation_key
+            return tkey if tkey is not None else self._attr_name
 
     class _BaseDescription:
         def __init__(self, **kwargs: Any) -> None:
@@ -655,6 +705,7 @@ def _install_homeassistant_shim() -> None:
         native_unit_of_measurement: Any = None
         suggested_display_precision: int | None = None
         entity_category: Any = None
+        entity_registry_enabled_default: bool = True
         options: list[str] | None = None
 
     sen_mod.SensorDeviceClass = SensorDeviceClass  # type: ignore[attr-defined]
@@ -878,8 +929,14 @@ class FakeHttp:
 
 
 class FakeHass:
-    def __init__(self, session: Any = None) -> None:
+    def __init__(
+        self,
+        session: Any = None,
+        storage_backing: dict[str, Any] | None = None,
+    ) -> None:
         self._clientsession = session
+        self._storage_backing = storage_backing if storage_backing is not None else {}
+        self._enable_test_store = True
         self.data: dict[str, Any] = {}
         self._time_trackers: list[tuple[dict[str, Any], Any]] = []
         self._state_trackers: list[tuple[set[str], Any]] = []

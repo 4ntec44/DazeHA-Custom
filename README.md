@@ -1,7 +1,7 @@
 # Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.6-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.7-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
@@ -20,12 +20,12 @@ Remplacez à tout moment le tarif issu de l’API cloud Daze sur le capteur rés
 - **Tarif fixe manuel** : saisie directe du prix au kWh et de la devise (`EUR`, `CHF`, `GBP`, `USD`, `JPY`, `CNY`).
 - **Heures Pleines / Heures Creuses (HP / HC)** : prix HP et HC distincts avec plage horaire principale (supporte le passage à minuit, ex. `22:00` → `06:00`) et seconde plage HC optionnelle (ex. `12:30` → `14:30`). Chaque horaire de début et de fin peut être saisi manuellement **ou lié à une entité Home Assistant** (`input_datetime`, `time`, `sensor`) pour centraliser vos plages horaires entre intégration, automatisations et scripts.
 - **Tarif EDF Tempo** : saisie des 6 tarifs (**Bleu HC/HP**, **Blanc HC/HP**, **Rouge HC/HP**), plages HC 1 et 2 configurables manuellement ou via des entités Home Assistant, liaison optionnelle à une entité de couleur du jour (ex. intégration RTE Tempo) avec respect de la journée Tempo **06:00 → 06:00** (couleur de la veille conservée entre `00:00` et `05:59`) et couleur par défaut de repli.
-- **Basculement automatique à l’heure exacte** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC, changement d’entité horaire ou changement de couleur Tempo, et les coûts de l’historique sont calculés **par tranche horaire** tout au long de la session.
+- **Basculement automatique à l’heure exacte & persistance** : l’entité tarif se met à jour en temps réel à chaque transition HP/HC, changement d’entité horaire ou changement de couleur Tempo ; la couleur Tempo de la journée (`06:00 → 06:00`) est **persistée sur disque (`.storage/daze_home.tempo_colors`)** et restaurée après redémarrage, et les coûts de l’historique sont calculés **par tranche horaire** tout au long de la session sans recalculer les sessions passées après modification des réglages.
 
 ### Télémétrie complète et capteurs binaires
-- **Par prise** : puissance instantanée (W), énergie de session (`lastEnergy` et `deliveredEnergyAsWattHour` en kWh), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
+- **Par prise** : puissance instantanée (W), énergie de session (`lastEnergy` et `deliveredEnergyAsWattHour` en kWh, cette dernière étant désactivée par défaut pour éviter les doublons `unknown`), courants et tensions par phase (L1, et L2/L3 en triphasé), courant max., températures carte et boîtier, ventilateur, statut, état EVSE, code d’erreur système, commande autorisée, ID, début, durée et utilisateur de session.
 - **Par borne** : SSID Wi-Fi, versions logicielle et firmware, courant réseau par phase (L1/L2/L3).
-- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. `EUR/kWh`), piloté par l’API ou par la tarification personnalisée configurée.
+- **Par site (réseau)** : tarif énergétique avec unité dynamique (ex. `EUR/kWh`), piloté par l’API ou par la tarification personnalisée configurée (sans répétition « Tarif Tarif énergie » si l’appareil est nommé « Tarif »).
 - **9 capteurs binaires natifs (`binary_sensor`)** : charge en cours, charge en pause, pause programmée, pause tarif intelligent, problème détecté, connectivité borne, mode éco / solaire, délestage dynamique (DPM) et installation photovoltaïque.
 
 ### Tableau de bord latéral moderne, multi-bornes et historique
@@ -50,7 +50,7 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 - **Aucun mot de passe stocké en clair** : seuls les jetons de session Cognito sont conservés (migration automatique v1 → v2 et flux `reauth` intégré).
 - **Rafraîchissement de token protégé** par verrou `asyncio.Lock`, déduplication en cas d’appels concurrents et sans rechargement intempestif des options.
 - **Commandes fiables et sécurisées** : aucune nouvelle tentative sur les requêtes `POST` en timeout, erreur explicite sur HTTP 404, contrôle des permissions `POLICY_CONTROL` et contexte utilisateur propagé depuis le panneau.
-- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues, les nouvelles bornes ajoutées sur le compte sont découvertes dynamiquement sans rechargement, et l’interrupteur renvoie `unknown` (`None`) lorsque la commande disponible est inconnue.
+- **Tolérance aux pannes partielles** : un timeout isolé sur une prise conserve les dernières valeurs connues, les nouvelles bornes ajoutées sur le compte sont découvertes dynamiquement sans rechargement, et l’interrupteur affiche « éteint » en veille propre tout en renvoyant `unknown` (`None`) uniquement en cas de doute réel.
 - **Architecture moderne** : `entry.runtime_data`, `config_entry=entry` sur le coordinateur, `via_device_id`, `OptionsFlow` compatible Home Assistant 2026.8+, décodage JSON défensif et encodage strict des URL.
 - **Domaine indépendant `daze_home`** : installable proprement sans conflit avec d’autres intégrations.
 
