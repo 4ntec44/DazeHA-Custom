@@ -366,12 +366,16 @@ def _build_session_history_sync(
         if not sid_states:
             continue
 
-        def _value_at(entity_id: str | None, ts: datetime) -> tuple[str | None, dict[str, Any]]:
+        def _value_at(
+            entity_id: str | None,
+            ts: datetime,
+            _states_map: Mapping[str, Any] = states_map,
+        ) -> tuple[str | None, dict[str, Any]]:
             if not entity_id:
                 return None, {}
             found_state: str | None = None
             found_attrs: dict[str, Any] = {}
-            for st in states_map.get(entity_id, []):
+            for st in _states_map.get(entity_id, []):
                 if st.last_changed <= ts:
                     found_state = st.state
                     found_attrs = dict(st.attributes or {})
@@ -383,11 +387,12 @@ def _build_session_history_sync(
             entity_id: str | None,
             win_start: datetime,
             win_end: datetime,
+            _states_map: Mapping[str, Any] = states_map,
         ) -> float | None:
             if not entity_id:
                 return None
             best: float | None = None
-            for st in states_map.get(entity_id, []):
+            for st in _states_map.get(entity_id, []):
                 if win_start <= st.last_changed <= win_end:
                     val = _to_float(st.state)
                     if val is not None and (best is None or val > best):

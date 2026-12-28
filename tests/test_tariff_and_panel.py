@@ -65,7 +65,6 @@ from custom_components.daze_home.tariff import (  # noqa: E402
     tempo_effective_date,
 )
 
-
 ROOT = Path(__file__).resolve().parent.parent
 
 
