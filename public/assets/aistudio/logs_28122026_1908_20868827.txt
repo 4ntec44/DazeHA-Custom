@@ -1,0 +1,1234 @@
+Run pytest tests/ -v
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/DazeHA-Custom/DazeHA-Custom
+configfile: pyproject.toml
+plugins: anyio-4.16.0, respx-0.22.0, github-actions-annotate-failures-0.3.0, xdist-3.8.0, cov-7.0.0, unordered-0.7.0, picked-0.5.1, aiohttp-1.1.0, syrupy-5.0.0, asyncio-1.3.0, requests-mock-1.12.1, homeassistant-custom-component-0.13.316, pytest_freezer-0.4.9, sugar-1.0.0, socket-0.7.0, timeout-2.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 26 items
+
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_404_returns_none_on_get_and_raises_on_post PASSED [  3%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_concurrent_401_triggers_single_refresh PASSED [  7%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_get_retries_on_timeout_but_post_never_retries PASSED [ 11%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_simulated_full_flow_and_command PASSED [ 15%]
+Error: test_real_setup_devices_disabled_remote_and_dynamic_charger
+
+assert False
+tests/test_ha_integration_real.py::test_real_setup_devices_disabled_remote_and_dynamic_charger FAILED [ 19%]
+Error: test_real_switch_standby_off_vs_unknown
+
+assert False
+tests/test_ha_integration_real.py::test_real_switch_standby_off_vs_unknown FAILED [ 23%]
+Error: test_real_tariff_name_dedup
+
+assert False
+tests/test_ha_integration_real.py::test_real_tariff_name_dedup FAILED    [ 26%]
+Error: test_real_websocket_permissions_enforced
+
+assert False
+tests/test_ha_integration_real.py::test_real_websocket_permissions_enforced FAILED [ 30%]
+Error: test_real_options_flow_and_tempo_store_restart
+
+assert False
+tests/test_ha_integration_real.py::test_real_options_flow_and_tempo_store_restart FAILED [ 34%]
+Error: TestIntegrationAndEntities.test_dynamic_new_charger_added_without_reload
+
+homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_dynamic_new_charger_added_without_reload FAILED [ 38%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_hacs_manifest_and_clean_imports PASSED [ 42%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_session_energy_total_increasing_and_no_last_reset PASSED [ 46%]
+Error: TestIntegrationAndEntities.test_setup_coordinator_config_entry_and_device_hierarchy
+
+homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_setup_coordinator_config_entry_and_device_hierarchy FAILED [ 50%]
+Error: TestIntegrationAndEntities.test_switch_unknown_state_and_0630_automation
+
+homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_switch_unknown_state_and_0630_automation FAILED [ 53%]
+Error: TestIntegrationAndEntities.test_tariff_sensor_name_avoids_tarif_repetition
+
+AssertionError: 'tariff' is not None
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_tariff_sensor_name_avoids_tarif_repetition FAILED [ 57%]
+Error: TestIntegrationAndEntities.test_token_refresh_does_not_trigger_options_listener
+
+homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_token_refresh_does_not_trigger_options_listener FAILED [ 61%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_hc_entity_times_tou_and_tempo_with_plage2_and_fallback PASSED [ 65%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_lovelace_card_escapes_charger_name PASSED [ 69%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_options_flow_hc_entities_validation_and_clearing PASSED [ 73%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_past_session_cost_not_recalculated_after_tariff_options_change PASSED [ 76%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_session_cost_calculated_per_timeslot PASSED [ 80%]
+Error: TestTariffAndPanel.test_tariff_sensor_reschedules_when_hc_entity_changes
+
+AssertionError: Items in the second set but not the first:
+(22, 30)
+(6, 30)
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tariff_sensor_reschedules_when_hc_entity_changes FAILED [ 84%]
+Error: TestTariffAndPanel.test_tempo_color_persisted_across_restart_and_restore_entity
+
+AssertionError: 'blue' != 'red'
+- blue
++ red
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tempo_color_persisted_across_restart_and_restore_entity FAILED [ 88%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tempo_day_runs_from_0600_to_0600 PASSED [ 92%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_translations_parity_for_tariff_steps PASSED [ 96%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_websocket_action_enforces_permissions_and_passes_context PASSED [100%]
+
+=================================== FAILURES ===================================
+_________ test_real_setup_devices_disabled_remote_and_dynamic_charger __________
+
+hass = <HomeAssistant RUNNING>
+fake_daze_backend = <tests.ha_compat.FakeDazeBackend object at 0x7f73ce1c0b00>
+
+    async def test_real_setup_devices_disabled_remote_and_dynamic_charger(
+        hass: HomeAssistant, fake_daze_backend
+    ) -> None:
+        entry = _make_entry(fake_daze_backend)
+        entry.add_to_hass(hass)
+    
+>       assert await hass.config_entries.async_setup(entry.entry_id)
+E       assert False
+
+tests/test_ha_integration_real.py:77: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+INFO:homeassistant.loader:Loaded daze_home from custom_components.daze_home
+WARNING:homeassistant.loader:We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO:homeassistant.loader:Loaded http from homeassistant.components.http
+DEBUG:homeassistant.helpers.translation:Cache miss for en: {'http'}
+DEBUG:homeassistant.loader:Component http import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up http
+WARNING:aiohttp_fast_zlib:zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG:homeassistant.components.network.network:Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG:homeassistant.core:Bus:Handling <Event user_added[L]: user_id=3c80f320bfc24f8da4227b3fe8780250>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': '3c80f320bfc24f8da4227b3fe8780250'}}
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=http>
+INFO:homeassistant.loader:Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG:homeassistant.helpers.translation:Cache miss for en: {'websocket_api'}
+DEBUG:homeassistant.loader:Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up websocket_api
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=websocket_api>
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+INFO     homeassistant.loader:loader.py:784 Loaded daze_home from custom_components.daze_home
+WARNING  homeassistant.loader:loader.py:700 We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO     homeassistant.loader:loader.py:784 Loaded http from homeassistant.components.http
+DEBUG    homeassistant.helpers.translation:translation.py:214 Cache miss for en: {'http'}
+DEBUG    homeassistant.loader:loader.py:1008 Component http import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up http
+WARNING  aiohttp_fast_zlib:__init__.py:55 zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG    homeassistant.components.network.network:network.py:42 Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event user_added[L]: user_id=3c80f320bfc24f8da4227b3fe8780250>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': '3c80f320bfc24f8da4227b3fe8780250'}}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=http>
+INFO     homeassistant.loader:loader.py:784 Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG    homeassistant.helpers.translation:translation.py:214 Cache miss for en: {'websocket_api'}
+DEBUG    homeassistant.loader:loader.py:1008 Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up websocket_api
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=websocket_api>
+----------------------------- Captured stderr call -----------------------------
+DEBUG:homeassistant.helpers.translation:Cache miss for en: {'daze_home'}
+INFO:homeassistant.loader:Loaded panel_custom from homeassistant.components.panel_custom
+INFO:homeassistant.loader:Loaded frontend from homeassistant.components.frontend
+INFO:homeassistant.loader:Loaded api from homeassistant.components.api
+INFO:homeassistant.loader:Loaded search from homeassistant.components.search
+INFO:homeassistant.loader:Loaded config from homeassistant.components.config
+INFO:homeassistant.loader:Loaded auth from homeassistant.components.auth
+INFO:homeassistant.loader:Loaded repairs from homeassistant.components.repairs
+INFO:homeassistant.loader:Loaded device_automation from homeassistant.components.device_automation
+INFO:homeassistant.loader:Loaded onboarding from homeassistant.components.onboarding
+INFO:homeassistant.loader:Loaded system_log from homeassistant.components.system_log
+INFO:homeassistant.loader:Loaded lovelace from homeassistant.components.lovelace
+INFO:homeassistant.loader:Loaded file_upload from homeassistant.components.file_upload
+INFO:homeassistant.loader:Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG:homeassistant.loader:Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up daze_home
+DEBUG:homeassistant.loader:Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG:custom_components.daze_home.coordinator:Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG:homeassistant.core:Bus:Handling <Event device_registry_updated[L]: action=create, device_id=376960d90886d5fc59ff2a82b845fa33>
+ERROR:homeassistant.config_entries:Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=daze_home>
+------------------------------ Captured log call -------------------------------
+DEBUG    homeassistant.helpers.translation:translation.py:214 Cache miss for en: {'daze_home'}
+INFO     homeassistant.loader:loader.py:784 Loaded panel_custom from homeassistant.components.panel_custom
+INFO     homeassistant.loader:loader.py:784 Loaded frontend from homeassistant.components.frontend
+INFO     homeassistant.loader:loader.py:784 Loaded api from homeassistant.components.api
+INFO     homeassistant.loader:loader.py:784 Loaded search from homeassistant.components.search
+INFO     homeassistant.loader:loader.py:784 Loaded config from homeassistant.components.config
+INFO     homeassistant.loader:loader.py:784 Loaded auth from homeassistant.components.auth
+INFO     homeassistant.loader:loader.py:784 Loaded repairs from homeassistant.components.repairs
+INFO     homeassistant.loader:loader.py:784 Loaded device_automation from homeassistant.components.device_automation
+INFO     homeassistant.loader:loader.py:784 Loaded onboarding from homeassistant.components.onboarding
+INFO     homeassistant.loader:loader.py:784 Loaded system_log from homeassistant.components.system_log
+INFO     homeassistant.loader:loader.py:784 Loaded lovelace from homeassistant.components.lovelace
+INFO     homeassistant.loader:loader.py:784 Loaded file_upload from homeassistant.components.file_upload
+INFO     homeassistant.loader:loader.py:784 Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG    homeassistant.loader:loader.py:1008 Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up daze_home
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG    custom_components.daze_home.coordinator:update_coordinator.py:514 Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event device_registry_updated[L]: action=create, device_id=376960d90886d5fc59ff2a82b845fa33>
+ERROR    homeassistant.config_entries:config_entries.py:861 Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=daze_home>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73ce1c02b0>>}
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ccd1cc30>>}
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73ce1c02b0>>}
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ccd1cc30>>}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+___________________ test_real_switch_standby_off_vs_unknown ____________________
+
+hass = <HomeAssistant RUNNING>
+fake_daze_backend = <tests.ha_compat.FakeDazeBackend object at 0x7f73ccbb44d0>
+
+    async def test_real_switch_standby_off_vs_unknown(
+        hass: HomeAssistant, fake_daze_backend
+    ) -> None:
+        fake_daze_backend.command_auth_by_evse["DBH0001"]["socketAvailableChargeCommand"] = []
+        fake_daze_backend.remote_info_by_socket["DBH0001-S1"]["chargeSession"] = {}
+        entry = _make_entry(fake_daze_backend)
+        entry.add_to_hass(hass)
+    
+>       assert await hass.config_entries.async_setup(entry.entry_id)
+E       assert False
+
+tests/test_ha_integration_real.py:122: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+INFO:homeassistant.loader:Loaded daze_home from custom_components.daze_home
+WARNING:homeassistant.loader:We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO:homeassistant.loader:Loaded http from homeassistant.components.http
+DEBUG:homeassistant.loader:Component http import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up http
+WARNING:aiohttp_fast_zlib:zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG:homeassistant.components.network.network:Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG:homeassistant.core:Bus:Handling <Event user_added[L]: user_id=07e8f01a517a43b582d7d17463c7a7eb>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': '07e8f01a517a43b582d7d17463c7a7eb'}}
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=http>
+INFO:homeassistant.loader:Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG:homeassistant.loader:Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up websocket_api
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=websocket_api>
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+INFO     homeassistant.loader:loader.py:784 Loaded daze_home from custom_components.daze_home
+WARNING  homeassistant.loader:loader.py:700 We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO     homeassistant.loader:loader.py:784 Loaded http from homeassistant.components.http
+DEBUG    homeassistant.loader:loader.py:1008 Component http import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up http
+WARNING  aiohttp_fast_zlib:__init__.py:55 zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG    homeassistant.components.network.network:network.py:42 Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event user_added[L]: user_id=07e8f01a517a43b582d7d17463c7a7eb>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': '07e8f01a517a43b582d7d17463c7a7eb'}}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=http>
+INFO     homeassistant.loader:loader.py:784 Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG    homeassistant.loader:loader.py:1008 Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up websocket_api
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=websocket_api>
+----------------------------- Captured stderr call -----------------------------
+INFO:homeassistant.loader:Loaded panel_custom from homeassistant.components.panel_custom
+INFO:homeassistant.loader:Loaded frontend from homeassistant.components.frontend
+INFO:homeassistant.loader:Loaded api from homeassistant.components.api
+INFO:homeassistant.loader:Loaded search from homeassistant.components.search
+INFO:homeassistant.loader:Loaded config from homeassistant.components.config
+INFO:homeassistant.loader:Loaded auth from homeassistant.components.auth
+INFO:homeassistant.loader:Loaded repairs from homeassistant.components.repairs
+INFO:homeassistant.loader:Loaded device_automation from homeassistant.components.device_automation
+INFO:homeassistant.loader:Loaded onboarding from homeassistant.components.onboarding
+INFO:homeassistant.loader:Loaded system_log from homeassistant.components.system_log
+INFO:homeassistant.loader:Loaded lovelace from homeassistant.components.lovelace
+INFO:homeassistant.loader:Loaded file_upload from homeassistant.components.file_upload
+INFO:homeassistant.loader:Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG:homeassistant.loader:Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up daze_home
+DEBUG:homeassistant.loader:Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG:custom_components.daze_home.coordinator:Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG:homeassistant.core:Bus:Handling <Event device_registry_updated[L]: action=create, device_id=ce0583a4b53e214eadb074504d567bc0>
+ERROR:homeassistant.config_entries:Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=daze_home>
+------------------------------ Captured log call -------------------------------
+INFO     homeassistant.loader:loader.py:784 Loaded panel_custom from homeassistant.components.panel_custom
+INFO     homeassistant.loader:loader.py:784 Loaded frontend from homeassistant.components.frontend
+INFO     homeassistant.loader:loader.py:784 Loaded api from homeassistant.components.api
+INFO     homeassistant.loader:loader.py:784 Loaded search from homeassistant.components.search
+INFO     homeassistant.loader:loader.py:784 Loaded config from homeassistant.components.config
+INFO     homeassistant.loader:loader.py:784 Loaded auth from homeassistant.components.auth
+INFO     homeassistant.loader:loader.py:784 Loaded repairs from homeassistant.components.repairs
+INFO     homeassistant.loader:loader.py:784 Loaded device_automation from homeassistant.components.device_automation
+INFO     homeassistant.loader:loader.py:784 Loaded onboarding from homeassistant.components.onboarding
+INFO     homeassistant.loader:loader.py:784 Loaded system_log from homeassistant.components.system_log
+INFO     homeassistant.loader:loader.py:784 Loaded lovelace from homeassistant.components.lovelace
+INFO     homeassistant.loader:loader.py:784 Loaded file_upload from homeassistant.components.file_upload
+INFO     homeassistant.loader:loader.py:784 Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG    homeassistant.loader:loader.py:1008 Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up daze_home
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG    custom_components.daze_home.coordinator:update_coordinator.py:514 Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event device_registry_updated[L]: action=create, device_id=ce0583a4b53e214eadb074504d567bc0>
+ERROR    homeassistant.config_entries:config_entries.py:861 Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=daze_home>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73cccd8dd0>>}
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ccbb4ef0>>}
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73cccd8dd0>>}
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ccbb4ef0>>}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+_________________________ test_real_tariff_name_dedup __________________________
+
+hass = <HomeAssistant RUNNING>
+fake_daze_backend = <tests.ha_compat.FakeDazeBackend object at 0x7f73ccce6470>
+
+    async def test_real_tariff_name_dedup(hass: HomeAssistant, fake_daze_backend) -> None:
+        fake_daze_backend.networks[0]["name"] = "Tarif"
+        entry = _make_entry(fake_daze_backend)
+        entry.add_to_hass(hass)
+    
+>       assert await hass.config_entries.async_setup(entry.entry_id)
+E       assert False
+
+tests/test_ha_integration_real.py:144: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+INFO:homeassistant.loader:Loaded daze_home from custom_components.daze_home
+WARNING:homeassistant.loader:We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO:homeassistant.loader:Loaded http from homeassistant.components.http
+DEBUG:homeassistant.loader:Component http import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up http
+WARNING:aiohttp_fast_zlib:zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG:homeassistant.components.network.network:Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG:homeassistant.core:Bus:Handling <Event user_added[L]: user_id=4510cc94565c408d813db2396910c1e8>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': '4510cc94565c408d813db2396910c1e8'}}
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=http>
+INFO:homeassistant.loader:Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG:homeassistant.loader:Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up websocket_api
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=websocket_api>
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+INFO     homeassistant.loader:loader.py:784 Loaded daze_home from custom_components.daze_home
+WARNING  homeassistant.loader:loader.py:700 We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO     homeassistant.loader:loader.py:784 Loaded http from homeassistant.components.http
+DEBUG    homeassistant.loader:loader.py:1008 Component http import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up http
+WARNING  aiohttp_fast_zlib:__init__.py:55 zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG    homeassistant.components.network.network:network.py:42 Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event user_added[L]: user_id=4510cc94565c408d813db2396910c1e8>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': '4510cc94565c408d813db2396910c1e8'}}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=http>
+INFO     homeassistant.loader:loader.py:784 Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG    homeassistant.loader:loader.py:1008 Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up websocket_api
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=websocket_api>
+----------------------------- Captured stderr call -----------------------------
+INFO:homeassistant.loader:Loaded panel_custom from homeassistant.components.panel_custom
+INFO:homeassistant.loader:Loaded frontend from homeassistant.components.frontend
+INFO:homeassistant.loader:Loaded api from homeassistant.components.api
+INFO:homeassistant.loader:Loaded search from homeassistant.components.search
+INFO:homeassistant.loader:Loaded config from homeassistant.components.config
+INFO:homeassistant.loader:Loaded auth from homeassistant.components.auth
+INFO:homeassistant.loader:Loaded repairs from homeassistant.components.repairs
+INFO:homeassistant.loader:Loaded device_automation from homeassistant.components.device_automation
+INFO:homeassistant.loader:Loaded onboarding from homeassistant.components.onboarding
+INFO:homeassistant.loader:Loaded system_log from homeassistant.components.system_log
+INFO:homeassistant.loader:Loaded lovelace from homeassistant.components.lovelace
+INFO:homeassistant.loader:Loaded file_upload from homeassistant.components.file_upload
+INFO:homeassistant.loader:Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG:homeassistant.loader:Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up daze_home
+DEBUG:homeassistant.loader:Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG:custom_components.daze_home.coordinator:Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG:homeassistant.core:Bus:Handling <Event device_registry_updated[L]: action=create, device_id=ded6d2ff886fff8829c81023cae3f413>
+ERROR:homeassistant.config_entries:Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=daze_home>
+------------------------------ Captured log call -------------------------------
+INFO     homeassistant.loader:loader.py:784 Loaded panel_custom from homeassistant.components.panel_custom
+INFO     homeassistant.loader:loader.py:784 Loaded frontend from homeassistant.components.frontend
+INFO     homeassistant.loader:loader.py:784 Loaded api from homeassistant.components.api
+INFO     homeassistant.loader:loader.py:784 Loaded search from homeassistant.components.search
+INFO     homeassistant.loader:loader.py:784 Loaded config from homeassistant.components.config
+INFO     homeassistant.loader:loader.py:784 Loaded auth from homeassistant.components.auth
+INFO     homeassistant.loader:loader.py:784 Loaded repairs from homeassistant.components.repairs
+INFO     homeassistant.loader:loader.py:784 Loaded device_automation from homeassistant.components.device_automation
+INFO     homeassistant.loader:loader.py:784 Loaded onboarding from homeassistant.components.onboarding
+INFO     homeassistant.loader:loader.py:784 Loaded system_log from homeassistant.components.system_log
+INFO     homeassistant.loader:loader.py:784 Loaded lovelace from homeassistant.components.lovelace
+INFO     homeassistant.loader:loader.py:784 Loaded file_upload from homeassistant.components.file_upload
+INFO     homeassistant.loader:loader.py:784 Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG    homeassistant.loader:loader.py:1008 Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up daze_home
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG    custom_components.daze_home.coordinator:update_coordinator.py:514 Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event device_registry_updated[L]: action=create, device_id=ded6d2ff886fff8829c81023cae3f413>
+ERROR    homeassistant.config_entries:config_entries.py:861 Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=daze_home>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73ce1e7ce0>>}
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ce1e7020>>}
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73ce1e7ce0>>}
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ce1e7020>>}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+___________________ test_real_websocket_permissions_enforced ___________________
+
+hass = <HomeAssistant RUNNING>
+fake_daze_backend = <tests.ha_compat.FakeDazeBackend object at 0x7f73ccc01260>
+hass_ws_client = <function hass_ws_client.<locals>.create_client at 0x7f73ccbdb880>
+hass_admin_user = MockUser(name='Mock User', perm_lookup=None, id='0c4475732aa3416a9703028f0966696a', is_owner=False, is_active=True, sy...tant', auth_provider_id=None, data={'username': 'admin'}, id='mock-credential-id', is_new=False), version='2026.2.3')})
+
+    async def test_real_websocket_permissions_enforced(
+        hass: HomeAssistant,
+        fake_daze_backend,
+        hass_ws_client,
+        hass_admin_user: MockUser,
+    ) -> None:
+        entry = _make_entry(fake_daze_backend)
+        entry.add_to_hass(hass)
+    
+>       assert await hass.config_entries.async_setup(entry.entry_id)
+E       assert False
+
+tests/test_ha_integration_real.py:166: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+INFO:homeassistant.loader:Loaded daze_home from custom_components.daze_home
+WARNING:homeassistant.loader:We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO:homeassistant.loader:Loaded http from homeassistant.components.http
+DEBUG:homeassistant.loader:Component http import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up http
+WARNING:aiohttp_fast_zlib:zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG:homeassistant.components.network.network:Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG:homeassistant.core:Bus:Handling <Event user_added[L]: user_id=e1fe56a0fe0d41f78a360c40b2810667>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': 'e1fe56a0fe0d41f78a360c40b2810667'}}
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=http>
+INFO:homeassistant.loader:Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG:homeassistant.loader:Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up websocket_api
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=websocket_api>
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+INFO     homeassistant.loader:loader.py:784 Loaded daze_home from custom_components.daze_home
+WARNING  homeassistant.loader:loader.py:700 We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO     homeassistant.loader:loader.py:784 Loaded http from homeassistant.components.http
+DEBUG    homeassistant.loader:loader.py:1008 Component http import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up http
+WARNING  aiohttp_fast_zlib:__init__.py:55 zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG    homeassistant.components.network.network:network.py:42 Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event user_added[L]: user_id=e1fe56a0fe0d41f78a360c40b2810667>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': 'e1fe56a0fe0d41f78a360c40b2810667'}}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=http>
+INFO     homeassistant.loader:loader.py:784 Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG    homeassistant.loader:loader.py:1008 Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up websocket_api
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=websocket_api>
+----------------------------- Captured stderr call -----------------------------
+INFO:homeassistant.loader:Loaded panel_custom from homeassistant.components.panel_custom
+INFO:homeassistant.loader:Loaded frontend from homeassistant.components.frontend
+INFO:homeassistant.loader:Loaded api from homeassistant.components.api
+INFO:homeassistant.loader:Loaded search from homeassistant.components.search
+INFO:homeassistant.loader:Loaded config from homeassistant.components.config
+INFO:homeassistant.loader:Loaded auth from homeassistant.components.auth
+INFO:homeassistant.loader:Loaded repairs from homeassistant.components.repairs
+INFO:homeassistant.loader:Loaded device_automation from homeassistant.components.device_automation
+INFO:homeassistant.loader:Loaded onboarding from homeassistant.components.onboarding
+INFO:homeassistant.loader:Loaded system_log from homeassistant.components.system_log
+INFO:homeassistant.loader:Loaded lovelace from homeassistant.components.lovelace
+INFO:homeassistant.loader:Loaded file_upload from homeassistant.components.file_upload
+INFO:homeassistant.loader:Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG:homeassistant.loader:Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up daze_home
+DEBUG:homeassistant.loader:Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG:custom_components.daze_home.coordinator:Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG:homeassistant.core:Bus:Handling <Event device_registry_updated[L]: action=create, device_id=e9a1976b8465c892028e94a7417a173c>
+ERROR:homeassistant.config_entries:Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=daze_home>
+------------------------------ Captured log call -------------------------------
+INFO     homeassistant.loader:loader.py:784 Loaded panel_custom from homeassistant.components.panel_custom
+INFO     homeassistant.loader:loader.py:784 Loaded frontend from homeassistant.components.frontend
+INFO     homeassistant.loader:loader.py:784 Loaded api from homeassistant.components.api
+INFO     homeassistant.loader:loader.py:784 Loaded search from homeassistant.components.search
+INFO     homeassistant.loader:loader.py:784 Loaded config from homeassistant.components.config
+INFO     homeassistant.loader:loader.py:784 Loaded auth from homeassistant.components.auth
+INFO     homeassistant.loader:loader.py:784 Loaded repairs from homeassistant.components.repairs
+INFO     homeassistant.loader:loader.py:784 Loaded device_automation from homeassistant.components.device_automation
+INFO     homeassistant.loader:loader.py:784 Loaded onboarding from homeassistant.components.onboarding
+INFO     homeassistant.loader:loader.py:784 Loaded system_log from homeassistant.components.system_log
+INFO     homeassistant.loader:loader.py:784 Loaded lovelace from homeassistant.components.lovelace
+INFO     homeassistant.loader:loader.py:784 Loaded file_upload from homeassistant.components.file_upload
+INFO     homeassistant.loader:loader.py:784 Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG    homeassistant.loader:loader.py:1008 Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up daze_home
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG    custom_components.daze_home.coordinator:update_coordinator.py:514 Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event device_registry_updated[L]: action=create, device_id=e9a1976b8465c892028e94a7417a173c>
+ERROR    homeassistant.config_entries:config_entries.py:861 Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=daze_home>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73ccce7350>>}
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ccce4050>>}
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73ccce7350>>}
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ccce4050>>}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+________________ test_real_options_flow_and_tempo_store_restart ________________
+
+hass = <HomeAssistant RUNNING>
+fake_daze_backend = <tests.ha_compat.FakeDazeBackend object at 0x7f73ccc58950>
+
+    async def test_real_options_flow_and_tempo_store_restart(
+        hass: HomeAssistant, fake_daze_backend
+    ) -> None:
+        hass.states.async_set("sensor.rte_tempo", "Rouge")
+        entry = _make_entry(fake_daze_backend)
+        entry.add_to_hass(hass)
+    
+>       assert await hass.config_entries.async_setup(entry.entry_id)
+E       assert False
+
+tests/test_ha_integration_real.py:194: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+INFO:homeassistant.loader:Loaded daze_home from custom_components.daze_home
+WARNING:homeassistant.loader:We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO:homeassistant.loader:Loaded http from homeassistant.components.http
+DEBUG:homeassistant.loader:Component http import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up http
+WARNING:aiohttp_fast_zlib:zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG:homeassistant.components.network.network:Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG:homeassistant.core:Bus:Handling <Event user_added[L]: user_id=b9a3090bb3bd4df286160cf6281fd53d>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': 'b9a3090bb3bd4df286160cf6281fd53d'}}
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=http>
+INFO:homeassistant.loader:Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG:homeassistant.loader:Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up websocket_api
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=websocket_api>
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+INFO     homeassistant.loader:loader.py:784 Loaded daze_home from custom_components.daze_home
+WARNING  homeassistant.loader:loader.py:700 We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO     homeassistant.loader:loader.py:784 Loaded http from homeassistant.components.http
+DEBUG    homeassistant.loader:loader.py:1008 Component http import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up http
+WARNING  aiohttp_fast_zlib:__init__.py:55 zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG    homeassistant.components.network.network:network.py:42 Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event user_added[L]: user_id=b9a3090bb3bd4df286160cf6281fd53d>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': 'b9a3090bb3bd4df286160cf6281fd53d'}}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=http>
+INFO     homeassistant.loader:loader.py:784 Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG    homeassistant.loader:loader.py:1008 Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up websocket_api
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=websocket_api>
+----------------------------- Captured stderr call -----------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.rte_tempo, old_state=None, new_state=<state sensor.rte_tempo=Rouge @ 2026-12-28T10:04:29.633021-08:00>>
+INFO:homeassistant.loader:Loaded panel_custom from homeassistant.components.panel_custom
+INFO:homeassistant.loader:Loaded frontend from homeassistant.components.frontend
+INFO:homeassistant.loader:Loaded api from homeassistant.components.api
+INFO:homeassistant.loader:Loaded search from homeassistant.components.search
+INFO:homeassistant.loader:Loaded config from homeassistant.components.config
+INFO:homeassistant.loader:Loaded auth from homeassistant.components.auth
+INFO:homeassistant.loader:Loaded repairs from homeassistant.components.repairs
+INFO:homeassistant.loader:Loaded device_automation from homeassistant.components.device_automation
+INFO:homeassistant.loader:Loaded onboarding from homeassistant.components.onboarding
+INFO:homeassistant.loader:Loaded system_log from homeassistant.components.system_log
+INFO:homeassistant.loader:Loaded lovelace from homeassistant.components.lovelace
+INFO:homeassistant.loader:Loaded file_upload from homeassistant.components.file_upload
+INFO:homeassistant.loader:Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG:homeassistant.loader:Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up daze_home
+DEBUG:homeassistant.loader:Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG:custom_components.daze_home.coordinator:Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG:homeassistant.core:Bus:Handling <Event device_registry_updated[L]: action=create, device_id=e72bd6951b1134130c3ddc831a01de89>
+ERROR:homeassistant.config_entries:Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=daze_home>
+------------------------------ Captured log call -------------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.rte_tempo, old_state=None, new_state=<state sensor.rte_tempo=Rouge @ 2026-12-28T10:04:29.633021-08:00>>
+INFO     homeassistant.loader:loader.py:784 Loaded panel_custom from homeassistant.components.panel_custom
+INFO     homeassistant.loader:loader.py:784 Loaded frontend from homeassistant.components.frontend
+INFO     homeassistant.loader:loader.py:784 Loaded api from homeassistant.components.api
+INFO     homeassistant.loader:loader.py:784 Loaded search from homeassistant.components.search
+INFO     homeassistant.loader:loader.py:784 Loaded config from homeassistant.components.config
+INFO     homeassistant.loader:loader.py:784 Loaded auth from homeassistant.components.auth
+INFO     homeassistant.loader:loader.py:784 Loaded repairs from homeassistant.components.repairs
+INFO     homeassistant.loader:loader.py:784 Loaded device_automation from homeassistant.components.device_automation
+INFO     homeassistant.loader:loader.py:784 Loaded onboarding from homeassistant.components.onboarding
+INFO     homeassistant.loader:loader.py:784 Loaded system_log from homeassistant.components.system_log
+INFO     homeassistant.loader:loader.py:784 Loaded lovelace from homeassistant.components.lovelace
+INFO     homeassistant.loader:loader.py:784 Loaded file_upload from homeassistant.components.file_upload
+INFO     homeassistant.loader:loader.py:784 Loaded diagnostics from homeassistant.components.diagnostics
+DEBUG    homeassistant.loader:loader.py:1008 Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up daze_home
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG    custom_components.daze_home.coordinator:update_coordinator.py:514 Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event device_registry_updated[L]: action=create, device_id=e72bd6951b1134130c3ddc831a01de89>
+ERROR    homeassistant.config_entries:config_entries.py:861 Error setting up entry driver@daze.test for daze_home
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/config_entries.py", line 762, in __async_setup_with_context
+    result = await component.async_setup_entry(hass, self)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/__init__.py", line 78, in async_setup_entry
+    sync_ensure_devices(hass, entry, coordinator.data)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/DazeHA-Custom/DazeHA-Custom/custom_components/daze_home/entity.py", line 91, in sync_ensure_devices
+    evse_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+    ...<7 lines>...
+        via_device_id=net_dev.id,
+    )
+TypeError: DeviceRegistry.async_get_or_create() got an unexpected keyword argument 'via_device_id'. Did you mean 'via_device'?
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=daze_home>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73ccbfa950>>}
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ccbfb850>>}
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f73ccbfa950>>}
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f73ccbfb850>>}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+___ TestIntegrationAndEntities.test_dynamic_new_charger_added_without_reload ___
+
+self = <tests.test_integration_and_entities.TestIntegrationAndEntities testMethod=test_dynamic_new_charger_added_without_reload>
+
+    async def test_dynamic_new_charger_added_without_reload(self) -> None:
+>       await daze_init.async_setup_entry(self.hass, self.entry)  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_integration_and_entities.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+custom_components/daze_home/__init__.py:75: in async_setup_entry
+    await coordinator.async_config_entry_first_refresh()
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/update_coordinator.py:317: in async_config_entry_first_refresh
+    await self._async_config_entry_first_refresh()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <custom_components.daze_home.coordinator.DazeCoordinator object at 0x7f73ccd1fa80>
+
+    async def _async_config_entry_first_refresh(self) -> None:
+        """Refresh data for the first time when a config entry is setup.
+    
+        Will automatically raise ConfigEntryNotReady if the refresh
+        fails. Additionally logging is handled by config entry setup
+        to ensure that multiple retries do not cause log spam.
+        """
+        if self.config_entry is None:
+            raise ConfigEntryError(
+                "Detected code that uses `async_config_entry_first_refresh`,"
+                " which is only supported for coordinators with a config entry"
+            )
+        if (
+            self.config_entry.state
+            is not config_entries.ConfigEntryState.SETUP_IN_PROGRESS
+        ):
+>           raise ConfigEntryError(
+                f"`async_config_entry_first_refresh` called when config entry state is {self.config_entry.state}, "
+                f"but should only be called in state {config_entries.ConfigEntryState.SETUP_IN_PROGRESS}"
+            )
+E           homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/update_coordinator.py:335: ConfigEntryError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+----------------------------- Captured stderr call -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:asyncio:Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    asyncio:base_events.py:749 Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+_ TestIntegrationAndEntities.test_setup_coordinator_config_entry_and_device_hierarchy _
+
+self = <tests.test_integration_and_entities.TestIntegrationAndEntities testMethod=test_setup_coordinator_config_entry_and_device_hierarchy>
+
+    async def test_setup_coordinator_config_entry_and_device_hierarchy(self) -> None:
+>       ok = await daze_init.async_setup_entry(self.hass, self.entry)  # type: ignore[arg-type]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_integration_and_entities.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+custom_components/daze_home/__init__.py:75: in async_setup_entry
+    await coordinator.async_config_entry_first_refresh()
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/update_coordinator.py:317: in async_config_entry_first_refresh
+    await self._async_config_entry_first_refresh()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <custom_components.daze_home.coordinator.DazeCoordinator object at 0x7f73ccd1d940>
+
+    async def _async_config_entry_first_refresh(self) -> None:
+        """Refresh data for the first time when a config entry is setup.
+    
+        Will automatically raise ConfigEntryNotReady if the refresh
+        fails. Additionally logging is handled by config entry setup
+        to ensure that multiple retries do not cause log spam.
+        """
+        if self.config_entry is None:
+            raise ConfigEntryError(
+                "Detected code that uses `async_config_entry_first_refresh`,"
+                " which is only supported for coordinators with a config entry"
+            )
+        if (
+            self.config_entry.state
+            is not config_entries.ConfigEntryState.SETUP_IN_PROGRESS
+        ):
+>           raise ConfigEntryError(
+                f"`async_config_entry_first_refresh` called when config entry state is {self.config_entry.state}, "
+                f"but should only be called in state {config_entries.ConfigEntryState.SETUP_IN_PROGRESS}"
+            )
+E           homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/update_coordinator.py:335: ConfigEntryError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+----------------------------- Captured stderr call -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:asyncio:Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    asyncio:base_events.py:749 Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+___ TestIntegrationAndEntities.test_switch_unknown_state_and_0630_automation ___
+
+self = <tests.test_integration_and_entities.TestIntegrationAndEntities testMethod=test_switch_unknown_state_and_0630_automation>
+
+    async def test_switch_unknown_state_and_0630_automation(self) -> None:
+>       await daze_init.async_setup_entry(self.hass, self.entry)  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_integration_and_entities.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+custom_components/daze_home/__init__.py:75: in async_setup_entry
+    await coordinator.async_config_entry_first_refresh()
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/update_coordinator.py:317: in async_config_entry_first_refresh
+    await self._async_config_entry_first_refresh()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <custom_components.daze_home.coordinator.DazeCoordinator object at 0x7f73ccc4df30>
+
+    async def _async_config_entry_first_refresh(self) -> None:
+        """Refresh data for the first time when a config entry is setup.
+    
+        Will automatically raise ConfigEntryNotReady if the refresh
+        fails. Additionally logging is handled by config entry setup
+        to ensure that multiple retries do not cause log spam.
+        """
+        if self.config_entry is None:
+            raise ConfigEntryError(
+                "Detected code that uses `async_config_entry_first_refresh`,"
+                " which is only supported for coordinators with a config entry"
+            )
+        if (
+            self.config_entry.state
+            is not config_entries.ConfigEntryState.SETUP_IN_PROGRESS
+        ):
+>           raise ConfigEntryError(
+                f"`async_config_entry_first_refresh` called when config entry state is {self.config_entry.state}, "
+                f"but should only be called in state {config_entries.ConfigEntryState.SETUP_IN_PROGRESS}"
+            )
+E           homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/update_coordinator.py:335: ConfigEntryError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+----------------------------- Captured stderr call -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:asyncio:Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    asyncio:base_events.py:749 Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+__ TestIntegrationAndEntities.test_tariff_sensor_name_avoids_tarif_repetition __
+
+self = <tests.test_integration_and_entities.TestIntegrationAndEntities testMethod=test_tariff_sensor_name_avoids_tarif_repetition>
+
+    def test_tariff_sensor_name_avoids_tarif_repetition(self) -> None:
+        class _DummyCoord:
+            def __init__(self, h: FakeHass) -> None:
+                self.hass = h
+                self.data = None
+                self.last_update_success = True
+    
+            def async_add_listener(self, listener: object, context: object = None) -> object:
+                return lambda: None
+    
+        # Appareil nommé « Tarif » -> supprime le suffixe répété (« Tarif »)
+        hass_tarif = FakeHass()
+        dev_reg = dr.async_get(hass_tarif)
+        dev_reg.async_get_or_create(
+            config_entry_id="entry_1",
+            identifiers={(DOMAIN, "net-tarif")},
+            name="Tarif",
+        )
+        net_tarif = DazeNetwork.from_dict({"uid": "net-tarif", "name": "Tarif"})
+        sensor_tarif = DazeNetworkTariffSensor(
+            _DummyCoord(hass_tarif), self.entry, "net-tarif", net_tarif  # type: ignore[arg-type]
+        )
+>       self.assertIsNone(sensor_tarif.translation_key)
+E       AssertionError: 'tariff' is not None
+
+tests/test_integration_and_entities.py:220: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+----------------------------- Captured stderr call -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:asyncio:Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    asyncio:base_events.py:749 Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+_ TestIntegrationAndEntities.test_token_refresh_does_not_trigger_options_listener _
+
+self = <tests.test_integration_and_entities.TestIntegrationAndEntities testMethod=test_token_refresh_does_not_trigger_options_listener>
+
+    async def test_token_refresh_does_not_trigger_options_listener(self) -> None:
+>       await daze_init.async_setup_entry(self.hass, self.entry)  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_integration_and_entities.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+custom_components/daze_home/__init__.py:75: in async_setup_entry
+    await coordinator.async_config_entry_first_refresh()
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/update_coordinator.py:317: in async_config_entry_first_refresh
+    await self._async_config_entry_first_refresh()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <custom_components.daze_home.coordinator.DazeCoordinator object at 0x7f73ccd1f5c0>
+
+    async def _async_config_entry_first_refresh(self) -> None:
+        """Refresh data for the first time when a config entry is setup.
+    
+        Will automatically raise ConfigEntryNotReady if the refresh
+        fails. Additionally logging is handled by config entry setup
+        to ensure that multiple retries do not cause log spam.
+        """
+        if self.config_entry is None:
+            raise ConfigEntryError(
+                "Detected code that uses `async_config_entry_first_refresh`,"
+                " which is only supported for coordinators with a config entry"
+            )
+        if (
+            self.config_entry.state
+            is not config_entries.ConfigEntryState.SETUP_IN_PROGRESS
+        ):
+>           raise ConfigEntryError(
+                f"`async_config_entry_first_refresh` called when config entry state is {self.config_entry.state}, "
+                f"but should only be called in state {config_entries.ConfigEntryState.SETUP_IN_PROGRESS}"
+            )
+E           homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/update_coordinator.py:335: ConfigEntryError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+----------------------------- Captured stderr call -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:asyncio:Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    asyncio:base_events.py:749 Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+___ TestTariffAndPanel.test_tariff_sensor_reschedules_when_hc_entity_changes ___
+
+self = <tests.test_tariff_and_panel.TestTariffAndPanel testMethod=test_tariff_sensor_reschedules_when_hc_entity_changes>
+
+    async def test_tariff_sensor_reschedules_when_hc_entity_changes(self) -> None:
+        hass = FakeHass()
+        hass.states.async_set("input_datetime.hc_start", "22:30:00")
+        hass.states.async_set("input_datetime.hc_end", "06:30:00")
+    
+        entry = FakeConfigEntry(
+            options={
+                OPTION_TARIFF_MODE: TARIFF_MODE_TOU,
+                OPTION_TARIFF_HC_START: "22:00:00",
+                OPTION_TARIFF_HC_END: "06:00:00",
+                OPTION_TARIFF_HC_START_ENTITY: "input_datetime.hc_start",
+                OPTION_TARIFF_HC_END_ENTITY: "input_datetime.hc_end",
+                OPTION_TARIFF_HP_PRICE: 0.27,
+                OPTION_TARIFF_HC_PRICE: 0.20,
+            }
+        )
+    
+        class _DummyCoordinator:
+            def __init__(self, h: FakeHass) -> None:
+                self.hass = h
+                self.data = None
+                self.last_update_success = True
+    
+            def async_add_listener(self, listener: object, context: object = None) -> object:
+                return lambda: None
+    
+        network = DazeNetwork.from_dict(
+            {
+                "uid": "net-1",
+                "name": "Home",
+                "priceEnergy": 0.25,
+                "energyCost": 0.0,
+                "isPhotovoltaic": False,
+                "currency": {"code": "EUR", "symbol": "€"},
+            }
+        )
+        sensor = DazeNetworkTariffSensor(
+            _DummyCoordinator(hass), entry, "net-1", network  # type: ignore[arg-type]
+        )
+        await sensor.async_added_to_hass()
+    
+        initial_hours = {(kw["hour"], kw["minute"]) for kw, _ in hass._time_trackers}
+>       self.assertEqual(initial_hours, {(22, 30), (6, 30)})
+E       AssertionError: Items in the second set but not the first:
+E       (22, 30)
+E       (6, 30)
+
+tests/test_tariff_and_panel.py:345: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+----------------------------- Captured stderr call -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:asyncio:Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    asyncio:base_events.py:749 Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+_ TestTariffAndPanel.test_tempo_color_persisted_across_restart_and_restore_entity _
+
+self = <tests.test_tariff_and_panel.TestTariffAndPanel testMethod=test_tempo_color_persisted_across_restart_and_restore_entity>
+
+    async def test_tempo_color_persisted_across_restart_and_restore_entity(self) -> None:
+        storage_backing: dict[str, object] = {}
+        opts = {
+            OPTION_TARIFF_MODE: TARIFF_MODE_TEMPO,
+            OPTION_TARIFF_TEMPO_COLOR_ENTITY: "sensor.rte_tempo",
+            OPTION_TARIFF_TEMPO_DEFAULT_COLOR: "blue",
+            OPTION_TARIFF_HC_START: "22:00:00",
+            OPTION_TARIFF_HC_END: "06:00:00",
+            OPTION_TARIFF_TEMPO_BLUE_HC: 0.13,
+            OPTION_TARIFF_TEMPO_RED_HC: 0.16,
+        }
+    
+        # Session 1 avant redémarrage : journée Tempo 25/12 = Rouge mémorisée puis sauvegardée
+        hass1 = FakeHass(storage_backing=storage_backing)
+        await async_load_tempo_cache(hass1)
+        hass1.states.async_set("sensor.rte_tempo", "Rouge")
+        resolve_tariff(
+            hass1, opts, None, at_dt=datetime(2026, 12, 25, 18, 0, tzinfo=UTC)
+        )
+        await async_save_tempo_cache(hass1)
+    
+        # Session 2 après redémarrage à 02:30 le 26/12 alors que l'entité source indique déjà Bleu
+        hass2 = FakeHass(storage_backing=storage_backing)
+        await async_load_tempo_cache(hass2)
+        hass2.states.async_set(
+            "sensor.rte_tempo",
+            "Bleu",
+            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=UTC),
+        )
+        res_after_restart = resolve_tariff(
+            hass2, opts, None, at_dt=datetime(2026, 12, 26, 2, 30, tzinfo=UTC)
+        )
+        self.assertEqual(res_after_restart.tempo_color, "red")
+        self.assertEqual(res_after_restart.price, 0.16)
+    
+        # Filet RestoreEntity sans Store préalable : restaure la couleur depuis l'état précédent
+        hass3 = FakeHass()
+        entry3 = FakeConfigEntry(options=opts)
+    
+        class _DummyCoord:
+            def __init__(self, h: FakeHass) -> None:
+                self.hass = h
+                self.data = None
+                self.last_update_success = True
+    
+            def async_add_listener(self, listener: object, context: object = None) -> object:
+                return lambda: None
+    
+        net3 = DazeNetwork.from_dict({"uid": "net-3", "name": "Maison"})
+        sensor3 = DazeNetworkTariffSensor(
+            _DummyCoord(hass3), entry3, "net-3", net3  # type: ignore[arg-type]
+        )
+        last_state = FakeState(
+            "sensor.maison_tarif",
+            "0.16",
+            attributes={"tempo_color": "red"},
+            last_changed=datetime(2026, 12, 25, 23, 30, tzinfo=UTC),
+        )
+        sensor3._last_state = last_state
+        with patch.object(
+            sensor3, "async_get_last_state", new=AsyncMock(return_value=last_state)
+        ):
+            await sensor3.async_added_to_hass()
+        hass3.states.async_set(
+            "sensor.rte_tempo",
+            "Bleu",
+            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=UTC),
+        )
+        res_restored = resolve_tariff(
+            hass3, opts, None, at_dt=datetime(2026, 12, 26, 3, 0, tzinfo=UTC)
+        )
+>       self.assertEqual(res_restored.tempo_color, "red")
+E       AssertionError: 'blue' != 'red'
+E       - blue
+E       + red
+
+tests/test_tariff_and_panel.py:201: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+----------------------------- Captured stderr call -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:asyncio:Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    asyncio:base_events.py:749 Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+=========================== short test summary info ============================
+FAILED tests/test_ha_integration_real.py::test_real_setup_devices_disabled_remote_and_dynamic_charger - assert False
+FAILED tests/test_ha_integration_real.py::test_real_switch_standby_off_vs_unknown - assert False
+FAILED tests/test_ha_integration_real.py::test_real_tariff_name_dedup - assert False
+FAILED tests/test_ha_integration_real.py::test_real_websocket_permissions_enforced - assert False
+FAILED tests/test_ha_integration_real.py::test_real_options_flow_and_tempo_store_restart - assert False
+FAILED tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_dynamic_new_charger_added_without_reload - homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+FAILED tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_setup_coordinator_config_entry_and_device_hierarchy - homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+FAILED tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_switch_unknown_state_and_0630_automation - homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+FAILED tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_tariff_sensor_name_avoids_tarif_repetition - AssertionError: 'tariff' is not None
+FAILED tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_token_refresh_does_not_trigger_options_listener - homeassistant.exceptions.ConfigEntryError: `async_config_entry_first_refresh` called when config entry state is None, but should only be called in state ConfigEntryState.SETUP_IN_PROGRESS
+FAILED tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tariff_sensor_reschedules_when_hc_entity_changes - AssertionError: Items in the second set but not the first:
+(22, 30)
+(6, 30)
+FAILED tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tempo_color_persisted_across_restart_and_restore_entity - AssertionError: 'blue' != 'red'
+- blue
++ red
+======================== 12 failed, 14 passed in 0.86s =========================
+Error: Process completed with exit code 1.

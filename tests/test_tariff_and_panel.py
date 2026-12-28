@@ -179,6 +179,7 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         sensor3 = DazeNetworkTariffSensor(
             _DummyCoord(hass3), entry3, "net-3", net3  # type: ignore[arg-type]
         )
+        sensor3.hass = hass3
         last_state = FakeState(
             "sensor.maison_tarif",
             "0.16",
@@ -339,6 +340,7 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         sensor = DazeNetworkTariffSensor(
             _DummyCoordinator(hass), entry, "net-1", network  # type: ignore[arg-type]
         )
+        sensor.hass = hass
         await sensor.async_added_to_hass()
 
         initial_hours = {(kw["hour"], kw["minute"]) for kw, _ in hass._time_trackers}

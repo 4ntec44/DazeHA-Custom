@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass, field
 
 from homeassistant.config_entries import ConfigEntry
@@ -13,6 +14,16 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
 from .coordinator import DazeCoordinator
 from .models import DazeAccountData, DazeEvse, DazeNetwork, DazeNetworkData, DazeSocket
+
+
+def _supports_via_device_id(dev_reg: dr.DeviceRegistry | None = None) -> bool:
+    """Indique si le registre d'appareils accepte via_device_id."""
+    target = (
+        dev_reg.async_get_or_create
+        if dev_reg is not None
+        else dr.DeviceRegistry.async_get_or_create
+    )
+    return "via_device_id" in inspect.signature(target).parameters
 
 
 @dataclass(slots=True)
@@ -39,7 +50,7 @@ def evse_device_info(
     *,
     via_device_id: str | None = None,
 ) -> DeviceInfo:
-    return DeviceInfo(
+    info = DeviceInfo(
         identifiers={(DOMAIN, evse.serial_number)},
         name=evse.evse_name or evse.serial_number,
         manufacturer="Daze",
@@ -47,8 +58,13 @@ def evse_device_info(
         sw_version=evse.software_version,
         hw_version=evse.firmware_version,
         serial_number=evse.serial_number,
-        via_device_id=via_device_id,
     )
+    if _supports_via_device_id():
+        if via_device_id is not None:
+            info["via_device_id"] = via_device_id
+    else:
+        info["via_device"] = (DOMAIN, network.uid)
+    return info
 
 
 def socket_device_info(
@@ -57,13 +73,18 @@ def socket_device_info(
     *,
     via_device_id: str | None = None,
 ) -> DeviceInfo:
-    return DeviceInfo(
+    info = DeviceInfo(
         identifiers={(DOMAIN, socket.id)},
         name=f"{evse.evse_name or evse.serial_number} - {socket.serial_number}",
         manufacturer="Daze",
         model="Prise",
-        via_device_id=via_device_id,
     )
+    if _supports_via_device_id():
+        if via_device_id is not None:
+            info["via_device_id"] = via_device_id
+    else:
+        info["via_device"] = (DOMAIN, evse.serial_number)
+    return info
 
 
 @callback
@@ -74,6 +95,7 @@ def sync_ensure_devices(
 ) -> DazeDeviceIds:
     """Crée d'abord les appareils parents puis lie les enfants via via_device_id."""
     dev_reg = dr.async_get(hass)
+    use_via_id = _supports_via_device_id(dev_reg)
     ids = DazeDeviceIds()
 
     for network_uid, network_data in data.networks.items():
@@ -88,6 +110,11 @@ def sync_ensure_devices(
         ids.network_ids[network_uid] = net_dev.id
 
         for evse in network_data.evses:
+            evse_via: dict[str, object] = (
+                {"via_device_id": net_dev.id}
+                if use_via_id
+                else {"via_device": (DOMAIN, network.uid)}
+            )
             evse_dev = dev_reg.async_get_or_create(
                 config_entry_id=entry.entry_id,
                 identifiers={(DOMAIN, evse.serial_number)},
@@ -97,18 +124,23 @@ def sync_ensure_devices(
                 sw_version=evse.software_version,
                 hw_version=evse.firmware_version,
                 serial_number=evse.serial_number,
-                via_device_id=net_dev.id,
+                **evse_via,  # type: ignore[arg-type]
             )
             ids.evse_ids[evse.serial_number] = evse_dev.id
 
             for socket in evse.sockets:
+                socket_via: dict[str, object] = (
+                    {"via_device_id": evse_dev.id}
+                    if use_via_id
+                    else {"via_device": (DOMAIN, evse.serial_number)}
+                )
                 socket_dev = dev_reg.async_get_or_create(
                     config_entry_id=entry.entry_id,
                     identifiers={(DOMAIN, socket.id)},
                     name=f"{evse.evse_name or evse.serial_number} - {socket.serial_number}",
                     manufacturer="Daze",
                     model="Prise",
-                    via_device_id=evse_dev.id,
+                    **socket_via,  # type: ignore[arg-type]
                 )
                 ids.socket_ids[socket.id] = socket_dev.id
 

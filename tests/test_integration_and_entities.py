@@ -58,6 +58,12 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
             unique_id=self.backend.identity_id,
         )
         self.hass.config_entries.add(self.entry)
+        import contextlib
+
+        with contextlib.suppress(ImportError):
+            from homeassistant.config_entries import ConfigEntryState
+
+            self.entry.state = ConfigEntryState.SETUP_IN_PROGRESS
 
     async def asyncTearDown(self) -> None:
         runtime = getattr(self.entry, "runtime_data", None)
@@ -217,6 +223,7 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
         sensor_tarif = DazeNetworkTariffSensor(
             _DummyCoord(hass_tarif), self.entry, "net-tarif", net_tarif  # type: ignore[arg-type]
         )
+        sensor_tarif.hass = hass_tarif
         self.assertIsNone(sensor_tarif.translation_key)
         self.assertIsNone(sensor_tarif.name)
 
@@ -231,6 +238,7 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
         sensor_home = DazeNetworkTariffSensor(
             _DummyCoord(hass_home), self.entry, "net-home", net_home  # type: ignore[arg-type]
         )
+        sensor_home.hass = hass_home
         self.assertEqual(sensor_home.translation_key, "tariff")
         self.assertIsNotNone(sensor_home.name)
 
