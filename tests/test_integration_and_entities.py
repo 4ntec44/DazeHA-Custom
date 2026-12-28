@@ -13,6 +13,7 @@ from tests.ha_compat import (
     FakeConfigEntry,
     FakeDazeBackend,
     FakeHass,
+    patch_fake_hass_env,
 )
 
 # isort: split
@@ -38,6 +39,8 @@ def _should_stop_at_0630(switch_state: str) -> bool:
 
 class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
+        self._env_cm = patch_fake_hass_env()
+        self._env_cm.__enter__()
         self.backend = FakeDazeBackend()
         self.session = FakeClientSession(self.backend)
         self.hass = FakeHass(self.session)
@@ -55,6 +58,12 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
             unique_id=self.backend.identity_id,
         )
         self.hass.config_entries.add(self.entry)
+
+    async def asyncTearDown(self) -> None:
+        runtime = getattr(self.entry, "runtime_data", None)
+        if runtime is not None and hasattr(runtime, "async_shutdown"):
+            await runtime.async_shutdown()
+        self._env_cm.__exit__(None, None, None)
 
     async def test_setup_coordinator_config_entry_and_device_hierarchy(self) -> None:
         ok = await daze_init.async_setup_entry(self.hass, self.entry)  # type: ignore[arg-type]
@@ -192,6 +201,9 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
                 self.hass = h
                 self.data = None
                 self.last_update_success = True
+
+            def async_add_listener(self, listener: object, context: object = None) -> object:
+                return lambda: None
 
         # Appareil nommé « Tarif » -> supprime le suffixe répété (« Tarif »)
         hass_tarif = FakeHass()

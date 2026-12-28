@@ -13,11 +13,13 @@ import json
 import sys
 import types
 from collections import defaultdict
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Generic, TypeVar
+from unittest.mock import AsyncMock, patch
 from urllib.parse import unquote
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -279,8 +281,21 @@ def _install_homeassistant_shim() -> None:
             cls.domain = domain
 
     class OptionsFlow:
-        config_entry: Any
         hass: Any = None
+        handler: Any = None
+        _config_entry: Any = None
+
+        @property
+        def config_entry(self) -> Any:
+            if self._config_entry is not None:
+                return self._config_entry
+            if self.hass is not None and self.handler is not None:
+                return self.hass.config_entries.async_get_entry(self.handler)
+            return None
+
+        @config_entry.setter
+        def config_entry(self, value: Any) -> None:
+            self._config_entry = value
 
         def async_show_form(
             self,
@@ -855,6 +870,15 @@ class FakeConfigEntries:
     def add(self, entry: FakeConfigEntry) -> None:
         self._entries[entry.entry_id] = entry
 
+    def async_get_entry(self, entry_id: str) -> FakeConfigEntry | None:
+        return self._entries.get(entry_id)
+
+    def async_get_known_entry(self, entry_id: str) -> FakeConfigEntry:
+        entry = self._entries.get(entry_id)
+        if entry is None:
+            raise ValueError(f"Unknown config entry: {entry_id}")
+        return entry
+
     def async_entries(self, domain: str | None = None) -> list[FakeConfigEntry]:
         if domain is None:
             return list(self._entries.values())
@@ -906,6 +930,7 @@ class FakeConfigEntry:
         *,
         entry_id: str = "entry_1",
         domain: str = "daze_home",
+        title: str = "Daze Test",
         data: dict[str, Any] | None = None,
         options: dict[str, Any] | None = None,
         unique_id: str = "id_user_1",
@@ -913,10 +938,12 @@ class FakeConfigEntry:
     ) -> None:
         self.entry_id = entry_id
         self.domain = domain
+        self.title = title
         self.data = dict(data or {})
         self.options = dict(options or {})
         self.unique_id = unique_id
         self.version = version
+        self.state: Any = None
         self.runtime_data: Any = None
         self._update_listeners: list[Any] = []
         self._unload_callbacks: list[Any] = []
@@ -966,6 +993,240 @@ class FakeHttp:
         self.static_paths.extend(paths)
 
 
+class FakeBus:
+    def __init__(self) -> None:
+        self._listeners: dict[str, list[Any]] = defaultdict(list)
+
+    def async_listen(self, event_type: str, listener: Any) -> Any:
+        self._listeners[event_type].append(listener)
+
+        def _unsub() -> None:
+            if listener in self._listeners[event_type]:
+                self._listeners[event_type].remove(listener)
+
+        return _unsub
+
+    def async_listen_once(self, event_type: str, listener: Any) -> Any:
+        return self.async_listen(event_type, listener)
+
+    def async_fire(self, event_type: str, event_data: Any = None) -> None:
+        for listener in list(self._listeners.get(event_type, ())):
+            listener(event_data)
+
+
+@dataclass
+class FakeDeviceEntry:
+    id: str
+    identifiers: set[tuple[str, str]]
+    name: str | None = None
+    name_by_user: str | None = None
+    model: str | None = None
+    sw_version: str | None = None
+    hw_version: str | None = None
+    serial_number: str | None = None
+    via_device_id: str | None = None
+    config_entries: set[str] = field(default_factory=set)
+
+
+class FakeDeviceRegistry:
+    def __init__(self) -> None:
+        self.devices: dict[str, FakeDeviceEntry] = {}
+        self._by_ident: dict[tuple[str, str], str] = {}
+        self._seq = 0
+        self.creation_order: list[tuple[str, tuple[str, str], str | None]] = []
+
+    def async_get(self, device_id: str) -> FakeDeviceEntry | None:
+        return self.devices.get(device_id)
+
+    def async_get_device(
+        self, identifiers: set[tuple[str, str]] | None = None
+    ) -> FakeDeviceEntry | None:
+        for ident in identifiers or ():
+            if ident in self._by_ident:
+                return self.devices[self._by_ident[ident]]
+        return None
+
+    def async_get_or_create(
+        self,
+        *,
+        config_entry_id: str,
+        identifiers: set[tuple[str, str]],
+        name: str | None = None,
+        manufacturer: str | None = None,
+        model: str | None = None,
+        sw_version: str | None = None,
+        hw_version: str | None = None,
+        serial_number: str | None = None,
+        via_device_id: str | None = None,
+        via_device: tuple[str, str] | None = None,
+    ) -> FakeDeviceEntry:
+        if via_device is not None:
+            raise AssertionError("Legacy via_device tuple must not be used; use via_device_id")
+        if via_device_id is not None and via_device_id not in self.devices:
+            raise AssertionError(
+                f"Parent device {via_device_id} must be created before child {identifiers}"
+            )
+        existing = self.async_get_device(identifiers=identifiers)
+        if existing is not None:
+            existing.config_entries.add(config_entry_id)
+            if via_device_id is not None:
+                existing.via_device_id = via_device_id
+            return existing
+        self._seq += 1
+        dev_id = f"dev_{self._seq}"
+        first_ident = next(iter(identifiers))
+        entry = FakeDeviceEntry(
+            id=dev_id,
+            identifiers=set(identifiers),
+            name=name,
+            model=model,
+            sw_version=sw_version,
+            hw_version=hw_version,
+            serial_number=serial_number,
+            via_device_id=via_device_id,
+            config_entries={config_entry_id},
+        )
+        self.devices[dev_id] = entry
+        for ident in identifiers:
+            self._by_ident[ident] = dev_id
+        self.creation_order.append((dev_id, first_ident, via_device_id))
+        return entry
+
+
+@dataclass
+class FakeRegistryEntry:
+    entity_id: str
+    unique_id: str
+    platform: str
+    device_id: str | None = None
+    config_entry_id: str | None = None
+
+
+class FakeEntityRegistry:
+    def __init__(self) -> None:
+        self.entities: dict[str, FakeRegistryEntry] = {}
+
+    def register(self, entry: FakeRegistryEntry) -> None:
+        self.entities[entry.entity_id] = entry
+
+
+class FakeStore:
+    def __init__(self, hass: Any, version: int, key: str) -> None:
+        self.hass = hass
+        self.version = version
+        self.key = key
+        self.delay_save_calls = 0
+
+    def _backing(self) -> dict[str, Any]:
+        if not hasattr(self.hass, "_storage_backing") or self.hass._storage_backing is None:
+            self.hass._storage_backing = {}
+        return self.hass._storage_backing
+
+    async def async_load(self) -> Any:
+        return copy.deepcopy(self._backing().get(self.key))
+
+    async def async_save(self, data: Any) -> None:
+        self._backing()[self.key] = copy.deepcopy(data)
+
+    def async_delay_save(self, data_func: Any, delay: float = 0) -> None:
+        self.delay_save_calls += 1
+        self._backing()[self.key] = copy.deepcopy(data_func())
+
+
+def _fake_dr_async_get(hass: Any) -> FakeDeviceRegistry:
+    if not hasattr(hass, "_device_registry"):
+        hass._device_registry = FakeDeviceRegistry()
+    return hass._device_registry
+
+
+def _fake_er_async_get(hass: Any) -> FakeEntityRegistry:
+    if not hasattr(hass, "_entity_registry"):
+        hass._entity_registry = FakeEntityRegistry()
+    return hass._entity_registry
+
+
+def _fake_track_time_change(hass: Any, action: Any, **kwargs: Any) -> Any:
+    rec = (kwargs, action)
+    lst = getattr(hass, "_time_trackers", None)
+    if isinstance(lst, list):
+        lst.append(rec)
+
+    def _unsub() -> None:
+        if isinstance(lst, list) and rec in lst:
+            lst.remove(rec)
+
+    return _unsub
+
+
+def _fake_track_state_change_event(hass: Any, entity_ids: Any, action: Any) -> Any:
+    ids = {entity_ids} if isinstance(entity_ids, str) else set(entity_ids)
+    rec = (ids, action)
+    lst = getattr(hass, "_state_trackers", None)
+    if isinstance(lst, list):
+        lst.append(rec)
+
+    def _unsub() -> None:
+        if isinstance(lst, list) and rec in lst:
+            lst.remove(rec)
+
+    return _unsub
+
+
+def _fake_is_real_ha() -> bool:
+    ha_mod = sys.modules.get("homeassistant")
+    return ha_mod is not None and bool(getattr(ha_mod, "__file__", None))
+
+
+@contextmanager
+def patch_fake_hass_env() -> Any:
+    """Aligne les helpers HA et le fuseau UTC pour les tests unitaires basés sur FakeHass."""
+    with ExitStack() as stack:
+        if _fake_is_real_ha():
+            from homeassistant.helpers import device_registry as dr
+            from homeassistant.helpers import entity_registry as er
+            from homeassistant.util import dt as dt_util
+
+            stack.enter_context(patch.object(dt_util, "DEFAULT_TIME_ZONE", UTC))
+            stack.enter_context(patch.object(dr, "async_get", _fake_dr_async_get))
+            stack.enter_context(patch.object(er, "async_get", _fake_er_async_get))
+            stack.enter_context(patch.object(er, "RegistryEntry", FakeRegistryEntry))
+            stack.enter_context(patch("custom_components.daze_home.tariff.Store", FakeStore))
+            stack.enter_context(
+                patch(
+                    "custom_components.daze_home.async_get_clientsession",
+                    lambda h: h._clientsession,
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "custom_components.daze_home.sensor.async_track_time_change",
+                    _fake_track_time_change,
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "custom_components.daze_home.sensor.async_track_state_change_event",
+                    _fake_track_state_change_event,
+                )
+            )
+            stack.enter_context(
+                patch(
+                    "custom_components.daze_home.panel.async_register_panel",
+                    new_callable=AsyncMock,
+                )
+            )
+            stack.enter_context(
+                patch("custom_components.daze_home.panel.frontend.add_extra_js_url")
+            )
+            stack.enter_context(
+                patch("custom_components.daze_home.panel.frontend.async_remove_panel")
+            )
+            stack.enter_context(
+                patch("custom_components.daze_home.panel.websocket_api.async_register_command")
+            )
+        yield
+
+
 class FakeHass:
     def __init__(
         self,
@@ -978,12 +1239,34 @@ class FakeHass:
         self.data: dict[str, Any] = {}
         self._time_trackers: list[tuple[dict[str, Any], Any]] = []
         self._state_trackers: list[tuple[set[str], Any]] = []
+        self.bus = FakeBus()
         self.states = FakeStates(self)
         self.services = FakeServices()
         self.http = FakeHttp()
-        self.config = types.SimpleNamespace(components=set())
+        self.is_running = True
+        self.is_stopping = False
+        self.config = types.SimpleNamespace(
+            components=set(),
+            config_dir=str(ROOT_DIR),
+            path=lambda *parts: str(ROOT_DIR.joinpath(*parts)),
+        )
         self.config_entries = FakeConfigEntries(self)
         self.added_entities: dict[str, list[Any]] = {}
+
+    @property
+    def loop(self) -> asyncio.AbstractEventLoop:
+        try:
+            return asyncio.get_running_loop()
+        except RuntimeError:
+            return asyncio.get_event_loop_policy().get_event_loop()
+
+    def verify_event_loop_thread(self, _what: str) -> None:
+        return None
+
+    def async_create_task(
+        self, target: Any, name: str | None = None, eager_start: bool = False
+    ) -> asyncio.Task[Any]:
+        return self.loop.create_task(target, name=name)
 
 
 class FakePermissions:

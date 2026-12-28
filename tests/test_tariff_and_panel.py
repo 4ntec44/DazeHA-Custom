@@ -6,6 +6,7 @@ import json
 import unittest
 from datetime import UTC, datetime, time
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 from tests.ha_compat import (
     FakeConfigEntry,
@@ -13,6 +14,7 @@ from tests.ha_compat import (
     FakeHass,
     FakeState,
     FakeUser,
+    patch_fake_hass_env,
 )
 
 # isort: split
@@ -69,6 +71,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        self._env_cm = patch_fake_hass_env()
+        self._env_cm.__enter__()
+
+    def tearDown(self) -> None:
+        self._env_cm.__exit__(None, None, None)
+
     def test_tempo_day_runs_from_0600_to_0600(self) -> None:
         hass = FakeHass()
         opts = {
@@ -163,17 +172,24 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
                 self.data = None
                 self.last_update_success = True
 
+            def async_add_listener(self, listener: object, context: object = None) -> object:
+                return lambda: None
+
         net3 = DazeNetwork.from_dict({"uid": "net-3", "name": "Maison"})
         sensor3 = DazeNetworkTariffSensor(
             _DummyCoord(hass3), entry3, "net-3", net3  # type: ignore[arg-type]
         )
-        sensor3._last_state = FakeState(
+        last_state = FakeState(
             "sensor.maison_tarif",
             "0.16",
             attributes={"tempo_color": "red"},
             last_changed=datetime(2026, 12, 25, 23, 30, tzinfo=UTC),
         )
-        await sensor3.async_added_to_hass()
+        sensor3._last_state = last_state
+        with patch.object(
+            sensor3, "async_get_last_state", new=AsyncMock(return_value=last_state)
+        ):
+            await sensor3.async_added_to_hass()
         hass3.states.async_set(
             "sensor.rte_tempo",
             "Bleu",
@@ -307,6 +323,9 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
                 self.data = None
                 self.last_update_success = True
 
+            def async_add_listener(self, listener: object, context: object = None) -> object:
+                return lambda: None
+
         network = DazeNetwork.from_dict(
             {
                 "uid": "net-1",
@@ -348,9 +367,10 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
                 OPTION_TARIFF_HC2_END_ENTITY: "sensor.old_hc2_end",
             }
         )
+        hass.config_entries.add(entry)
         flow = DazeOptionsFlow()
         flow.hass = hass
-        flow.config_entry = entry
+        flow.handler = entry.entry_id
 
         step2 = await flow.async_step_init(
             {
@@ -581,9 +601,11 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+        action_fn = getattr(websocket_action, "__wrapped__", websocket_action)
+
         # Utilisateur connecté sans droit de contrôle sur l'entité -> ERR_UNAUTHORIZED
         unauth_conn = FakeConnection(FakeUser(user_id="guest", is_admin=False))
-        await websocket_action(
+        await action_fn(
             hass, unauth_conn, {"id": 1, "action": "start"}  # type: ignore[arg-type]
         )
         self.assertEqual(len(unauth_conn.errors), 1)
@@ -599,7 +621,7 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
             )
         )
         msg = {"id": 2, "action": "start"}
-        await websocket_action(hass, auth_conn, msg)  # type: ignore[arg-type]
+        await action_fn(hass, auth_conn, msg)  # type: ignore[arg-type]
         self.assertEqual(auth_conn.errors, [])
         self.assertEqual(auth_conn.results, [(2, {"success": True, "charger_id": dev.id})])
         self.assertEqual(len(hass.services.calls), 1)
