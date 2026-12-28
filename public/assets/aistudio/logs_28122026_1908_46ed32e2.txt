@@ -1,0 +1,578 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/DazeHA-Custom/DazeHA-Custom
+configfile: pyproject.toml
+plugins: anyio-4.16.0, respx-0.22.0, github-actions-annotate-failures-0.3.0, xdist-3.8.0, cov-7.0.0, unordered-0.7.0, picked-0.5.1, aiohttp-1.1.0, syrupy-5.0.0, asyncio-1.3.0, requests-mock-1.12.1, homeassistant-custom-component-0.13.316, pytest_freezer-0.4.9, sugar-1.0.0, socket-0.7.0, timeout-2.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 26 items
+
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_404_returns_none_on_get_and_raises_on_post PASSED [  3%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_concurrent_401_triggers_single_refresh PASSED [  7%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_get_retries_on_timeout_but_post_never_retries PASSED [ 11%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_simulated_full_flow_and_command PASSED [ 15%]
+tests/test_ha_integration_real.py::test_real_setup_devices_disabled_remote_and_dynamic_charger PASSED [ 19%]
+tests/test_ha_integration_real.py::test_real_switch_standby_off_vs_unknown PASSED [ 23%]
+tests/test_ha_integration_real.py::test_real_tariff_name_dedup PASSED    [ 26%]
+Error: test_real_websocket_permissions_enforced
+
+TypeError: Object of type MockUser is not JSON serializable
+tests/test_ha_integration_real.py::test_real_websocket_permissions_enforced FAILED [ 30%]
+tests/test_ha_integration_real.py::test_real_options_flow_and_tempo_store_restart PASSED [ 34%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_dynamic_new_charger_added_without_reload PASSED [ 38%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_hacs_manifest_and_clean_imports PASSED [ 42%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_session_energy_total_increasing_and_no_last_reset PASSED [ 46%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_setup_coordinator_config_entry_and_device_hierarchy PASSED [ 50%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_switch_unknown_state_and_0630_automation PASSED [ 53%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_tariff_sensor_name_avoids_tarif_repetition PASSED [ 57%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_token_refresh_does_not_trigger_options_listener PASSED [ 61%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_hc_entity_times_tou_and_tempo_with_plage2_and_fallback PASSED [ 65%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_lovelace_card_escapes_charger_name PASSED [ 69%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_options_flow_hc_entities_validation_and_clearing PASSED [ 73%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_past_session_cost_not_recalculated_after_tariff_options_change PASSED [ 76%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_session_cost_calculated_per_timeslot PASSED [ 80%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tariff_sensor_reschedules_when_hc_entity_changes PASSED [ 84%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tempo_color_persisted_across_restart_and_restore_entity PASSED [ 88%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tempo_day_runs_from_0600_to_0600 PASSED [ 92%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_translations_parity_for_tariff_steps PASSED [ 96%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_websocket_action_enforces_permissions_and_passes_context PASSED [100%]
+
+=================================== FAILURES ===================================
+___________________ test_real_websocket_permissions_enforced ___________________
+
+hass = <HomeAssistant RUNNING>
+fake_daze_backend = <tests.ha_compat.FakeDazeBackend object at 0x7f09443f39b0>
+hass_ws_client = <function hass_ws_client.<locals>.create_client at 0x7f0944475e40>
+hass_admin_user = MockUser(name='Mock User', perm_lookup=None, id='50242a118e4a4cf995925319c1aa6dfd', is_owner=False, is_active=True, sy...tant', auth_provider_id=None, data={'username': 'admin'}, id='mock-credential-id', is_new=False), version='2026.2.3')})
+
+    async def test_real_websocket_permissions_enforced(
+        hass: HomeAssistant,
+        fake_daze_backend,
+        hass_ws_client,
+        hass_admin_user: MockUser,
+    ) -> None:
+        entry = _make_entry(fake_daze_backend)
+        entry.add_to_hass(hass)
+    
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    
+        limited_user = MockUser(groups=[]).add_to_hass(hass)
+>       unauth_client = await hass_ws_client(hass, limited_user)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ha_integration_real.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/pytest_homeassistant_custom_component/plugins.py:880: in create_client
+    await websocket.send_json({"type": TYPE_AUTH, "access_token": access_token})
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/aiohttp/client_ws.py:261: in send_json
+    await self.send_str(dumps(data), compress=compress)
+                        ^^^^^^^^^^^
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x7f094db23a10>
+o = MockUser(name='Mock User', perm_lookup=None, id='0707398c6f294d9ba1e03cfdad7ad176', is_owner=False, is_active=True, system_generated=False, local_only=False, groups=[], credentials=[], refresh_tokens={})
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type MockUser is not JSON serializable
+
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py:182: TypeError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+INFO:homeassistant.loader:Loaded daze_home from custom_components.daze_home
+WARNING:homeassistant.loader:We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO:homeassistant.loader:Loaded http from homeassistant.components.http
+DEBUG:homeassistant.loader:Component http import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up http
+WARNING:aiohttp_fast_zlib:zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG:homeassistant.components.network.network:Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG:homeassistant.core:Bus:Handling <Event user_added[L]: user_id=109eb5980290476bb2597cad9e32c229>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': '109eb5980290476bb2597cad9e32c229'}}
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=http>
+INFO:homeassistant.loader:Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG:homeassistant.loader:Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up websocket_api
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=websocket_api>
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+INFO     homeassistant.loader:loader.py:784 Loaded daze_home from custom_components.daze_home
+WARNING  homeassistant.loader:loader.py:700 We found a custom integration daze_home which has not been tested by Home Assistant. This component might cause stability problems, be sure to disable it if you experience issues with Home Assistant
+INFO     homeassistant.loader:loader.py:784 Loaded http from homeassistant.components.http
+DEBUG    homeassistant.loader:loader.py:1008 Component http import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up http
+WARNING  aiohttp_fast_zlib:__init__.py:55 zlib_ng and isal are not available, falling back to zlib, performance will be degraded.
+DEBUG    homeassistant.components.network.network:network.py:42 Adapters: [{'name': 'eth0', 'index': 0, 'enabled': True, 'auto': True, 'default': True, 'ipv4': [{'address': '10.10.10.10', 'network_prefix': 24}], 'ipv6': []}]
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event user_added[L]: user_id=109eb5980290476bb2597cad9e32c229>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to http.auth: {'version': 1, 'minor_version': 1, 'key': 'http.auth', 'data': {'content_user': '109eb5980290476bb2597cad9e32c229'}}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=http>
+INFO     homeassistant.loader:loader.py:784 Loaded websocket_api from homeassistant.components.websocket_api
+DEBUG    homeassistant.loader:loader.py:1008 Component websocket_api import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up websocket_api
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=websocket_api>
+----------------------------- Captured stderr call -----------------------------
+INFO:homeassistant.loader:Loaded panel_custom from homeassistant.components.panel_custom
+INFO:homeassistant.loader:Loaded frontend from homeassistant.components.frontend
+INFO:homeassistant.loader:Loaded onboarding from homeassistant.components.onboarding
+INFO:homeassistant.loader:Loaded config from homeassistant.components.config
+INFO:homeassistant.loader:Loaded auth from homeassistant.components.auth
+INFO:homeassistant.loader:Loaded diagnostics from homeassistant.components.diagnostics
+INFO:homeassistant.loader:Loaded device_automation from homeassistant.components.device_automation
+INFO:homeassistant.loader:Loaded search from homeassistant.components.search
+INFO:homeassistant.loader:Loaded repairs from homeassistant.components.repairs
+INFO:homeassistant.loader:Loaded api from homeassistant.components.api
+INFO:homeassistant.loader:Loaded system_log from homeassistant.components.system_log
+INFO:homeassistant.loader:Loaded file_upload from homeassistant.components.file_upload
+INFO:homeassistant.loader:Loaded lovelace from homeassistant.components.lovelace
+DEBUG:homeassistant.loader:Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up daze_home
+DEBUG:homeassistant.loader:Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG:custom_components.daze_home.coordinator:Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG:homeassistant.core:Bus:Handling <Event device_registry_updated[L]: action=create, device_id=e929c388162a627d81450e6e8afb0c84>
+DEBUG:homeassistant.core:Bus:Handling <Event device_registry_updated[L]: action=create, device_id=40176303994d55b49a3dda5ed1a369b5>
+DEBUG:homeassistant.core:Bus:Handling <Event device_registry_updated[L]: action=create, device_id=52aa43be9ce77fb36ac971b33616b1f1>
+DEBUG:homeassistant.loader:Importing platforms for daze_home executor=[] loop=[<EntityPlatforms.BINARY_SENSOR: 'binary_sensor'>, <EntityPlatforms.BUTTON: 'button'>, <EntityPlatforms.SENSOR: 'sensor'>, <EntityPlatforms.SWITCH: 'switch'>] took 0.00s
+INFO:homeassistant.loader:Loaded sensor from homeassistant.components.sensor
+DEBUG:homeassistant.loader:Component sensor import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up sensor
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=sensor>
+INFO:homeassistant.components.sensor:Setting up daze_home.sensor
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.maison_principale_energy_tariff
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.maison_principale_energy_tariff>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.maison_principale_energy_tariff, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.maison_principale_energy_tariff, old_state=None, new_state=<state sensor.maison_principale_energy_tariff=0.2516; currency_code=EUR, currency_symbol=€, energy_cost=18.4, tariff_mode=api, tariff_period=api, tempo_color=None, tariff_source=api, api_price_energy=0.2516, unit_of_measurement=EUR/kWh, friendly_name=Maison Principale Energy tariff @ 2026-12-28T10:19:28.326374-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_wi_fi_ssid
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_wi_fi_ssid>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_wi_fi_ssid, old_state=None, new_state=<state sensor.dazebox_garage_wi_fi_ssid=Maison-WiFi; friendly_name=Dazebox Garage Wi-Fi SSID @ 2026-12-28T10:19:28.326728-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_software_version
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_software_version>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_software_version, old_state=None, new_state=<state sensor.dazebox_garage_software_version=2.7.1; friendly_name=Dazebox Garage Software version @ 2026-12-28T10:19:28.327105-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_firmware_version
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_firmware_version>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_firmware_version, old_state=None, new_state=<state sensor.dazebox_garage_firmware_version=2.0.1; friendly_name=Dazebox Garage Firmware version @ 2026-12-28T10:19:28.327413-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_grid_current_l1
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_grid_current_l1>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_grid_current_l1, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_grid_current_l1, old_state=None, new_state=<state sensor.dazebox_garage_grid_current_l1=14.2; state_class=measurement, unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage Grid current L1 @ 2026-12-28T10:19:28.327813-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_power
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_power>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_power, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_power, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_power=0; state_class=measurement, unit_of_measurement=W, device_class=power, friendly_name=Dazebox Garage - DBH0001-S1 Power @ 2026-12-28T10:19:28.328250-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_energy
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_energy=1.2; state_class=total_increasing, unit_of_measurement=kWh, device_class=energy, friendly_name=Dazebox Garage - DBH0001-S1 Session energy @ 2026-12-28T10:19:28.328629-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_energy_remoteinfo
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy_remoteinfo>
+DEBUG:homeassistant.components.sensor:Not adding entity Session energy (remoteInfo) because it's disabled
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_charging_current_l1
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_charging_current_l1>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_charging_current_l1, changes=options=>
+INFO:homeassistant.loader:Loaded button from homeassistant.components.button
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_charging_current_l1, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_charging_current_l1=0.0; state_class=measurement, unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage - DBH0001-S1 Charging current L1 @ 2026-12-28T10:19:28.329302-08:00>>
+INFO:homeassistant.loader:Loaded switch from homeassistant.components.switch
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_voltage_l1
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_voltage_l1>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_voltage_l1, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_voltage_l1, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_voltage_l1=231; state_class=measurement, unit_of_measurement=V, device_class=voltage, friendly_name=Dazebox Garage - DBH0001-S1 Voltage L1 @ 2026-12-28T10:19:28.329984-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_board_temperature
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_board_temperature>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_board_temperature, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_board_temperature, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_board_temperature=24; state_class=measurement, unit_of_measurement=°C, device_class=temperature, friendly_name=Dazebox Garage - DBH0001-S1 Board temperature @ 2026-12-28T10:19:28.330415-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_case_temperature
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_case_temperature>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_case_temperature, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_case_temperature, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_case_temperature=22; state_class=measurement, unit_of_measurement=°C, device_class=temperature, friendly_name=Dazebox Garage - DBH0001-S1 Case temperature @ 2026-12-28T10:19:28.330805-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_max_charging_current
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_max_charging_current>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_max_charging_current, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_max_charging_current, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_max_charging_current=32.0; unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage - DBH0001-S1 Max charging current @ 2026-12-28T10:19:28.331595-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_status
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_status>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_status, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_status=standby; options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 Status @ 2026-12-28T10:19:28.331897-08:00>>
+INFO:homeassistant.loader:Loaded binary_sensor from homeassistant.components.binary_sensor
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_evse_state
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_evse_state>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_evse_state, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_evse_state=standby; options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 EVSE state @ 2026-12-28T10:19:28.332388-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_system_error
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_system_error>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_system_error, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_system_error=none; options=['none', 'fault_rcm', 'fault_rcm_test', 'cp_state_e', 'fault_contactor', 'cp_state_invalid', 'overtemperature', 'overcurrent', 'fault_pivot', 'triggered_rcbo', 'evse_not_powered', 'board_l1_overtemp'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 System error @ 2026-12-28T10:19:28.332694-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_fan_status
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_fan_status>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_fan_status, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_fan_status=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Fan status @ 2026-12-28T10:19:28.332985-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_available_charge_command
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_available_charge_command>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_available_charge_command, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_available_charge_command=play; options=['stop', 'play'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 Available charge command @ 2026-12-28T10:19:28.333305-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_id
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_id>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_id, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_id=sess-100; friendly_name=Dazebox Garage - DBH0001-S1 Session ID @ 2026-12-28T10:19:28.333588-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_start
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_start>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_start, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_start=2026-12-26T01:00:00+00:00; device_class=timestamp, friendly_name=Dazebox Garage - DBH0001-S1 Session start @ 2026-12-28T10:19:28.333899-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_duration
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_duration>
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_session_duration, changes=options=>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_duration, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_duration=30.0; unit_of_measurement=min, device_class=duration, friendly_name=Dazebox Garage - DBH0001-S1 Session duration @ 2026-12-28T10:19:28.334249-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_user
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_user>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_user, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_user=Conducteur Test; friendly_name=Dazebox Garage - DBH0001-S1 Session user @ 2026-12-28T10:19:28.334464-08:00>>
+DEBUG:homeassistant.loader:Component button import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up button
+DEBUG:homeassistant.core:Bus:Handling <Event service_registered[L]: domain=button, service=press>
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=button>
+DEBUG:homeassistant.loader:Importing platforms for button executor=[] loop=['trigger'] took 0.00s
+DEBUG:homeassistant.helpers.trigger:Triggers for integration button are disabled
+INFO:homeassistant.components.button:Setting up daze_home.button
+INFO:homeassistant.helpers.entity_registry:Registered new button.daze_home entity: button.dazebox_garage_dbh0001_s1_start_charging
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=button.dazebox_garage_dbh0001_s1_start_charging>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_start_charging, old_state=None, new_state=<state button.dazebox_garage_dbh0001_s1_start_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Start charging @ 2026-12-28T10:19:28.335577-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new button.daze_home entity: button.dazebox_garage_dbh0001_s1_resume_charging
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=button.dazebox_garage_dbh0001_s1_resume_charging>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_resume_charging, old_state=None, new_state=<state button.dazebox_garage_dbh0001_s1_resume_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Resume charging @ 2026-12-28T10:19:28.335797-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new button.daze_home entity: button.dazebox_garage_dbh0001_s1_stop_charging
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=button.dazebox_garage_dbh0001_s1_stop_charging>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_stop_charging, old_state=None, new_state=<state button.dazebox_garage_dbh0001_s1_stop_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Stop charging @ 2026-12-28T10:19:28.335988-08:00>>
+DEBUG:homeassistant.loader:Component switch import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up switch
+DEBUG:homeassistant.core:Bus:Handling <Event service_registered[L]: domain=switch, service=turn_off>
+DEBUG:homeassistant.core:Bus:Handling <Event service_registered[L]: domain=switch, service=turn_on>
+DEBUG:homeassistant.core:Bus:Handling <Event service_registered[L]: domain=switch, service=toggle>
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=switch>
+DEBUG:homeassistant.loader:Importing platforms for switch executor=[] loop=['condition', 'trigger'] took 0.00s
+DEBUG:homeassistant.helpers.condition:Conditions for integration switch are disabled
+DEBUG:homeassistant.helpers.trigger:Triggers for integration switch are disabled
+INFO:homeassistant.components.switch:Setting up daze_home.switch
+INFO:homeassistant.helpers.entity_registry:Registered new switch.daze_home entity: switch.dazebox_garage_dbh0001_s1_charging
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=switch.dazebox_garage_dbh0001_s1_charging>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=switch.dazebox_garage_dbh0001_s1_charging, old_state=None, new_state=<state switch.dazebox_garage_dbh0001_s1_charging=off; friendly_name=Dazebox Garage - DBH0001-S1 Charging @ 2026-12-28T10:19:28.336899-08:00>>
+DEBUG:homeassistant.loader:Component binary_sensor import took 0.000 seconds (loaded_executor=False)
+INFO:homeassistant.setup:Setting up binary_sensor
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=binary_sensor>
+DEBUG:homeassistant.loader:Importing platforms for binary_sensor executor=[] loop=['trigger'] took 0.00s
+DEBUG:homeassistant.helpers.trigger:Triggers for integration binary_sensor are disabled
+INFO:homeassistant.components.binary_sensor:Setting up daze_home.binary_sensor
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.maison_principale_photovoltaic_site
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.maison_principale_photovoltaic_site>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.maison_principale_photovoltaic_site, old_state=None, new_state=<state binary_sensor.maison_principale_photovoltaic_site=on; friendly_name=Maison Principale Photovoltaic site @ 2026-12-28T10:19:28.337942-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_connectivity
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_connectivity>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_connectivity, old_state=None, new_state=<state binary_sensor.dazebox_garage_connectivity=on; device_class=connectivity, friendly_name=Dazebox Garage Connectivity @ 2026-12-28T10:19:28.338180-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_eco_solar_mode
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_eco_solar_mode>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_eco_solar_mode, old_state=None, new_state=<state binary_sensor.dazebox_garage_eco_solar_mode=on; friendly_name=Dazebox Garage Eco / solar mode @ 2026-12-28T10:19:28.338375-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dynamic_load_management
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dynamic_load_management>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dynamic_load_management, old_state=None, new_state=<state binary_sensor.dazebox_garage_dynamic_load_management=on; friendly_name=Dazebox Garage Dynamic load management @ 2026-12-28T10:19:28.338570-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_charging
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging=off; device_class=battery_charging, friendly_name=Dazebox Garage - DBH0001-S1 Charging @ 2026-12-28T10:19:28.338781-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_charging_paused
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging_paused>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging_paused, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging_paused=off; friendly_name=Dazebox Garage - DBH0001-S1 Charging paused @ 2026-12-28T10:19:28.338965-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause=off; friendly_name=Dazebox Garage - DBH0001-S1 Scheduled pause @ 2026-12-28T10:19:28.339173-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause=off; friendly_name=Dazebox Garage - DBH0001-S1 Smart tariff pause @ 2026-12-28T10:19:28.339360-08:00>>
+INFO:homeassistant.helpers.entity_registry:Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_problem_detected
+DEBUG:homeassistant.core:Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_problem_detected>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_problem_detected, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_problem_detected=off; device_class=problem, friendly_name=Dazebox Garage - DBH0001-S1 Problem detected @ 2026-12-28T10:19:28.339537-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event component_loaded[L]: component=daze_home>
+DEBUG:homeassistant.helpers.http:Serving /api/websocket to 127.0.0.1 (auth: False)
+DEBUG:homeassistant.components.websocket_api.http.connection:[139677778068320] from 127.0.0.1 (Python/3.13 aiohttp/3.13.3): Connected from 127.0.0.1
+------------------------------ Captured log call -------------------------------
+INFO     homeassistant.loader:loader.py:784 Loaded panel_custom from homeassistant.components.panel_custom
+INFO     homeassistant.loader:loader.py:784 Loaded frontend from homeassistant.components.frontend
+INFO     homeassistant.loader:loader.py:784 Loaded onboarding from homeassistant.components.onboarding
+INFO     homeassistant.loader:loader.py:784 Loaded config from homeassistant.components.config
+INFO     homeassistant.loader:loader.py:784 Loaded auth from homeassistant.components.auth
+INFO     homeassistant.loader:loader.py:784 Loaded diagnostics from homeassistant.components.diagnostics
+INFO     homeassistant.loader:loader.py:784 Loaded device_automation from homeassistant.components.device_automation
+INFO     homeassistant.loader:loader.py:784 Loaded search from homeassistant.components.search
+INFO     homeassistant.loader:loader.py:784 Loaded repairs from homeassistant.components.repairs
+INFO     homeassistant.loader:loader.py:784 Loaded api from homeassistant.components.api
+INFO     homeassistant.loader:loader.py:784 Loaded system_log from homeassistant.components.system_log
+INFO     homeassistant.loader:loader.py:784 Loaded file_upload from homeassistant.components.file_upload
+INFO     homeassistant.loader:loader.py:784 Loaded lovelace from homeassistant.components.lovelace
+DEBUG    homeassistant.loader:loader.py:1008 Component daze_home import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up daze_home
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for daze_home executor=[] loop=['config_flow'] took 0.00s
+DEBUG    custom_components.daze_home.coordinator:update_coordinator.py:514 Finished fetching daze_home (driver@daze.test) data in 0.000 seconds (success: True)
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event device_registry_updated[L]: action=create, device_id=e929c388162a627d81450e6e8afb0c84>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event device_registry_updated[L]: action=create, device_id=40176303994d55b49a3dda5ed1a369b5>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event device_registry_updated[L]: action=create, device_id=52aa43be9ce77fb36ac971b33616b1f1>
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for daze_home executor=[] loop=[<EntityPlatforms.BINARY_SENSOR: 'binary_sensor'>, <EntityPlatforms.BUTTON: 'button'>, <EntityPlatforms.SENSOR: 'sensor'>, <EntityPlatforms.SWITCH: 'switch'>] took 0.00s
+INFO     homeassistant.loader:loader.py:784 Loaded sensor from homeassistant.components.sensor
+DEBUG    homeassistant.loader:loader.py:1008 Component sensor import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up sensor
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=sensor>
+INFO     homeassistant.components.sensor:entity_platform.py:440 Setting up daze_home.sensor
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.maison_principale_energy_tariff
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.maison_principale_energy_tariff>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.maison_principale_energy_tariff, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.maison_principale_energy_tariff, old_state=None, new_state=<state sensor.maison_principale_energy_tariff=0.2516; currency_code=EUR, currency_symbol=€, energy_cost=18.4, tariff_mode=api, tariff_period=api, tempo_color=None, tariff_source=api, api_price_energy=0.2516, unit_of_measurement=EUR/kWh, friendly_name=Maison Principale Energy tariff @ 2026-12-28T10:19:28.326374-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_wi_fi_ssid
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_wi_fi_ssid>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_wi_fi_ssid, old_state=None, new_state=<state sensor.dazebox_garage_wi_fi_ssid=Maison-WiFi; friendly_name=Dazebox Garage Wi-Fi SSID @ 2026-12-28T10:19:28.326728-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_software_version
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_software_version>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_software_version, old_state=None, new_state=<state sensor.dazebox_garage_software_version=2.7.1; friendly_name=Dazebox Garage Software version @ 2026-12-28T10:19:28.327105-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_firmware_version
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_firmware_version>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_firmware_version, old_state=None, new_state=<state sensor.dazebox_garage_firmware_version=2.0.1; friendly_name=Dazebox Garage Firmware version @ 2026-12-28T10:19:28.327413-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_grid_current_l1
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_grid_current_l1>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_grid_current_l1, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_grid_current_l1, old_state=None, new_state=<state sensor.dazebox_garage_grid_current_l1=14.2; state_class=measurement, unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage Grid current L1 @ 2026-12-28T10:19:28.327813-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_power
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_power>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_power, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_power, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_power=0; state_class=measurement, unit_of_measurement=W, device_class=power, friendly_name=Dazebox Garage - DBH0001-S1 Power @ 2026-12-28T10:19:28.328250-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_energy
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_energy=1.2; state_class=total_increasing, unit_of_measurement=kWh, device_class=energy, friendly_name=Dazebox Garage - DBH0001-S1 Session energy @ 2026-12-28T10:19:28.328629-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_energy_remoteinfo
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy_remoteinfo>
+DEBUG    homeassistant.components.sensor:entity_platform.py:968 Not adding entity Session energy (remoteInfo) because it's disabled
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_charging_current_l1
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_charging_current_l1>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_charging_current_l1, changes=options=>
+INFO     homeassistant.loader:loader.py:784 Loaded button from homeassistant.components.button
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_charging_current_l1, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_charging_current_l1=0.0; state_class=measurement, unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage - DBH0001-S1 Charging current L1 @ 2026-12-28T10:19:28.329302-08:00>>
+INFO     homeassistant.loader:loader.py:784 Loaded switch from homeassistant.components.switch
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_voltage_l1
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_voltage_l1>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_voltage_l1, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_voltage_l1, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_voltage_l1=231; state_class=measurement, unit_of_measurement=V, device_class=voltage, friendly_name=Dazebox Garage - DBH0001-S1 Voltage L1 @ 2026-12-28T10:19:28.329984-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_board_temperature
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_board_temperature>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_board_temperature, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_board_temperature, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_board_temperature=24; state_class=measurement, unit_of_measurement=°C, device_class=temperature, friendly_name=Dazebox Garage - DBH0001-S1 Board temperature @ 2026-12-28T10:19:28.330415-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_case_temperature
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_case_temperature>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_case_temperature, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_case_temperature, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_case_temperature=22; state_class=measurement, unit_of_measurement=°C, device_class=temperature, friendly_name=Dazebox Garage - DBH0001-S1 Case temperature @ 2026-12-28T10:19:28.330805-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_max_charging_current
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_max_charging_current>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_max_charging_current, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_max_charging_current, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_max_charging_current=32.0; unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage - DBH0001-S1 Max charging current @ 2026-12-28T10:19:28.331595-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_status
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_status>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_status, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_status=standby; options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 Status @ 2026-12-28T10:19:28.331897-08:00>>
+INFO     homeassistant.loader:loader.py:784 Loaded binary_sensor from homeassistant.components.binary_sensor
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_evse_state
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_evse_state>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_evse_state, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_evse_state=standby; options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 EVSE state @ 2026-12-28T10:19:28.332388-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_system_error
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_system_error>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_system_error, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_system_error=none; options=['none', 'fault_rcm', 'fault_rcm_test', 'cp_state_e', 'fault_contactor', 'cp_state_invalid', 'overtemperature', 'overcurrent', 'fault_pivot', 'triggered_rcbo', 'evse_not_powered', 'board_l1_overtemp'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 System error @ 2026-12-28T10:19:28.332694-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_fan_status
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_fan_status>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_fan_status, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_fan_status=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Fan status @ 2026-12-28T10:19:28.332985-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_available_charge_command
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_available_charge_command>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_available_charge_command, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_available_charge_command=play; options=['stop', 'play'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 Available charge command @ 2026-12-28T10:19:28.333305-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_id
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_id>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_id, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_id=sess-100; friendly_name=Dazebox Garage - DBH0001-S1 Session ID @ 2026-12-28T10:19:28.333588-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_start
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_start>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_start, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_start=2026-12-26T01:00:00+00:00; device_class=timestamp, friendly_name=Dazebox Garage - DBH0001-S1 Session start @ 2026-12-28T10:19:28.333899-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_duration
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_duration>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=update, entity_id=sensor.dazebox_garage_dbh0001_s1_session_duration, changes=options=>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_duration, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_duration=30.0; unit_of_measurement=min, device_class=duration, friendly_name=Dazebox Garage - DBH0001-S1 Session duration @ 2026-12-28T10:19:28.334249-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new sensor.daze_home entity: sensor.dazebox_garage_dbh0001_s1_session_user
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=sensor.dazebox_garage_dbh0001_s1_session_user>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_user, old_state=None, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_user=Conducteur Test; friendly_name=Dazebox Garage - DBH0001-S1 Session user @ 2026-12-28T10:19:28.334464-08:00>>
+DEBUG    homeassistant.loader:loader.py:1008 Component button import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up button
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event service_registered[L]: domain=button, service=press>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=button>
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for button executor=[] loop=['trigger'] took 0.00s
+DEBUG    homeassistant.helpers.trigger:trigger.py:222 Triggers for integration button are disabled
+INFO     homeassistant.components.button:entity_platform.py:440 Setting up daze_home.button
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new button.daze_home entity: button.dazebox_garage_dbh0001_s1_start_charging
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=button.dazebox_garage_dbh0001_s1_start_charging>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_start_charging, old_state=None, new_state=<state button.dazebox_garage_dbh0001_s1_start_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Start charging @ 2026-12-28T10:19:28.335577-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new button.daze_home entity: button.dazebox_garage_dbh0001_s1_resume_charging
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=button.dazebox_garage_dbh0001_s1_resume_charging>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_resume_charging, old_state=None, new_state=<state button.dazebox_garage_dbh0001_s1_resume_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Resume charging @ 2026-12-28T10:19:28.335797-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new button.daze_home entity: button.dazebox_garage_dbh0001_s1_stop_charging
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=button.dazebox_garage_dbh0001_s1_stop_charging>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_stop_charging, old_state=None, new_state=<state button.dazebox_garage_dbh0001_s1_stop_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Stop charging @ 2026-12-28T10:19:28.335988-08:00>>
+DEBUG    homeassistant.loader:loader.py:1008 Component switch import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up switch
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event service_registered[L]: domain=switch, service=turn_off>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event service_registered[L]: domain=switch, service=turn_on>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event service_registered[L]: domain=switch, service=toggle>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=switch>
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for switch executor=[] loop=['condition', 'trigger'] took 0.00s
+DEBUG    homeassistant.helpers.condition:condition.py:243 Conditions for integration switch are disabled
+DEBUG    homeassistant.helpers.trigger:trigger.py:222 Triggers for integration switch are disabled
+INFO     homeassistant.components.switch:entity_platform.py:440 Setting up daze_home.switch
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new switch.daze_home entity: switch.dazebox_garage_dbh0001_s1_charging
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=switch.dazebox_garage_dbh0001_s1_charging>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=switch.dazebox_garage_dbh0001_s1_charging, old_state=None, new_state=<state switch.dazebox_garage_dbh0001_s1_charging=off; friendly_name=Dazebox Garage - DBH0001-S1 Charging @ 2026-12-28T10:19:28.336899-08:00>>
+DEBUG    homeassistant.loader:loader.py:1008 Component binary_sensor import took 0.000 seconds (loaded_executor=False)
+INFO     homeassistant.setup:setup.py:393 Setting up binary_sensor
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=binary_sensor>
+DEBUG    homeassistant.loader:loader.py:1196 Importing platforms for binary_sensor executor=[] loop=['trigger'] took 0.00s
+DEBUG    homeassistant.helpers.trigger:trigger.py:222 Triggers for integration binary_sensor are disabled
+INFO     homeassistant.components.binary_sensor:entity_platform.py:440 Setting up daze_home.binary_sensor
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.maison_principale_photovoltaic_site
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.maison_principale_photovoltaic_site>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.maison_principale_photovoltaic_site, old_state=None, new_state=<state binary_sensor.maison_principale_photovoltaic_site=on; friendly_name=Maison Principale Photovoltaic site @ 2026-12-28T10:19:28.337942-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_connectivity
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_connectivity>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_connectivity, old_state=None, new_state=<state binary_sensor.dazebox_garage_connectivity=on; device_class=connectivity, friendly_name=Dazebox Garage Connectivity @ 2026-12-28T10:19:28.338180-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_eco_solar_mode
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_eco_solar_mode>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_eco_solar_mode, old_state=None, new_state=<state binary_sensor.dazebox_garage_eco_solar_mode=on; friendly_name=Dazebox Garage Eco / solar mode @ 2026-12-28T10:19:28.338375-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dynamic_load_management
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dynamic_load_management>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dynamic_load_management, old_state=None, new_state=<state binary_sensor.dazebox_garage_dynamic_load_management=on; friendly_name=Dazebox Garage Dynamic load management @ 2026-12-28T10:19:28.338570-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_charging
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging=off; device_class=battery_charging, friendly_name=Dazebox Garage - DBH0001-S1 Charging @ 2026-12-28T10:19:28.338781-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_charging_paused
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging_paused>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging_paused, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging_paused=off; friendly_name=Dazebox Garage - DBH0001-S1 Charging paused @ 2026-12-28T10:19:28.338965-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause=off; friendly_name=Dazebox Garage - DBH0001-S1 Scheduled pause @ 2026-12-28T10:19:28.339173-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause=off; friendly_name=Dazebox Garage - DBH0001-S1 Smart tariff pause @ 2026-12-28T10:19:28.339360-08:00>>
+INFO     homeassistant.helpers.entity_registry:entity_registry.py:1258 Registered new binary_sensor.daze_home entity: binary_sensor.dazebox_garage_dbh0001_s1_problem_detected
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event entity_registry_updated[L]: action=create, entity_id=binary_sensor.dazebox_garage_dbh0001_s1_problem_detected>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_problem_detected, old_state=None, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_problem_detected=off; device_class=problem, friendly_name=Dazebox Garage - DBH0001-S1 Problem detected @ 2026-12-28T10:19:28.339537-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event component_loaded[L]: component=daze_home>
+DEBUG    homeassistant.helpers.http:http.py:64 Serving /api/websocket to 127.0.0.1 (auth: False)
+DEBUG    homeassistant.components.websocket_api.http.connection:http.py:329 [139677778068320] from 127.0.0.1 (Python/3.13 aiohttp/3.13.3): Connected from 127.0.0.1
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.components.websocket_api.http.connection:[139677778068320] from 127.0.0.1 (Python/3.13 aiohttp/3.13.3): Connection closed by client: Received close message during auth phase
+DEBUG:homeassistant.components.websocket_api.http.connection:[139677778068320] from 127.0.0.1 (Python/3.13 aiohttp/3.13.3): Disconnected during auth phase: Received close message during auth phase
+INFO:aiohttp.access:127.0.0.1 [28/Dec/2026:18:19:28 +0000] "GET /api/websocket HTTP/1.1" 101 0 "-" "Python/3.13 aiohttp/3.13.3"
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.maison_principale_photovoltaic_site, old_state=<state binary_sensor.maison_principale_photovoltaic_site=on; friendly_name=Maison Principale Photovoltaic site @ 2026-12-28T10:19:28.337942-08:00>, new_state=<state binary_sensor.maison_principale_photovoltaic_site=unavailable; restored=True, friendly_name=Photovoltaic site, supported_features=0 @ 2026-12-28T10:19:28.457755-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_connectivity, old_state=<state binary_sensor.dazebox_garage_connectivity=on; device_class=connectivity, friendly_name=Dazebox Garage Connectivity @ 2026-12-28T10:19:28.338180-08:00>, new_state=<state binary_sensor.dazebox_garage_connectivity=unavailable; restored=True, device_class=connectivity, friendly_name=Connectivity, supported_features=0 @ 2026-12-28T10:19:28.457955-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_eco_solar_mode, old_state=<state binary_sensor.dazebox_garage_eco_solar_mode=on; friendly_name=Dazebox Garage Eco / solar mode @ 2026-12-28T10:19:28.338375-08:00>, new_state=<state binary_sensor.dazebox_garage_eco_solar_mode=unavailable; restored=True, friendly_name=Eco / solar mode, supported_features=0 @ 2026-12-28T10:19:28.458048-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dynamic_load_management, old_state=<state binary_sensor.dazebox_garage_dynamic_load_management=on; friendly_name=Dazebox Garage Dynamic load management @ 2026-12-28T10:19:28.338570-08:00>, new_state=<state binary_sensor.dazebox_garage_dynamic_load_management=unavailable; restored=True, friendly_name=Dynamic load management, supported_features=0 @ 2026-12-28T10:19:28.458150-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging=off; device_class=battery_charging, friendly_name=Dazebox Garage - DBH0001-S1 Charging @ 2026-12-28T10:19:28.338781-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging=unavailable; restored=True, device_class=battery_charging, friendly_name=Charging, supported_features=0 @ 2026-12-28T10:19:28.458219-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging_paused, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging_paused=off; friendly_name=Dazebox Garage - DBH0001-S1 Charging paused @ 2026-12-28T10:19:28.338965-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging_paused=unavailable; restored=True, friendly_name=Charging paused, supported_features=0 @ 2026-12-28T10:19:28.458280-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause=off; friendly_name=Dazebox Garage - DBH0001-S1 Scheduled pause @ 2026-12-28T10:19:28.339173-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause=unavailable; restored=True, friendly_name=Scheduled pause, supported_features=0 @ 2026-12-28T10:19:28.458334-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause=off; friendly_name=Dazebox Garage - DBH0001-S1 Smart tariff pause @ 2026-12-28T10:19:28.339360-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause=unavailable; restored=True, friendly_name=Smart tariff pause, supported_features=0 @ 2026-12-28T10:19:28.458386-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_problem_detected, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_problem_detected=off; device_class=problem, friendly_name=Dazebox Garage - DBH0001-S1 Problem detected @ 2026-12-28T10:19:28.339537-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_problem_detected=unavailable; restored=True, device_class=problem, friendly_name=Problem detected, supported_features=0 @ 2026-12-28T10:19:28.458449-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_start_charging, old_state=<state button.dazebox_garage_dbh0001_s1_start_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Start charging @ 2026-12-28T10:19:28.335577-08:00>, new_state=<state button.dazebox_garage_dbh0001_s1_start_charging=unavailable; restored=True, friendly_name=Start charging, supported_features=0 @ 2026-12-28T10:19:28.458608-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_resume_charging, old_state=<state button.dazebox_garage_dbh0001_s1_resume_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Resume charging @ 2026-12-28T10:19:28.335797-08:00>, new_state=<state button.dazebox_garage_dbh0001_s1_resume_charging=unavailable; restored=True, friendly_name=Resume charging, supported_features=0 @ 2026-12-28T10:19:28.458693-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_stop_charging, old_state=<state button.dazebox_garage_dbh0001_s1_stop_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Stop charging @ 2026-12-28T10:19:28.335988-08:00>, new_state=<state button.dazebox_garage_dbh0001_s1_stop_charging=unavailable; restored=True, friendly_name=Stop charging, supported_features=0 @ 2026-12-28T10:19:28.458766-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.maison_principale_energy_tariff, old_state=<state sensor.maison_principale_energy_tariff=0.2516; currency_code=EUR, currency_symbol=€, energy_cost=18.4, tariff_mode=api, tariff_period=api, tempo_color=None, tariff_source=api, api_price_energy=0.2516, unit_of_measurement=EUR/kWh, friendly_name=Maison Principale Energy tariff @ 2026-12-28T10:19:28.326374-08:00>, new_state=<state sensor.maison_principale_energy_tariff=unavailable; restored=True, friendly_name=Energy tariff, supported_features=0, unit_of_measurement=EUR/kWh @ 2026-12-28T10:19:28.458883-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_wi_fi_ssid, old_state=<state sensor.dazebox_garage_wi_fi_ssid=Maison-WiFi; friendly_name=Dazebox Garage Wi-Fi SSID @ 2026-12-28T10:19:28.326728-08:00>, new_state=<state sensor.dazebox_garage_wi_fi_ssid=unavailable; restored=True, friendly_name=Wi-Fi SSID, supported_features=0 @ 2026-12-28T10:19:28.458973-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_software_version, old_state=<state sensor.dazebox_garage_software_version=2.7.1; friendly_name=Dazebox Garage Software version @ 2026-12-28T10:19:28.327105-08:00>, new_state=<state sensor.dazebox_garage_software_version=unavailable; restored=True, friendly_name=Software version, supported_features=0 @ 2026-12-28T10:19:28.459031-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_firmware_version, old_state=<state sensor.dazebox_garage_firmware_version=2.0.1; friendly_name=Dazebox Garage Firmware version @ 2026-12-28T10:19:28.327413-08:00>, new_state=<state sensor.dazebox_garage_firmware_version=unavailable; restored=True, friendly_name=Firmware version, supported_features=0 @ 2026-12-28T10:19:28.459099-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_grid_current_l1, old_state=<state sensor.dazebox_garage_grid_current_l1=14.2; state_class=measurement, unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage Grid current L1 @ 2026-12-28T10:19:28.327813-08:00>, new_state=<state sensor.dazebox_garage_grid_current_l1=unavailable; restored=True, state_class=measurement, device_class=current, friendly_name=Grid current L1, supported_features=0, unit_of_measurement=A @ 2026-12-28T10:19:28.459167-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_power, old_state=<state sensor.dazebox_garage_dbh0001_s1_power=0; state_class=measurement, unit_of_measurement=W, device_class=power, friendly_name=Dazebox Garage - DBH0001-S1 Power @ 2026-12-28T10:19:28.328250-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_power=unavailable; restored=True, state_class=measurement, device_class=power, friendly_name=Power, supported_features=0, unit_of_measurement=W @ 2026-12-28T10:19:28.459234-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_energy=1.2; state_class=total_increasing, unit_of_measurement=kWh, device_class=energy, friendly_name=Dazebox Garage - DBH0001-S1 Session energy @ 2026-12-28T10:19:28.328629-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_energy=unavailable; restored=True, state_class=total_increasing, device_class=energy, friendly_name=Session energy, supported_features=0, unit_of_measurement=kWh @ 2026-12-28T10:19:28.459292-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_charging_current_l1, old_state=<state sensor.dazebox_garage_dbh0001_s1_charging_current_l1=0.0; state_class=measurement, unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage - DBH0001-S1 Charging current L1 @ 2026-12-28T10:19:28.329302-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_charging_current_l1=unavailable; restored=True, state_class=measurement, device_class=current, friendly_name=Charging current L1, supported_features=0, unit_of_measurement=A @ 2026-12-28T10:19:28.459349-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_voltage_l1, old_state=<state sensor.dazebox_garage_dbh0001_s1_voltage_l1=231; state_class=measurement, unit_of_measurement=V, device_class=voltage, friendly_name=Dazebox Garage - DBH0001-S1 Voltage L1 @ 2026-12-28T10:19:28.329984-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_voltage_l1=unavailable; restored=True, state_class=measurement, device_class=voltage, friendly_name=Voltage L1, supported_features=0, unit_of_measurement=V @ 2026-12-28T10:19:28.459407-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_board_temperature, old_state=<state sensor.dazebox_garage_dbh0001_s1_board_temperature=24; state_class=measurement, unit_of_measurement=°C, device_class=temperature, friendly_name=Dazebox Garage - DBH0001-S1 Board temperature @ 2026-12-28T10:19:28.330415-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_board_temperature=unavailable; restored=True, state_class=measurement, device_class=temperature, friendly_name=Board temperature, supported_features=0, unit_of_measurement=°C @ 2026-12-28T10:19:28.459463-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_case_temperature, old_state=<state sensor.dazebox_garage_dbh0001_s1_case_temperature=22; state_class=measurement, unit_of_measurement=°C, device_class=temperature, friendly_name=Dazebox Garage - DBH0001-S1 Case temperature @ 2026-12-28T10:19:28.330805-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_case_temperature=unavailable; restored=True, state_class=measurement, device_class=temperature, friendly_name=Case temperature, supported_features=0, unit_of_measurement=°C @ 2026-12-28T10:19:28.459524-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_max_charging_current, old_state=<state sensor.dazebox_garage_dbh0001_s1_max_charging_current=32.0; unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage - DBH0001-S1 Max charging current @ 2026-12-28T10:19:28.331595-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_max_charging_current=unavailable; restored=True, device_class=current, friendly_name=Max charging current, supported_features=0, unit_of_measurement=A @ 2026-12-28T10:19:28.459583-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_status, old_state=<state sensor.dazebox_garage_dbh0001_s1_status=standby; options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 Status @ 2026-12-28T10:19:28.331897-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_status=unavailable; restored=True, options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Status, supported_features=0 @ 2026-12-28T10:19:28.459637-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_evse_state, old_state=<state sensor.dazebox_garage_dbh0001_s1_evse_state=standby; options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 EVSE state @ 2026-12-28T10:19:28.332388-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_evse_state=unavailable; restored=True, options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=EVSE state, supported_features=0 @ 2026-12-28T10:19:28.459708-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_system_error, old_state=<state sensor.dazebox_garage_dbh0001_s1_system_error=none; options=['none', 'fault_rcm', 'fault_rcm_test', 'cp_state_e', 'fault_contactor', 'cp_state_invalid', 'overtemperature', 'overcurrent', 'fault_pivot', 'triggered_rcbo', 'evse_not_powered', 'board_l1_overtemp'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 System error @ 2026-12-28T10:19:28.332694-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_system_error=unavailable; restored=True, options=['none', 'fault_rcm', 'fault_rcm_test', 'cp_state_e', 'fault_contactor', 'cp_state_invalid', 'overtemperature', 'overcurrent', 'fault_pivot', 'triggered_rcbo', 'evse_not_powered', 'board_l1_overtemp'], device_class=enum, friendly_name=System error, supported_features=0 @ 2026-12-28T10:19:28.459767-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_fan_status, old_state=<state sensor.dazebox_garage_dbh0001_s1_fan_status=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Fan status @ 2026-12-28T10:19:28.332985-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_fan_status=unavailable; restored=True, friendly_name=Fan status, supported_features=0 @ 2026-12-28T10:19:28.459826-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_available_charge_command, old_state=<state sensor.dazebox_garage_dbh0001_s1_available_charge_command=play; options=['stop', 'play'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 Available charge command @ 2026-12-28T10:19:28.333305-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_available_charge_command=unavailable; restored=True, options=['stop', 'play'], device_class=enum, friendly_name=Available charge command, supported_features=0 @ 2026-12-28T10:19:28.459877-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_id, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_id=sess-100; friendly_name=Dazebox Garage - DBH0001-S1 Session ID @ 2026-12-28T10:19:28.333588-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_id=unavailable; restored=True, friendly_name=Session ID, supported_features=0 @ 2026-12-28T10:19:28.459931-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_start, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_start=2026-12-26T01:00:00+00:00; device_class=timestamp, friendly_name=Dazebox Garage - DBH0001-S1 Session start @ 2026-12-28T10:19:28.333899-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_start=unavailable; restored=True, device_class=timestamp, friendly_name=Session start, supported_features=0 @ 2026-12-28T10:19:28.459984-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_duration, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_duration=30.0; unit_of_measurement=min, device_class=duration, friendly_name=Dazebox Garage - DBH0001-S1 Session duration @ 2026-12-28T10:19:28.334249-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_duration=unavailable; restored=True, device_class=duration, friendly_name=Session duration, supported_features=0, unit_of_measurement=min @ 2026-12-28T10:19:28.460035-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_user, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_user=Conducteur Test; friendly_name=Dazebox Garage - DBH0001-S1 Session user @ 2026-12-28T10:19:28.334464-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_user=unavailable; restored=True, friendly_name=Session user, supported_features=0 @ 2026-12-28T10:19:28.460122-08:00>>
+DEBUG:homeassistant.core:Bus:Handling <Event state_changed[L]: entity_id=switch.dazebox_garage_dbh0001_s1_charging, old_state=<state switch.dazebox_garage_dbh0001_s1_charging=off; friendly_name=Dazebox Garage - DBH0001-S1 Charging @ 2026-12-28T10:19:28.336899-08:00>, new_state=<state switch.dazebox_garage_dbh0001_s1_charging=unavailable; restored=True, friendly_name=Charging, supported_features=0 @ 2026-12-28T10:19:28.460254-08:00>>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to daze_home.tempo_colors: {'version': 1, 'minor_version': 1, 'key': 'daze_home.tempo_colors', 'data': {}}
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f09443f0af0>>}
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f09443f19d0>>}
+DEBUG:pytest_homeassistant_custom_component.common:Writing data to core.entity_registry: {'version': 1, 'minor_version': 20, 'key': 'core.entity_registry', 'data_func': <bound method EntityRegistry._data_to_save of <homeassistant.helpers.entity_registry.EntityRegistry object at 0x7f09443f1e10>>}
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.components.websocket_api.http.connection:http.py:361 [139677778068320] from 127.0.0.1 (Python/3.13 aiohttp/3.13.3): Connection closed by client: Received close message during auth phase
+DEBUG    homeassistant.components.websocket_api.http.connection:http.py:547 [139677778068320] from 127.0.0.1 (Python/3.13 aiohttp/3.13.3): Disconnected during auth phase: Received close message during auth phase
+INFO     aiohttp.access:web_log.py:214 127.0.0.1 [28/Dec/2026:18:19:28 +0000] "GET /api/websocket HTTP/1.1" 101 0 "-" "Python/3.13 aiohttp/3.13.3"
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.maison_principale_photovoltaic_site, old_state=<state binary_sensor.maison_principale_photovoltaic_site=on; friendly_name=Maison Principale Photovoltaic site @ 2026-12-28T10:19:28.337942-08:00>, new_state=<state binary_sensor.maison_principale_photovoltaic_site=unavailable; restored=True, friendly_name=Photovoltaic site, supported_features=0 @ 2026-12-28T10:19:28.457755-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_connectivity, old_state=<state binary_sensor.dazebox_garage_connectivity=on; device_class=connectivity, friendly_name=Dazebox Garage Connectivity @ 2026-12-28T10:19:28.338180-08:00>, new_state=<state binary_sensor.dazebox_garage_connectivity=unavailable; restored=True, device_class=connectivity, friendly_name=Connectivity, supported_features=0 @ 2026-12-28T10:19:28.457955-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_eco_solar_mode, old_state=<state binary_sensor.dazebox_garage_eco_solar_mode=on; friendly_name=Dazebox Garage Eco / solar mode @ 2026-12-28T10:19:28.338375-08:00>, new_state=<state binary_sensor.dazebox_garage_eco_solar_mode=unavailable; restored=True, friendly_name=Eco / solar mode, supported_features=0 @ 2026-12-28T10:19:28.458048-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dynamic_load_management, old_state=<state binary_sensor.dazebox_garage_dynamic_load_management=on; friendly_name=Dazebox Garage Dynamic load management @ 2026-12-28T10:19:28.338570-08:00>, new_state=<state binary_sensor.dazebox_garage_dynamic_load_management=unavailable; restored=True, friendly_name=Dynamic load management, supported_features=0 @ 2026-12-28T10:19:28.458150-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging=off; device_class=battery_charging, friendly_name=Dazebox Garage - DBH0001-S1 Charging @ 2026-12-28T10:19:28.338781-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging=unavailable; restored=True, device_class=battery_charging, friendly_name=Charging, supported_features=0 @ 2026-12-28T10:19:28.458219-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_charging_paused, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging_paused=off; friendly_name=Dazebox Garage - DBH0001-S1 Charging paused @ 2026-12-28T10:19:28.338965-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_charging_paused=unavailable; restored=True, friendly_name=Charging paused, supported_features=0 @ 2026-12-28T10:19:28.458280-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause=off; friendly_name=Dazebox Garage - DBH0001-S1 Scheduled pause @ 2026-12-28T10:19:28.339173-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_scheduled_pause=unavailable; restored=True, friendly_name=Scheduled pause, supported_features=0 @ 2026-12-28T10:19:28.458334-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause=off; friendly_name=Dazebox Garage - DBH0001-S1 Smart tariff pause @ 2026-12-28T10:19:28.339360-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_smart_tariff_pause=unavailable; restored=True, friendly_name=Smart tariff pause, supported_features=0 @ 2026-12-28T10:19:28.458386-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=binary_sensor.dazebox_garage_dbh0001_s1_problem_detected, old_state=<state binary_sensor.dazebox_garage_dbh0001_s1_problem_detected=off; device_class=problem, friendly_name=Dazebox Garage - DBH0001-S1 Problem detected @ 2026-12-28T10:19:28.339537-08:00>, new_state=<state binary_sensor.dazebox_garage_dbh0001_s1_problem_detected=unavailable; restored=True, device_class=problem, friendly_name=Problem detected, supported_features=0 @ 2026-12-28T10:19:28.458449-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_start_charging, old_state=<state button.dazebox_garage_dbh0001_s1_start_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Start charging @ 2026-12-28T10:19:28.335577-08:00>, new_state=<state button.dazebox_garage_dbh0001_s1_start_charging=unavailable; restored=True, friendly_name=Start charging, supported_features=0 @ 2026-12-28T10:19:28.458608-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_resume_charging, old_state=<state button.dazebox_garage_dbh0001_s1_resume_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Resume charging @ 2026-12-28T10:19:28.335797-08:00>, new_state=<state button.dazebox_garage_dbh0001_s1_resume_charging=unavailable; restored=True, friendly_name=Resume charging, supported_features=0 @ 2026-12-28T10:19:28.458693-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=button.dazebox_garage_dbh0001_s1_stop_charging, old_state=<state button.dazebox_garage_dbh0001_s1_stop_charging=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Stop charging @ 2026-12-28T10:19:28.335988-08:00>, new_state=<state button.dazebox_garage_dbh0001_s1_stop_charging=unavailable; restored=True, friendly_name=Stop charging, supported_features=0 @ 2026-12-28T10:19:28.458766-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.maison_principale_energy_tariff, old_state=<state sensor.maison_principale_energy_tariff=0.2516; currency_code=EUR, currency_symbol=€, energy_cost=18.4, tariff_mode=api, tariff_period=api, tempo_color=None, tariff_source=api, api_price_energy=0.2516, unit_of_measurement=EUR/kWh, friendly_name=Maison Principale Energy tariff @ 2026-12-28T10:19:28.326374-08:00>, new_state=<state sensor.maison_principale_energy_tariff=unavailable; restored=True, friendly_name=Energy tariff, supported_features=0, unit_of_measurement=EUR/kWh @ 2026-12-28T10:19:28.458883-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_wi_fi_ssid, old_state=<state sensor.dazebox_garage_wi_fi_ssid=Maison-WiFi; friendly_name=Dazebox Garage Wi-Fi SSID @ 2026-12-28T10:19:28.326728-08:00>, new_state=<state sensor.dazebox_garage_wi_fi_ssid=unavailable; restored=True, friendly_name=Wi-Fi SSID, supported_features=0 @ 2026-12-28T10:19:28.458973-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_software_version, old_state=<state sensor.dazebox_garage_software_version=2.7.1; friendly_name=Dazebox Garage Software version @ 2026-12-28T10:19:28.327105-08:00>, new_state=<state sensor.dazebox_garage_software_version=unavailable; restored=True, friendly_name=Software version, supported_features=0 @ 2026-12-28T10:19:28.459031-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_firmware_version, old_state=<state sensor.dazebox_garage_firmware_version=2.0.1; friendly_name=Dazebox Garage Firmware version @ 2026-12-28T10:19:28.327413-08:00>, new_state=<state sensor.dazebox_garage_firmware_version=unavailable; restored=True, friendly_name=Firmware version, supported_features=0 @ 2026-12-28T10:19:28.459099-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_grid_current_l1, old_state=<state sensor.dazebox_garage_grid_current_l1=14.2; state_class=measurement, unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage Grid current L1 @ 2026-12-28T10:19:28.327813-08:00>, new_state=<state sensor.dazebox_garage_grid_current_l1=unavailable; restored=True, state_class=measurement, device_class=current, friendly_name=Grid current L1, supported_features=0, unit_of_measurement=A @ 2026-12-28T10:19:28.459167-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_power, old_state=<state sensor.dazebox_garage_dbh0001_s1_power=0; state_class=measurement, unit_of_measurement=W, device_class=power, friendly_name=Dazebox Garage - DBH0001-S1 Power @ 2026-12-28T10:19:28.328250-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_power=unavailable; restored=True, state_class=measurement, device_class=power, friendly_name=Power, supported_features=0, unit_of_measurement=W @ 2026-12-28T10:19:28.459234-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_energy, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_energy=1.2; state_class=total_increasing, unit_of_measurement=kWh, device_class=energy, friendly_name=Dazebox Garage - DBH0001-S1 Session energy @ 2026-12-28T10:19:28.328629-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_energy=unavailable; restored=True, state_class=total_increasing, device_class=energy, friendly_name=Session energy, supported_features=0, unit_of_measurement=kWh @ 2026-12-28T10:19:28.459292-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_charging_current_l1, old_state=<state sensor.dazebox_garage_dbh0001_s1_charging_current_l1=0.0; state_class=measurement, unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage - DBH0001-S1 Charging current L1 @ 2026-12-28T10:19:28.329302-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_charging_current_l1=unavailable; restored=True, state_class=measurement, device_class=current, friendly_name=Charging current L1, supported_features=0, unit_of_measurement=A @ 2026-12-28T10:19:28.459349-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_voltage_l1, old_state=<state sensor.dazebox_garage_dbh0001_s1_voltage_l1=231; state_class=measurement, unit_of_measurement=V, device_class=voltage, friendly_name=Dazebox Garage - DBH0001-S1 Voltage L1 @ 2026-12-28T10:19:28.329984-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_voltage_l1=unavailable; restored=True, state_class=measurement, device_class=voltage, friendly_name=Voltage L1, supported_features=0, unit_of_measurement=V @ 2026-12-28T10:19:28.459407-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_board_temperature, old_state=<state sensor.dazebox_garage_dbh0001_s1_board_temperature=24; state_class=measurement, unit_of_measurement=°C, device_class=temperature, friendly_name=Dazebox Garage - DBH0001-S1 Board temperature @ 2026-12-28T10:19:28.330415-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_board_temperature=unavailable; restored=True, state_class=measurement, device_class=temperature, friendly_name=Board temperature, supported_features=0, unit_of_measurement=°C @ 2026-12-28T10:19:28.459463-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_case_temperature, old_state=<state sensor.dazebox_garage_dbh0001_s1_case_temperature=22; state_class=measurement, unit_of_measurement=°C, device_class=temperature, friendly_name=Dazebox Garage - DBH0001-S1 Case temperature @ 2026-12-28T10:19:28.330805-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_case_temperature=unavailable; restored=True, state_class=measurement, device_class=temperature, friendly_name=Case temperature, supported_features=0, unit_of_measurement=°C @ 2026-12-28T10:19:28.459524-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_max_charging_current, old_state=<state sensor.dazebox_garage_dbh0001_s1_max_charging_current=32.0; unit_of_measurement=A, device_class=current, friendly_name=Dazebox Garage - DBH0001-S1 Max charging current @ 2026-12-28T10:19:28.331595-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_max_charging_current=unavailable; restored=True, device_class=current, friendly_name=Max charging current, supported_features=0, unit_of_measurement=A @ 2026-12-28T10:19:28.459583-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_status, old_state=<state sensor.dazebox_garage_dbh0001_s1_status=standby; options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 Status @ 2026-12-28T10:19:28.331897-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_status=unavailable; restored=True, options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Status, supported_features=0 @ 2026-12-28T10:19:28.459637-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_evse_state, old_state=<state sensor.dazebox_garage_dbh0001_s1_evse_state=standby; options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 EVSE state @ 2026-12-28T10:19:28.332388-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_evse_state=unavailable; restored=True, options=['unknown', 'standby', 'ev_connected_wait_auth', 'charging', 'evse_error', 'ev_connected_authorized', 'ev_connected_wait_power', 'preparing', 'unavailable', 'finishing', 'reserved', 'scheduled_pause', 'smart_tariff_pause'], device_class=enum, friendly_name=EVSE state, supported_features=0 @ 2026-12-28T10:19:28.459708-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_system_error, old_state=<state sensor.dazebox_garage_dbh0001_s1_system_error=none; options=['none', 'fault_rcm', 'fault_rcm_test', 'cp_state_e', 'fault_contactor', 'cp_state_invalid', 'overtemperature', 'overcurrent', 'fault_pivot', 'triggered_rcbo', 'evse_not_powered', 'board_l1_overtemp'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 System error @ 2026-12-28T10:19:28.332694-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_system_error=unavailable; restored=True, options=['none', 'fault_rcm', 'fault_rcm_test', 'cp_state_e', 'fault_contactor', 'cp_state_invalid', 'overtemperature', 'overcurrent', 'fault_pivot', 'triggered_rcbo', 'evse_not_powered', 'board_l1_overtemp'], device_class=enum, friendly_name=System error, supported_features=0 @ 2026-12-28T10:19:28.459767-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_fan_status, old_state=<state sensor.dazebox_garage_dbh0001_s1_fan_status=unknown; friendly_name=Dazebox Garage - DBH0001-S1 Fan status @ 2026-12-28T10:19:28.332985-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_fan_status=unavailable; restored=True, friendly_name=Fan status, supported_features=0 @ 2026-12-28T10:19:28.459826-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_available_charge_command, old_state=<state sensor.dazebox_garage_dbh0001_s1_available_charge_command=play; options=['stop', 'play'], device_class=enum, friendly_name=Dazebox Garage - DBH0001-S1 Available charge command @ 2026-12-28T10:19:28.333305-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_available_charge_command=unavailable; restored=True, options=['stop', 'play'], device_class=enum, friendly_name=Available charge command, supported_features=0 @ 2026-12-28T10:19:28.459877-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_id, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_id=sess-100; friendly_name=Dazebox Garage - DBH0001-S1 Session ID @ 2026-12-28T10:19:28.333588-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_id=unavailable; restored=True, friendly_name=Session ID, supported_features=0 @ 2026-12-28T10:19:28.459931-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_start, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_start=2026-12-26T01:00:00+00:00; device_class=timestamp, friendly_name=Dazebox Garage - DBH0001-S1 Session start @ 2026-12-28T10:19:28.333899-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_start=unavailable; restored=True, device_class=timestamp, friendly_name=Session start, supported_features=0 @ 2026-12-28T10:19:28.459984-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_duration, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_duration=30.0; unit_of_measurement=min, device_class=duration, friendly_name=Dazebox Garage - DBH0001-S1 Session duration @ 2026-12-28T10:19:28.334249-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_duration=unavailable; restored=True, device_class=duration, friendly_name=Session duration, supported_features=0, unit_of_measurement=min @ 2026-12-28T10:19:28.460035-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=sensor.dazebox_garage_dbh0001_s1_session_user, old_state=<state sensor.dazebox_garage_dbh0001_s1_session_user=Conducteur Test; friendly_name=Dazebox Garage - DBH0001-S1 Session user @ 2026-12-28T10:19:28.334464-08:00>, new_state=<state sensor.dazebox_garage_dbh0001_s1_session_user=unavailable; restored=True, friendly_name=Session user, supported_features=0 @ 2026-12-28T10:19:28.460122-08:00>>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event state_changed[L]: entity_id=switch.dazebox_garage_dbh0001_s1_charging, old_state=<state switch.dazebox_garage_dbh0001_s1_charging=off; friendly_name=Dazebox Garage - DBH0001-S1 Charging @ 2026-12-28T10:19:28.336899-08:00>, new_state=<state switch.dazebox_garage_dbh0001_s1_charging=unavailable; restored=True, friendly_name=Charging, supported_features=0 @ 2026-12-28T10:19:28.460254-08:00>>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to daze_home.tempo_colors: {'version': 1, 'minor_version': 1, 'key': 'daze_home.tempo_colors', 'data': {}}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to auth: {'version': 1, 'minor_version': 1, 'key': 'auth', 'data_func': <bound method AuthStore._data_to_save of <homeassistant.auth.auth_store.AuthStore object at 0x7f09443f0af0>>}
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to core.device_registry: {'version': 1, 'minor_version': 12, 'key': 'core.device_registry', 'data_func': <bound method DeviceRegistry._data_to_save of <homeassistant.helpers.device_registry.DeviceRegistry object at 0x7f09443f19d0>>}
+DEBUG    pytest_homeassistant_custom_component.common:common.py:1547 Writing data to core.entity_registry: {'version': 1, 'minor_version': 20, 'key': 'core.entity_registry', 'data_func': <bound method EntityRegistry._data_to_save of <homeassistant.helpers.entity_registry.EntityRegistry object at 0x7f09443f1e10>>}
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+=========================== short test summary info ============================
+FAILED tests/test_ha_integration_real.py::test_real_websocket_permissions_enforced - TypeError: Object of type MockUser is not JSON serializable
+========================= 1 failed, 25 passed in 0.82s =========================
+Error: Process completed with exit code 1.

@@ -27,7 +27,11 @@ else:
     from homeassistant.helpers import device_registry as dr
     from homeassistant.helpers import entity_registry as er
     from homeassistant.util import dt as dt_util
-    from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
+    from pytest_homeassistant_custom_component.common import (
+        CLIENT_ID,
+        MockConfigEntry,
+        MockUser,
+    )
 
     from custom_components.daze_home.const import (
         CONF_SCAN_INTERVAL,
@@ -169,7 +173,11 @@ else:
         await hass.async_block_till_done()
 
         limited_user = MockUser(groups=[]).add_to_hass(hass)
-        unauth_client = await hass_ws_client(hass, limited_user)
+        limited_refresh = await hass.auth.async_create_refresh_token(
+            limited_user, CLIENT_ID
+        )
+        limited_token = hass.auth.async_create_access_token(limited_refresh)
+        unauth_client = await hass_ws_client(hass, limited_token)
         await unauth_client.send_json(
             {"id": 1, "type": "daze_home/dashboard_action", "action": "start"}
         )
@@ -178,7 +186,11 @@ else:
         assert resp["error"]["code"] == "unauthorized"
         assert fake_daze_backend.commands_executed == []
 
-        admin_client = await hass_ws_client(hass, hass_admin_user)
+        admin_refresh = await hass.auth.async_create_refresh_token(
+            hass_admin_user, CLIENT_ID
+        )
+        admin_token = hass.auth.async_create_access_token(admin_refresh)
+        admin_client = await hass_ws_client(hass, admin_token)
         await admin_client.send_json(
             {"id": 2, "type": "daze_home/dashboard_action", "action": "start"}
         )
