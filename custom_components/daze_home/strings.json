@@ -4,12 +4,17 @@
       "user": {
         "title": "Connect to Daze",
         "description": "Enter your Daze credentials (webportal.dazeservice.com). Only session tokens are stored; your password is never persisted.",
-        "data": { "email": "Email", "password": "Password" }
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
       },
       "reauth_confirm": {
         "title": "Re-authenticate with Daze",
         "description": "Your Daze session could not be renewed automatically. Enter your password again.",
-        "data": { "password": "Password" }
+        "data": {
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -179,53 +184,179 @@
   },
   "entity": {
     "binary_sensor": {
-      "charging": { "name": "Charging" },
-      "paused": { "name": "Charging paused" },
-      "scheduled_paused": { "name": "Scheduled pause" },
-      "smart_tariff_paused": { "name": "Smart tariff pause" },
-      "problem": { "name": "Problem detected" },
-      "online": { "name": "Connectivity" },
-      "eco_mode": { "name": "Eco / solar mode" },
-      "dynamic_load_management": { "name": "Dynamic load management" },
-      "photovoltaic": { "name": "Photovoltaic site" }
+      "charging": {
+        "name": "Charging"
+      },
+      "paused": {
+        "name": "Charging paused"
+      },
+      "scheduled_paused": {
+        "name": "Scheduled pause"
+      },
+      "smart_tariff_paused": {
+        "name": "Smart tariff pause"
+      },
+      "problem": {
+        "name": "Problem detected"
+      },
+      "online": {
+        "name": "Connectivity"
+      },
+      "eco_mode": {
+        "name": "Eco / solar mode"
+      },
+      "dynamic_load_management": {
+        "name": "Dynamic load management"
+      },
+      "photovoltaic": {
+        "name": "Photovoltaic site"
+      }
     },
     "button": {
-      "start_charge": { "name": "Start charging" },
-      "resume_charge": { "name": "Resume charging" },
-      "stop_charge": { "name": "Stop charging" }
+      "start_charge": {
+        "name": "Start charging"
+      },
+      "resume_charge": {
+        "name": "Resume charging"
+      },
+      "stop_charge": {
+        "name": "Stop charging"
+      }
     },
     "sensor": {
-      "power": { "name": "Power" },
-      "session_energy": { "name": "Session energy" },
-      "session_energy_remote": { "name": "Session energy (remoteInfo)" },
-      "charging_current_l1": { "name": "Charging current L1" },
-      "charging_current_l2": { "name": "Charging current L2" },
-      "charging_current_l3": { "name": "Charging current L3" },
-      "voltage_l1": { "name": "Voltage L1" },
-      "voltage_l2": { "name": "Voltage L2" },
-      "voltage_l3": { "name": "Voltage L3" },
-      "board_temperature": { "name": "Board temperature" },
-      "case_temperature": { "name": "Case temperature" },
-      "max_charging_current": { "name": "Max charging current" },
-      "status": { "name": "Status" },
-      "evse_state": { "name": "EVSE state" },
-      "system_error": { "name": "System error" },
-      "fan_status": { "name": "Fan status" },
-      "available_charge_command": { "name": "Available charge command" },
-      "session_id": { "name": "Session ID" },
-      "session_start": { "name": "Session start" },
-      "session_duration": { "name": "Session duration" },
-      "session_user": { "name": "Session user" },
-      "wifi_ssid": { "name": "Wi-Fi SSID" },
-      "software_version": { "name": "Software version" },
-      "firmware_version": { "name": "Firmware version" },
-      "grid_current_l1": { "name": "Grid current L1" },
-      "grid_current_l2": { "name": "Grid current L2" },
-      "grid_current_l3": { "name": "Grid current L3" },
-      "tariff": { "name": "Energy tariff" }
+      "power": {
+        "name": "Power"
+      },
+      "session_energy": {
+        "name": "Session energy"
+      },
+      "session_energy_remote": {
+        "name": "Session energy (remoteInfo)"
+      },
+      "charging_current_l1": {
+        "name": "Charging current L1"
+      },
+      "charging_current_l2": {
+        "name": "Charging current L2"
+      },
+      "charging_current_l3": {
+        "name": "Charging current L3"
+      },
+      "voltage_l1": {
+        "name": "Voltage L1"
+      },
+      "voltage_l2": {
+        "name": "Voltage L2"
+      },
+      "voltage_l3": {
+        "name": "Voltage L3"
+      },
+      "board_temperature": {
+        "name": "Board temperature"
+      },
+      "case_temperature": {
+        "name": "Case temperature"
+      },
+      "max_charging_current": {
+        "name": "Max charging current"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "standby": "Standby",
+          "ev_connected_wait_auth": "Vehicle connected, waiting for authorization",
+          "charging": "Charging",
+          "evse_error": "Error",
+          "ev_connected_authorized": "Vehicle connected, authorized",
+          "ev_connected_wait_power": "Vehicle connected, waiting for power",
+          "preparing": "Preparing",
+          "finishing": "Finishing",
+          "reserved": "Reserved",
+          "scheduled_pause": "Scheduled pause",
+          "smart_tariff_pause": "Smart tariff pause"
+        }
+      },
+      "evse_state": {
+        "name": "EVSE state",
+        "state": {
+          "standby": "Standby",
+          "ev_connected_wait_auth": "Vehicle connected, waiting for authorization",
+          "charging": "Charging",
+          "evse_error": "Error",
+          "ev_connected_authorized": "Vehicle connected, authorized",
+          "ev_connected_wait_power": "Vehicle connected, waiting for power",
+          "preparing": "Preparing",
+          "finishing": "Finishing",
+          "reserved": "Reserved",
+          "scheduled_pause": "Scheduled pause",
+          "smart_tariff_pause": "Smart tariff pause"
+        }
+      },
+      "system_error": {
+        "name": "System error",
+        "state": {
+          "none": "No error",
+          "fault_rcm": "RCM fault",
+          "fault_rcm_test": "RCM self-test fault",
+          "cp_state_e": "Control pilot error (state E)",
+          "fault_contactor": "Contactor fault",
+          "cp_state_invalid": "Invalid control pilot state",
+          "overtemperature": "Overtemperature",
+          "overcurrent": "Overcurrent",
+          "fault_pivot": "Pivot fault",
+          "triggered_rcbo": "RCBO tripped",
+          "evse_not_powered": "Charger not powered",
+          "board_l1_overtemp": "Board L1 overtemperature"
+        }
+      },
+      "fan_status": {
+        "name": "Fan status"
+      },
+      "available_charge_command": {
+        "name": "Available charge command",
+        "state": {
+          "stop": "Stop",
+          "play": "Resume"
+        }
+      },
+      "session_id": {
+        "name": "Session ID"
+      },
+      "session_start": {
+        "name": "Session start"
+      },
+      "session_duration": {
+        "name": "Session duration"
+      },
+      "session_user": {
+        "name": "Session user"
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi SSID"
+      },
+      "software_version": {
+        "name": "Software version"
+      },
+      "firmware_version": {
+        "name": "Firmware version"
+      },
+      "grid_current_l1": {
+        "name": "Grid current L1"
+      },
+      "grid_current_l2": {
+        "name": "Grid current L2"
+      },
+      "grid_current_l3": {
+        "name": "Grid current L3"
+      },
+      "tariff": {
+        "name": "Energy tariff"
+      }
     },
     "switch": {
-      "charging": { "name": "Charging" }
+      "charging": {
+        "name": "Charging"
+      }
     }
   }
 }

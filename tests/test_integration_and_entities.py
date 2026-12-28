@@ -1,4 +1,4 @@
-"""Tests d'intégration : switch, energy TOTAL_INCREASING, via_device_id, options et ajout dynamique."""
+"""Tests d'intégration : switch, energy, via_device_id, options et ajout dynamique."""
 
 from __future__ import annotations
 
@@ -101,7 +101,7 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
         sw._socket.available_charge_command = 0
         self.assertIsNone(sw.is_on)
 
-        # Borne en veille propre (evse_state == 1, aucune session, aucune puissance) -> False (éteint)
+        # Borne en veille propre (evse_state == 1, sans session ni puissance) -> False (éteint)
         sw._socket.session_id = None
         sw._socket.last_power = 0
         sw._socket.last_status = 1
@@ -192,7 +192,7 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
                 self.data = None
                 self.last_update_success = True
 
-        # Appareil nommé « Tarif » -> supprime le suffixe répété (« Tarif » au lieu de « Tarif Tarif énergie »)
+        # Appareil nommé « Tarif » -> supprime le suffixe répété (« Tarif »)
         hass_tarif = FakeHass()
         dev_reg = dr.async_get(hass_tarif)
         dev_reg.async_get_or_create(
@@ -201,7 +201,9 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
             name="Tarif",
         )
         net_tarif = DazeNetwork.from_dict({"uid": "net-tarif", "name": "Tarif"})
-        sensor_tarif = DazeNetworkTariffSensor(_DummyCoord(hass_tarif), self.entry, "net-tarif", net_tarif)  # type: ignore[arg-type]
+        sensor_tarif = DazeNetworkTariffSensor(
+            _DummyCoord(hass_tarif), self.entry, "net-tarif", net_tarif  # type: ignore[arg-type]
+        )
         self.assertIsNone(sensor_tarif.translation_key)
         self.assertIsNone(sensor_tarif.name)
 
@@ -213,7 +215,9 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
             name="Maison Principale",
         )
         net_home = DazeNetwork.from_dict({"uid": "net-home", "name": "Maison Principale"})
-        sensor_home = DazeNetworkTariffSensor(_DummyCoord(hass_home), self.entry, "net-home", net_home)  # type: ignore[arg-type]
+        sensor_home = DazeNetworkTariffSensor(
+            _DummyCoord(hass_home), self.entry, "net-home", net_home  # type: ignore[arg-type]
+        )
         self.assertEqual(sensor_home.translation_key, "tariff")
         self.assertIsNotNone(sensor_home.name)
 

@@ -137,7 +137,8 @@ class DazeCoordinator(DataUpdateCoordinator[DazeAccountData]):
                 raise result
             if isinstance(result, Exception):
                 _LOGGER.warning(
-                    "Échec partiel commandAuthorizations sur %s, conservation de la valeur précédente : %s",
+                    "Échec partiel commandAuthorizations sur %s, "
+                    "conservation de la valeur précédente : %s",
                     evse.serial_number,
                     result,
                 )

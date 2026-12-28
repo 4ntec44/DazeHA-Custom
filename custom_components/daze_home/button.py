@@ -116,6 +116,7 @@ class DazeChargeButton(DazeSocketEntity, ButtonEntity):
             )
         except DazeCannotConnectError as err:
             raise HomeAssistantError(
-                f"Échec de la commande {self.entity_description.key} sur {socket.serial_number} : {err}"
+                f"Échec de la commande {self.entity_description.key} "
+                f"sur {socket.serial_number} : {err}"
             ) from err
         await self.coordinator.async_request_refresh()

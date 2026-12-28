@@ -216,11 +216,63 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "board_temperature": { "name": "Board temperature" },
       "case_temperature": { "name": "Case temperature" },
       "max_charging_current": { "name": "Max charging current" },
-      "status": { "name": "Status" },
-      "evse_state": { "name": "EVSE state" },
-      "system_error": { "name": "System error" },
+      "status": {
+        "name": "Status",
+        "state": {
+          "standby": "Standby",
+          "ev_connected_wait_auth": "Vehicle connected, waiting for authorization",
+          "charging": "Charging",
+          "evse_error": "Error",
+          "ev_connected_authorized": "Vehicle connected, authorized",
+          "ev_connected_wait_power": "Vehicle connected, waiting for power",
+          "preparing": "Preparing",
+          "finishing": "Finishing",
+          "reserved": "Reserved",
+          "scheduled_pause": "Scheduled pause",
+          "smart_tariff_pause": "Smart tariff pause"
+        }
+      },
+      "evse_state": {
+        "name": "EVSE state",
+        "state": {
+          "standby": "Standby",
+          "ev_connected_wait_auth": "Vehicle connected, waiting for authorization",
+          "charging": "Charging",
+          "evse_error": "Error",
+          "ev_connected_authorized": "Vehicle connected, authorized",
+          "ev_connected_wait_power": "Vehicle connected, waiting for power",
+          "preparing": "Preparing",
+          "finishing": "Finishing",
+          "reserved": "Reserved",
+          "scheduled_pause": "Scheduled pause",
+          "smart_tariff_pause": "Smart tariff pause"
+        }
+      },
+      "system_error": {
+        "name": "System error",
+        "state": {
+          "none": "No error",
+          "fault_rcm": "RCM fault",
+          "fault_rcm_test": "RCM self-test fault",
+          "cp_state_e": "Control pilot error (state E)",
+          "fault_contactor": "Contactor fault",
+          "cp_state_invalid": "Invalid control pilot state",
+          "overtemperature": "Overtemperature",
+          "overcurrent": "Overcurrent",
+          "fault_pivot": "Pivot fault",
+          "triggered_rcbo": "RCBO tripped",
+          "evse_not_powered": "Charger not powered",
+          "board_l1_overtemp": "Board L1 overtemperature"
+        }
+      },
       "fan_status": { "name": "Fan status" },
-      "available_charge_command": { "name": "Available charge command" },
+      "available_charge_command": {
+        "name": "Available charge command",
+        "state": {
+          "stop": "Stop",
+          "play": "Resume"
+        }
+      },
       "session_id": { "name": "Session ID" },
       "session_start": { "name": "Session start" },
       "session_duration": { "name": "Session duration" },
@@ -455,11 +507,63 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "board_temperature": { "name": "Temperatura scheda" },
       "case_temperature": { "name": "Temperatura case" },
       "max_charging_current": { "name": "Corrente massima ricarica" },
-      "status": { "name": "Stato" },
-      "evse_state": { "name": "Stato EVSE" },
-      "system_error": { "name": "Errore sistema" },
+      "status": {
+        "name": "Stato",
+        "state": {
+          "standby": "In attesa",
+          "ev_connected_wait_auth": "Veicolo collegato, in attesa di autorizzazione",
+          "charging": "In carica",
+          "evse_error": "Errore",
+          "ev_connected_authorized": "Veicolo collegato, autorizzato",
+          "ev_connected_wait_power": "Veicolo collegato, in attesa di potenza",
+          "preparing": "Preparazione",
+          "finishing": "Fine carica",
+          "reserved": "Riservato",
+          "scheduled_pause": "In pausa (programmata)",
+          "smart_tariff_pause": "In pausa (tariffa smart)"
+        }
+      },
+      "evse_state": {
+        "name": "Stato EVSE",
+        "state": {
+          "standby": "In attesa",
+          "ev_connected_wait_auth": "Veicolo collegato, in attesa di autorizzazione",
+          "charging": "In carica",
+          "evse_error": "Errore",
+          "ev_connected_authorized": "Veicolo collegato, autorizzato",
+          "ev_connected_wait_power": "Veicolo collegato, in attesa di potenza",
+          "preparing": "Preparazione",
+          "finishing": "Fine carica",
+          "reserved": "Riservato",
+          "scheduled_pause": "In pausa (programmata)",
+          "smart_tariff_pause": "In pausa (tariffa smart)"
+        }
+      },
+      "system_error": {
+        "name": "Errore sistema",
+        "state": {
+          "none": "Nessun errore",
+          "fault_rcm": "Guasto RCM",
+          "fault_rcm_test": "Guasto autotest RCM",
+          "cp_state_e": "Errore pilota di controllo (stato E)",
+          "fault_contactor": "Guasto contattore",
+          "cp_state_invalid": "Stato pilota di controllo non valido",
+          "overtemperature": "Sovratemperatura",
+          "overcurrent": "Sovracorrente",
+          "fault_pivot": "Guasto pivot",
+          "triggered_rcbo": "Interruttore differenziale scattato",
+          "evse_not_powered": "Wallbox non alimentata",
+          "board_l1_overtemp": "Sovratemperatura scheda L1"
+        }
+      },
       "fan_status": { "name": "Stato ventola" },
-      "available_charge_command": { "name": "Comando disponibile" },
+      "available_charge_command": {
+        "name": "Comando disponibile",
+        "state": {
+          "stop": "Ferma",
+          "play": "Riprendi"
+        }
+      },
       "session_id": { "name": "ID sessione" },
       "session_start": { "name": "Inizio sessione" },
       "session_duration": { "name": "Durata sessione" },
@@ -694,11 +798,63 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "board_temperature": { "name": "Temperatura placa" },
       "case_temperature": { "name": "Temperatura carcasa" },
       "max_charging_current": { "name": "Corriente máxima de carga" },
-      "status": { "name": "Estado" },
-      "evse_state": { "name": "Estado EVSE" },
-      "system_error": { "name": "Error del sistema" },
+      "status": {
+        "name": "Estado",
+        "state": {
+          "standby": "En espera",
+          "ev_connected_wait_auth": "Vehículo conectado, esperando autorización",
+          "charging": "Cargando",
+          "evse_error": "Error",
+          "ev_connected_authorized": "Vehículo conectado, autorizado",
+          "ev_connected_wait_power": "Vehículo conectado, esperando potencia",
+          "preparing": "Preparando",
+          "finishing": "Finalizando",
+          "reserved": "Reservado",
+          "scheduled_pause": "En pausa (programada)",
+          "smart_tariff_pause": "En pausa (tarifa inteligente)"
+        }
+      },
+      "evse_state": {
+        "name": "Estado EVSE",
+        "state": {
+          "standby": "En espera",
+          "ev_connected_wait_auth": "Vehículo conectado, esperando autorización",
+          "charging": "Cargando",
+          "evse_error": "Error",
+          "ev_connected_authorized": "Vehículo conectado, autorizado",
+          "ev_connected_wait_power": "Vehículo conectado, esperando potencia",
+          "preparing": "Preparando",
+          "finishing": "Finalizando",
+          "reserved": "Reservado",
+          "scheduled_pause": "En pausa (programada)",
+          "smart_tariff_pause": "En pausa (tarifa inteligente)"
+        }
+      },
+      "system_error": {
+        "name": "Error del sistema",
+        "state": {
+          "none": "Sin errores",
+          "fault_rcm": "Fallo RCM",
+          "fault_rcm_test": "Fallo autocomprobación RCM",
+          "cp_state_e": "Error piloto de control (estado E)",
+          "fault_contactor": "Fallo de contactor",
+          "cp_state_invalid": "Estado piloto de control inválido",
+          "overtemperature": "Sobretemperatura",
+          "overcurrent": "Sobrecorriente",
+          "fault_pivot": "Fallo de pivote",
+          "triggered_rcbo": "Diferencial disparado",
+          "evse_not_powered": "Cargador sin alimentación",
+          "board_l1_overtemp": "Sobretemperatura placa L1"
+        }
+      },
       "fan_status": { "name": "Estado del ventilador" },
-      "available_charge_command": { "name": "Comando disponible" },
+      "available_charge_command": {
+        "name": "Comando disponible",
+        "state": {
+          "stop": "Detener",
+          "play": "Reanudar"
+        }
+      },
       "session_id": { "name": "ID de sesión" },
       "session_start": { "name": "Inicio de sesión" },
       "session_duration": { "name": "Duración de sesión" },
@@ -933,11 +1089,63 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "board_temperature": { "name": "主板温度" },
       "case_temperature": { "name": "外壳温度" },
       "max_charging_current": { "name": "最大充电电流" },
-      "status": { "name": "状态" },
-      "evse_state": { "name": "EVSE 状态" },
-      "system_error": { "name": "系统错误" },
+      "status": {
+        "name": "状态",
+        "state": {
+          "standby": "待机中",
+          "ev_connected_wait_auth": "车辆已连接，等待授权",
+          "charging": "充电中",
+          "evse_error": "错误",
+          "ev_connected_authorized": "车辆已连接，已授权",
+          "ev_connected_wait_power": "车辆已连接，等待供电",
+          "preparing": "准备中",
+          "finishing": "充电即将完成",
+          "reserved": "已预约",
+          "scheduled_pause": "定时暂停",
+          "smart_tariff_pause": "智能电价暂停"
+        }
+      },
+      "evse_state": {
+        "name": "EVSE 状态",
+        "state": {
+          "standby": "待机中",
+          "ev_connected_wait_auth": "车辆已连接，等待授权",
+          "charging": "充电中",
+          "evse_error": "错误",
+          "ev_connected_authorized": "车辆已连接，已授权",
+          "ev_connected_wait_power": "车辆已连接，等待供电",
+          "preparing": "准备中",
+          "finishing": "充电即将完成",
+          "reserved": "已预约",
+          "scheduled_pause": "定时暂停",
+          "smart_tariff_pause": "智能电价暂停"
+        }
+      },
+      "system_error": {
+        "name": "系统错误",
+        "state": {
+          "none": "无故障",
+          "fault_rcm": "RCM 故障",
+          "fault_rcm_test": "RCM 自检故障",
+          "cp_state_e": "控制导引错误（状态 E）",
+          "fault_contactor": "接触器故障",
+          "cp_state_invalid": "控制导引状态无效",
+          "overtemperature": "过温",
+          "overcurrent": "过流",
+          "fault_pivot": "枢轴故障",
+          "triggered_rcbo": "漏电断路器跳闸",
+          "evse_not_powered": "充电桩未通电",
+          "board_l1_overtemp": "主板 L1 过温"
+        }
+      },
       "fan_status": { "name": "风扇状态" },
-      "available_charge_command": { "name": "可用充电指令" },
+      "available_charge_command": {
+        "name": "可用充电指令",
+        "state": {
+          "stop": "停止",
+          "play": "继续"
+        }
+      },
       "session_id": { "name": "会话 ID" },
       "session_start": { "name": "开始时间" },
       "session_duration": { "name": "会话时长" },
@@ -1172,11 +1380,63 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "board_temperature": { "name": "基板温度" },
       "case_temperature": { "name": "筐体温度" },
       "max_charging_current": { "name": "最大充電電流" },
-      "status": { "name": "ステータス" },
-      "evse_state": { "name": "EVSE 状態" },
-      "system_error": { "name": "システムエラー" },
+      "status": {
+        "name": "ステータス",
+        "state": {
+          "standby": "待機中",
+          "ev_connected_wait_auth": "車両接続済み（認証待ち）",
+          "charging": "充電中",
+          "evse_error": "エラー",
+          "ev_connected_authorized": "車両接続済み（認証済み）",
+          "ev_connected_wait_power": "車両接続済み（電力待ち）",
+          "preparing": "準備中",
+          "finishing": "充電終了処理中",
+          "reserved": "予約済み",
+          "scheduled_pause": "スケジュール一時停止",
+          "smart_tariff_pause": "スマート料金一時停止"
+        }
+      },
+      "evse_state": {
+        "name": "EVSE 状態",
+        "state": {
+          "standby": "待機中",
+          "ev_connected_wait_auth": "車両接続済み（認証待ち）",
+          "charging": "充電中",
+          "evse_error": "エラー",
+          "ev_connected_authorized": "車両接続済み（認証済み）",
+          "ev_connected_wait_power": "車両接続済み（電力待ち）",
+          "preparing": "準備中",
+          "finishing": "充電終了処理中",
+          "reserved": "予約済み",
+          "scheduled_pause": "スケジュール一時停止",
+          "smart_tariff_pause": "スマート料金一時停止"
+        }
+      },
+      "system_error": {
+        "name": "システムエラー",
+        "state": {
+          "none": "エラーなし",
+          "fault_rcm": "RCM 異常",
+          "fault_rcm_test": "RCM セルフテスト異常",
+          "cp_state_e": "コントロールパイロット異常（状態 E）",
+          "fault_contactor": "コンタクタ異常",
+          "cp_state_invalid": "コントロールパイロット状態無効",
+          "overtemperature": "過熱",
+          "overcurrent": "過電流",
+          "fault_pivot": "ピボット異常",
+          "triggered_rcbo": "漏電ブレーカー作動",
+          "evse_not_powered": "充電器に電源なし",
+          "board_l1_overtemp": "基板 L1 過熱"
+        }
+      },
       "fan_status": { "name": "ファン状態" },
-      "available_charge_command": { "name": "利用可能なコマンド" },
+      "available_charge_command": {
+        "name": "利用可能なコマンド",
+        "state": {
+          "stop": "停止",
+          "play": "再開"
+        }
+      },
       "session_id": { "name": "セッション ID" },
       "session_start": { "name": "開始時刻" },
       "session_duration": { "name": "経過時間" },

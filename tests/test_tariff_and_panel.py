@@ -1,13 +1,13 @@
-"""Tests tarification Tempo 06h-06h, coût par tranche horaire, permissions panneau et échappement carte."""
+"""Tests tarification Tempo 06h-06h, coût par tranche horaire, panneau et carte."""
 
 from __future__ import annotations
 
 import json
 import unittest
-from datetime import datetime, time, timezone
+from datetime import UTC, datetime, time
 from pathlib import Path
 
-from tests.ha_compat import (  # noqa: E402
+from tests.ha_compat import (  # noqa: E402, I001
     FakeConfigEntry,
     FakeConnection,
     FakeHass,
@@ -84,13 +84,13 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         self.assertIn(time(6, 0), scheduled_change_times(opts))
 
         # 25 décembre à 23:00 (après 06:00 -> journée Tempo 25/12 = rouge)
-        dt_eve = datetime(2026, 12, 25, 23, 0, tzinfo=timezone.utc)
+        dt_eve = datetime(2026, 12, 25, 23, 0, tzinfo=UTC)
         self.assertEqual(tempo_effective_date(dt_eve), dt_eve.date())
         hass.states.async_set(
             "sensor.rte_tempo",
             "Rouge",
             attributes={"yesterday": "Blanc"},
-            last_changed=datetime(2026, 12, 25, 6, 0, tzinfo=timezone.utc),
+            last_changed=datetime(2026, 12, 25, 6, 0, tzinfo=UTC),
         )
         res_eve = resolve_tariff(hass, opts, None, at_dt=dt_eve)
         self.assertEqual(res_eve.tempo_color, "red")
@@ -99,18 +99,18 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
 
         # 26 décembre à 02:30 (< 06:00) : même si l'entité passe déjà à "Bleu" à minuit,
         # la règle Tempo 06h->06h doit conserver la couleur de la veille (Rouge).
-        dt_night = datetime(2026, 12, 26, 2, 30, tzinfo=timezone.utc)
+        dt_night = datetime(2026, 12, 26, 2, 30, tzinfo=UTC)
         self.assertEqual(tempo_effective_date(dt_night), dt_eve.date())
         hass.states.async_set(
             "sensor.rte_tempo",
             "Bleu",
-            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=timezone.utc),
+            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=UTC),
         )
         res_night = resolve_tariff(hass, opts, None, at_dt=dt_night)
         self.assertEqual(res_night.tempo_color, "red")
 
         # À 06:00 le 26 décembre, la nouvelle journée Tempo (Bleu) s'applique
-        dt_morning = datetime(2026, 12, 26, 6, 0, tzinfo=timezone.utc)
+        dt_morning = datetime(2026, 12, 26, 6, 0, tzinfo=UTC)
         self.assertEqual(tempo_effective_date(dt_morning), dt_morning.date())
         res_morning = resolve_tariff(hass, opts, None, at_dt=dt_morning)
         self.assertEqual(res_morning.tempo_color, "blue")
@@ -134,7 +134,7 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         await async_load_tempo_cache(hass1)
         hass1.states.async_set("sensor.rte_tempo", "Rouge")
         resolve_tariff(
-            hass1, opts, None, at_dt=datetime(2026, 12, 25, 18, 0, tzinfo=timezone.utc)
+            hass1, opts, None, at_dt=datetime(2026, 12, 25, 18, 0, tzinfo=UTC)
         )
         await async_save_tempo_cache(hass1)
 
@@ -144,15 +144,15 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         hass2.states.async_set(
             "sensor.rte_tempo",
             "Bleu",
-            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=timezone.utc),
+            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=UTC),
         )
         res_after_restart = resolve_tariff(
-            hass2, opts, None, at_dt=datetime(2026, 12, 26, 2, 30, tzinfo=timezone.utc)
+            hass2, opts, None, at_dt=datetime(2026, 12, 26, 2, 30, tzinfo=UTC)
         )
         self.assertEqual(res_after_restart.tempo_color, "red")
         self.assertEqual(res_after_restart.price, 0.16)
 
-        # Filet RestoreEntity si aucun Store préalable : restaure la couleur depuis le dernier état du capteur
+        # Filet RestoreEntity sans Store préalable : restaure la couleur depuis l'état précédent
         hass3 = FakeHass()
         entry3 = FakeConfigEntry(options=opts)
 
@@ -163,21 +163,23 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
                 self.last_update_success = True
 
         net3 = DazeNetwork.from_dict({"uid": "net-3", "name": "Maison"})
-        sensor3 = DazeNetworkTariffSensor(_DummyCoord(hass3), entry3, "net-3", net3)  # type: ignore[arg-type]
+        sensor3 = DazeNetworkTariffSensor(
+            _DummyCoord(hass3), entry3, "net-3", net3  # type: ignore[arg-type]
+        )
         sensor3._last_state = FakeState(
             "sensor.maison_tarif",
             "0.16",
             attributes={"tempo_color": "red"},
-            last_changed=datetime(2026, 12, 25, 23, 30, tzinfo=timezone.utc),
+            last_changed=datetime(2026, 12, 25, 23, 30, tzinfo=UTC),
         )
         await sensor3.async_added_to_hass()
         hass3.states.async_set(
             "sensor.rte_tempo",
             "Bleu",
-            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=timezone.utc),
+            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=UTC),
         )
         res_restored = resolve_tariff(
-            hass3, opts, None, at_dt=datetime(2026, 12, 26, 3, 0, tzinfo=timezone.utc)
+            hass3, opts, None, at_dt=datetime(2026, 12, 26, 3, 0, tzinfo=UTC)
         )
         self.assertEqual(res_restored.tempo_color, "red")
 
@@ -224,17 +226,23 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         )
         # 22:30 -> HP car hc1_start vient de l'entité (23:00), pas du manuel (22:00)
         self.assertEqual(
-            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 22, 30, tzinfo=timezone.utc)).period,
+            resolve_tariff(
+                hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 22, 30, tzinfo=UTC)
+            ).period,
             "hp",
         )
         # 06:30 -> HC car hc1_end vient de l'entité (07:00)
         self.assertEqual(
-            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 6, 30, tzinfo=timezone.utc)).period,
+            resolve_tariff(
+                hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 6, 30, tzinfo=UTC)
+            ).period,
             "hc",
         )
         # 14:30 -> HC via Plage 2 entité (13:00-15:00)
         self.assertEqual(
-            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=timezone.utc)).period,
+            resolve_tariff(
+                hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=UTC)
+            ).period,
             "hc",
         )
 
@@ -253,7 +261,7 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
             hass,
             tempo_opts,
             None,
-            at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=timezone.utc),
+            at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=UTC),
         )
         self.assertEqual(res_tempo_hc2.tempo_color, "white")
         self.assertEqual(res_tempo_hc2.period, "hc")
@@ -263,11 +271,15 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         hass.states.async_set("input_datetime.hc1_start", "unavailable")
         hass.states.async_set("sensor.hc2_end", "unknown")
         self.assertEqual(
-            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 22, 30, tzinfo=timezone.utc)).period,
+            resolve_tariff(
+                hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 22, 30, tzinfo=UTC)
+            ).period,
             "hc",
         )
         self.assertEqual(
-            resolve_tariff(hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=timezone.utc)).period,
+            resolve_tariff(
+                hass, tou_opts, None, at_dt=datetime(2026, 12, 26, 14, 30, tzinfo=UTC)
+            ).period,
             "hp",
         )
 
@@ -304,7 +316,9 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
                 "currency": {"code": "EUR", "symbol": "€"},
             }
         )
-        sensor = DazeNetworkTariffSensor(_DummyCoordinator(hass), entry, "net-1", network)  # type: ignore[arg-type]
+        sensor = DazeNetworkTariffSensor(
+            _DummyCoordinator(hass), entry, "net-1", network  # type: ignore[arg-type]
+        )
         await sensor.async_added_to_hass()
 
         initial_hours = {(kw["hour"], kw["minute"]) for kw, _ in hass._time_trackers}
@@ -418,10 +432,10 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
             OPTION_TARIFF_HC_PRICE: 0.20,
             OPTION_TARIFF_HP_PRICE: 0.40,
         }
-        # Session 05:00 -> 07:00 (2h, total 10 kWh : 6 kWh pendant l'heure HC, 4 kWh pendant l'heure HP)
-        t0 = datetime(2026, 12, 26, 5, 0, tzinfo=timezone.utc)
-        t_switch = datetime(2026, 12, 26, 6, 0, tzinfo=timezone.utc)
-        t1 = datetime(2026, 12, 26, 7, 0, tzinfo=timezone.utc)
+        # Session 05:00 -> 07:00 (2h, 10 kWh : 6 kWh en HC, 4 kWh en HP)
+        t0 = datetime(2026, 12, 26, 5, 0, tzinfo=UTC)
+        t_switch = datetime(2026, 12, 26, 6, 0, tzinfo=UTC)
+        t1 = datetime(2026, 12, 26, 7, 0, tzinfo=UTC)
 
         energy_states = [
             FakeState("sensor.daze_energy", "0.0", last_changed=t0),
@@ -435,7 +449,7 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cost, 2.80)
         self.assertEqual(symbol, "€")
 
-        # Même sans checkpoint intermédiaire à 06:00, la frontière tarifaire est interpolée sur le temps
+        # Sans checkpoint intermédiaire à 06:00, la frontière est interpolée sur le temps
         cost_interp, _ = calculate_session_cost(hass, t0, t1, 10.0, [], [], opts)
         # 50% en HC (0.20) + 50% en HP (0.40) => 5*0.20 + 5*0.40 = 3.00
         self.assertEqual(cost_interp, 3.00)
@@ -448,8 +462,8 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         }
         cost_ent, _ = calculate_session_cost(
             hass,
-            datetime(2026, 12, 26, 5, 0, tzinfo=timezone.utc),
-            datetime(2026, 12, 26, 6, 0, tzinfo=timezone.utc),
+            datetime(2026, 12, 26, 5, 0, tzinfo=UTC),
+            datetime(2026, 12, 26, 6, 0, tzinfo=UTC),
             2.0,
             [],
             [],
@@ -460,8 +474,8 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
 
     def test_past_session_cost_not_recalculated_after_tariff_options_change(self) -> None:
         hass = FakeHass()
-        t0 = datetime(2026, 12, 20, 2, 0, tzinfo=timezone.utc)
-        t1 = datetime(2026, 12, 20, 4, 0, tzinfo=timezone.utc)
+        t0 = datetime(2026, 12, 20, 2, 0, tzinfo=UTC)
+        t1 = datetime(2026, 12, 20, 4, 0, tzinfo=UTC)
 
         # Tarif historisé au moment de la recharge : 0.15 €/kWh (10 kWh -> 1.50 €)
         recorded_tariffs = [
@@ -469,7 +483,7 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
                 "sensor.daze_tariff",
                 "0.15",
                 attributes={"currency_symbol": "€"},
-                last_changed=datetime(2026, 12, 20, 1, 0, tzinfo=timezone.utc),
+                last_changed=datetime(2026, 12, 20, 1, 0, tzinfo=UTC),
             )
         ]
 
@@ -526,7 +540,8 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
                     keys = set(step[section].keys())
                     self.assertTrue(
                         expected_hc_keys.issubset(keys),
-                        f"Clés manquantes dans {path.name} ({step_id}.{section}): {expected_hc_keys - keys}",
+                        f"Clés manquantes dans {path.name} ({step_id}.{section}): "
+                        f"{expected_hc_keys - keys}",
                     )
                     if (step_id, section) not in ref_keys:
                         ref_keys[(step_id, section)] = keys

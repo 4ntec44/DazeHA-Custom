@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 try:
     import pytest
@@ -168,14 +168,18 @@ else:
 
         limited_user = MockUser(is_admin=False, groups=[]).add_to_hass(hass)
         unauth_client = await hass_ws_client(hass, limited_user)
-        await unauth_client.send_json({"id": 1, "type": "daze_home/dashboard_action", "action": "start"})
+        await unauth_client.send_json(
+            {"id": 1, "type": "daze_home/dashboard_action", "action": "start"}
+        )
         resp = await unauth_client.receive_json()
         assert not resp["success"]
         assert resp["error"]["code"] == "unauthorized"
         assert fake_daze_backend.commands_executed == []
 
         admin_client = await hass_ws_client(hass, hass_admin_user)
-        await admin_client.send_json({"id": 2, "type": "daze_home/dashboard_action", "action": "start"})
+        await admin_client.send_json(
+            {"id": 2, "type": "daze_home/dashboard_action", "action": "start"}
+        )
         ok_resp = await admin_client.receive_json()
         assert ok_resp["success"] is True
         assert fake_daze_backend.commands_executed == [("DBH0001-S1", "startcharge")]
@@ -223,7 +227,7 @@ else:
             hass,
             entry.options,
             None,
-            at_dt=datetime(2026, 12, 25, 14, 0, tzinfo=timezone.utc),
+            at_dt=datetime(2026, 12, 25, 14, 0, tzinfo=UTC),
         )
         assert await hass.config_entries.async_unload(entry.entry_id)
         await hass.async_block_till_done()
@@ -239,6 +243,6 @@ else:
             hass,
             entry.options,
             None,
-            at_dt=datetime(2026, 12, 26, 2, 30, tzinfo=timezone.utc),
+            at_dt=datetime(2026, 12, 26, 2, 30, tzinfo=UTC),
         )
         assert night.tempo_color == "red"

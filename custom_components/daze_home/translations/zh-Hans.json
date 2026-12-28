@@ -4,12 +4,17 @@
       "user": {
         "title": "连接到 Daze",
         "description": "输入您的 Daze 账户凭据 (webportal.dazeservice.com)。仅保存会话令牌，不会存储密码。",
-        "data": { "email": "电子邮箱", "password": "密码" }
+        "data": {
+          "email": "电子邮箱",
+          "password": "密码"
+        }
       },
       "reauth_confirm": {
         "title": "重新认证 Daze",
         "description": "无法自动续期您的 Daze 会话，请重新输入密码。",
-        "data": { "password": "密码" }
+        "data": {
+          "password": "密码"
+        }
       }
     },
     "error": {
@@ -179,53 +184,179 @@
   },
   "entity": {
     "binary_sensor": {
-      "charging": { "name": "正在充电" },
-      "paused": { "name": "充电已暂停" },
-      "scheduled_paused": { "name": "定时暂停" },
-      "smart_tariff_paused": { "name": "智能电价暂停" },
-      "problem": { "name": "检测到故障" },
-      "online": { "name": "在线状态" },
-      "eco_mode": { "name": "环保 / 光伏模式" },
-      "dynamic_load_management": { "name": "动态负载均衡" },
-      "photovoltaic": { "name": "光伏站点" }
+      "charging": {
+        "name": "正在充电"
+      },
+      "paused": {
+        "name": "充电已暂停"
+      },
+      "scheduled_paused": {
+        "name": "定时暂停"
+      },
+      "smart_tariff_paused": {
+        "name": "智能电价暂停"
+      },
+      "problem": {
+        "name": "检测到故障"
+      },
+      "online": {
+        "name": "在线状态"
+      },
+      "eco_mode": {
+        "name": "环保 / 光伏模式"
+      },
+      "dynamic_load_management": {
+        "name": "动态负载均衡"
+      },
+      "photovoltaic": {
+        "name": "光伏站点"
+      }
     },
     "button": {
-      "start_charge": { "name": "开始充电" },
-      "resume_charge": { "name": "恢复充电" },
-      "stop_charge": { "name": "停止充电" }
+      "start_charge": {
+        "name": "开始充电"
+      },
+      "resume_charge": {
+        "name": "恢复充电"
+      },
+      "stop_charge": {
+        "name": "停止充电"
+      }
     },
     "sensor": {
-      "power": { "name": "功率" },
-      "session_energy": { "name": "本次充电电量" },
-      "session_energy_remote": { "name": "本次充电电量 (remoteInfo)" },
-      "charging_current_l1": { "name": "充电电流 L1" },
-      "charging_current_l2": { "name": "充电电流 L2" },
-      "charging_current_l3": { "name": "充电电流 L3" },
-      "voltage_l1": { "name": "电压 L1" },
-      "voltage_l2": { "name": "电压 L2" },
-      "voltage_l3": { "name": "电压 L3" },
-      "board_temperature": { "name": "主板温度" },
-      "case_temperature": { "name": "外壳温度" },
-      "max_charging_current": { "name": "最大充电电流" },
-      "status": { "name": "状态" },
-      "evse_state": { "name": "EVSE 状态" },
-      "system_error": { "name": "系统错误" },
-      "fan_status": { "name": "风扇状态" },
-      "available_charge_command": { "name": "可用充电指令" },
-      "session_id": { "name": "会话 ID" },
-      "session_start": { "name": "开始时间" },
-      "session_duration": { "name": "会话时长" },
-      "session_user": { "name": "会话用户" },
-      "wifi_ssid": { "name": "Wi-Fi 名称" },
-      "software_version": { "name": "软件版本" },
-      "firmware_version": { "name": "固件版本" },
-      "grid_current_l1": { "name": "电网电流 L1" },
-      "grid_current_l2": { "name": "电网电流 L2" },
-      "grid_current_l3": { "name": "电网电流 L3" },
-      "tariff": { "name": "电价" }
+      "power": {
+        "name": "功率"
+      },
+      "session_energy": {
+        "name": "本次充电电量"
+      },
+      "session_energy_remote": {
+        "name": "本次充电电量 (remoteInfo)"
+      },
+      "charging_current_l1": {
+        "name": "充电电流 L1"
+      },
+      "charging_current_l2": {
+        "name": "充电电流 L2"
+      },
+      "charging_current_l3": {
+        "name": "充电电流 L3"
+      },
+      "voltage_l1": {
+        "name": "电压 L1"
+      },
+      "voltage_l2": {
+        "name": "电压 L2"
+      },
+      "voltage_l3": {
+        "name": "电压 L3"
+      },
+      "board_temperature": {
+        "name": "主板温度"
+      },
+      "case_temperature": {
+        "name": "外壳温度"
+      },
+      "max_charging_current": {
+        "name": "最大充电电流"
+      },
+      "status": {
+        "name": "状态",
+        "state": {
+          "standby": "待机中",
+          "ev_connected_wait_auth": "车辆已连接，等待授权",
+          "charging": "充电中",
+          "evse_error": "错误",
+          "ev_connected_authorized": "车辆已连接，已授权",
+          "ev_connected_wait_power": "车辆已连接，等待供电",
+          "preparing": "准备中",
+          "finishing": "充电即将完成",
+          "reserved": "已预约",
+          "scheduled_pause": "定时暂停",
+          "smart_tariff_pause": "智能电价暂停"
+        }
+      },
+      "evse_state": {
+        "name": "EVSE 状态",
+        "state": {
+          "standby": "待机中",
+          "ev_connected_wait_auth": "车辆已连接，等待授权",
+          "charging": "充电中",
+          "evse_error": "错误",
+          "ev_connected_authorized": "车辆已连接，已授权",
+          "ev_connected_wait_power": "车辆已连接，等待供电",
+          "preparing": "准备中",
+          "finishing": "充电即将完成",
+          "reserved": "已预约",
+          "scheduled_pause": "定时暂停",
+          "smart_tariff_pause": "智能电价暂停"
+        }
+      },
+      "system_error": {
+        "name": "系统错误",
+        "state": {
+          "none": "无故障",
+          "fault_rcm": "RCM 故障",
+          "fault_rcm_test": "RCM 自检故障",
+          "cp_state_e": "控制导引错误（状态 E）",
+          "fault_contactor": "接触器故障",
+          "cp_state_invalid": "控制导引状态无效",
+          "overtemperature": "过温",
+          "overcurrent": "过流",
+          "fault_pivot": "枢轴故障",
+          "triggered_rcbo": "漏电断路器跳闸",
+          "evse_not_powered": "充电桩未通电",
+          "board_l1_overtemp": "主板 L1 过温"
+        }
+      },
+      "fan_status": {
+        "name": "风扇状态"
+      },
+      "available_charge_command": {
+        "name": "可用充电指令",
+        "state": {
+          "stop": "停止",
+          "play": "继续"
+        }
+      },
+      "session_id": {
+        "name": "会话 ID"
+      },
+      "session_start": {
+        "name": "开始时间"
+      },
+      "session_duration": {
+        "name": "会话时长"
+      },
+      "session_user": {
+        "name": "会话用户"
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi 名称"
+      },
+      "software_version": {
+        "name": "软件版本"
+      },
+      "firmware_version": {
+        "name": "固件版本"
+      },
+      "grid_current_l1": {
+        "name": "电网电流 L1"
+      },
+      "grid_current_l2": {
+        "name": "电网电流 L2"
+      },
+      "grid_current_l3": {
+        "name": "电网电流 L3"
+      },
+      "tariff": {
+        "name": "电价"
+      }
     },
     "switch": {
-      "charging": { "name": "充电" }
+      "charging": {
+        "name": "充电"
+      }
     }
   }
 }

@@ -184,38 +184,85 @@
   },
   "entity": {
     "binary_sensor": {
-      "charging": { "name": "En charge" },
-      "paused": { "name": "Charge en pause" },
-      "scheduled_paused": { "name": "Pause programmée" },
-      "smart_tariff_paused": { "name": "Pause tarif intelligent" },
-      "problem": { "name": "Problème détecté" },
-      "online": { "name": "Connectivité borne" },
-      "eco_mode": { "name": "Mode éco / solaire" },
-      "dynamic_load_management": { "name": "Délestage dynamique (DPM)" },
-      "photovoltaic": { "name": "Installation photovoltaïque" }
+      "charging": {
+        "name": "En charge"
+      },
+      "paused": {
+        "name": "Charge en pause"
+      },
+      "scheduled_paused": {
+        "name": "Pause programmée"
+      },
+      "smart_tariff_paused": {
+        "name": "Pause tarif intelligent"
+      },
+      "problem": {
+        "name": "Problème détecté"
+      },
+      "online": {
+        "name": "Connectivité borne"
+      },
+      "eco_mode": {
+        "name": "Mode éco / solaire"
+      },
+      "dynamic_load_management": {
+        "name": "Délestage dynamique (DPM)"
+      },
+      "photovoltaic": {
+        "name": "Installation photovoltaïque"
+      }
     },
     "button": {
-      "start_charge": { "name": "Démarrer la charge" },
-      "resume_charge": { "name": "Reprendre la charge" },
-      "stop_charge": { "name": "Arrêter la charge" }
+      "start_charge": {
+        "name": "Démarrer la charge"
+      },
+      "resume_charge": {
+        "name": "Reprendre la charge"
+      },
+      "stop_charge": {
+        "name": "Arrêter la charge"
+      }
     },
     "sensor": {
-      "power": { "name": "Puissance" },
-      "session_energy": { "name": "Énergie de session" },
-      "session_energy_remote": { "name": "Énergie de session (remoteInfo)" },
-      "charging_current_l1": { "name": "Courant de charge L1" },
-      "charging_current_l2": { "name": "Courant de charge L2" },
-      "charging_current_l3": { "name": "Courant de charge L3" },
-      "voltage_l1": { "name": "Tension L1" },
-      "voltage_l2": { "name": "Tension L2" },
-      "voltage_l3": { "name": "Tension L3" },
-      "board_temperature": { "name": "Température carte" },
-      "case_temperature": { "name": "Température boîtier" },
-      "max_charging_current": { "name": "Courant de charge max." },
+      "power": {
+        "name": "Puissance"
+      },
+      "session_energy": {
+        "name": "Énergie de session"
+      },
+      "session_energy_remote": {
+        "name": "Énergie de session (remoteInfo)"
+      },
+      "charging_current_l1": {
+        "name": "Courant de charge L1"
+      },
+      "charging_current_l2": {
+        "name": "Courant de charge L2"
+      },
+      "charging_current_l3": {
+        "name": "Courant de charge L3"
+      },
+      "voltage_l1": {
+        "name": "Tension L1"
+      },
+      "voltage_l2": {
+        "name": "Tension L2"
+      },
+      "voltage_l3": {
+        "name": "Tension L3"
+      },
+      "board_temperature": {
+        "name": "Température carte"
+      },
+      "case_temperature": {
+        "name": "Température boîtier"
+      },
+      "max_charging_current": {
+        "name": "Courant de charge max."
+      },
       "status": {
         "name": "Statut",
         "state": {
-          "unknown": "Inconnu",
           "standby": "En veille",
           "ev_connected_wait_auth": "Véhicule connecté, en attente d'autorisation",
           "charging": "En charge",
@@ -223,7 +270,6 @@
           "ev_connected_authorized": "Véhicule connecté, autorisé",
           "ev_connected_wait_power": "Véhicule connecté, en attente de puissance",
           "preparing": "Préparation",
-          "unavailable": "Indisponible",
           "finishing": "Fin de charge",
           "reserved": "Réservé",
           "scheduled_pause": "En pause (programmée)",
@@ -233,7 +279,6 @@
       "evse_state": {
         "name": "État EVSE",
         "state": {
-          "unknown": "Inconnu",
           "standby": "En veille",
           "ev_connected_wait_auth": "Véhicule connecté, en attente d'autorisation",
           "charging": "En charge",
@@ -241,7 +286,6 @@
           "ev_connected_authorized": "Véhicule connecté, autorisé",
           "ev_connected_wait_power": "Véhicule connecté, en attente de puissance",
           "preparing": "Préparation",
-          "unavailable": "Indisponible",
           "finishing": "Fin de charge",
           "reserved": "Réservé",
           "scheduled_pause": "En pause (programmée)",
@@ -265,7 +309,9 @@
           "board_l1_overtemp": "Surchauffe carte L1"
         }
       },
-      "fan_status": { "name": "État ventilateur" },
+      "fan_status": {
+        "name": "État ventilateur"
+      },
       "available_charge_command": {
         "name": "Commande de charge disponible",
         "state": {
@@ -273,20 +319,44 @@
           "play": "Reprendre"
         }
       },
-      "session_id": { "name": "ID de session" },
-      "session_start": { "name": "Début de session" },
-      "session_duration": { "name": "Durée de session" },
-      "session_user": { "name": "Utilisateur de session" },
-      "wifi_ssid": { "name": "SSID Wi-Fi" },
-      "software_version": { "name": "Version logicielle" },
-      "firmware_version": { "name": "Version firmware" },
-      "grid_current_l1": { "name": "Courant réseau L1" },
-      "grid_current_l2": { "name": "Courant réseau L2" },
-      "grid_current_l3": { "name": "Courant réseau L3" },
-      "tariff": { "name": "Tarif énergie" }
+      "session_id": {
+        "name": "ID de session"
+      },
+      "session_start": {
+        "name": "Début de session"
+      },
+      "session_duration": {
+        "name": "Durée de session"
+      },
+      "session_user": {
+        "name": "Utilisateur de session"
+      },
+      "wifi_ssid": {
+        "name": "SSID Wi-Fi"
+      },
+      "software_version": {
+        "name": "Version logicielle"
+      },
+      "firmware_version": {
+        "name": "Version firmware"
+      },
+      "grid_current_l1": {
+        "name": "Courant réseau L1"
+      },
+      "grid_current_l2": {
+        "name": "Courant réseau L2"
+      },
+      "grid_current_l3": {
+        "name": "Courant réseau L3"
+      },
+      "tariff": {
+        "name": "Tarif énergie"
+      }
     },
     "switch": {
-      "charging": { "name": "Charge" }
+      "charging": {
+        "name": "Charge"
+      }
     }
   }
 }

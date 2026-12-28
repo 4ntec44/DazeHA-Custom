@@ -83,7 +83,8 @@ class DazeApiClient:
                         payload = json.loads(body)
                     except ValueError as err:
                         raise DazeCannotConnectError(
-                            f"Non-JSON response on {method} {path} (HTTP {resp.status}): {body[:200]}"
+                            f"Non-JSON response on {method} {path} "
+                            f"(HTTP {resp.status}): {body[:200]}"
                         ) from err
 
                     return payload.get("data") if isinstance(payload, dict) else None

@@ -463,7 +463,8 @@ def _resolve_tempo_color(
     if cached_color is not None:
         return cached_color
 
-    # Si l'entité source a basculé après minuit sans cache préalable, on évite de prendre la couleur du jour suivant.
+    # Si l'entité source a basculé après minuit sans cache préalable,
+    # on évite de prendre la couleur du jour suivant.
     last_changed = getattr(state_obj, "last_changed", None) if state_obj else None
     if isinstance(last_changed, datetime):
         changed_local = dt_util.as_local(last_changed)

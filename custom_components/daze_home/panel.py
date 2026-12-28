@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import datetime, time as dt_time, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+from datetime import time as dt_time
 from pathlib import Path
 from typing import Any
 
@@ -315,7 +316,7 @@ def _build_session_history_sync(
     except ImportError:
         return []
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     start_utc = now - timedelta(days=days)
     sessions: list[dict[str, Any]] = []
 
@@ -498,7 +499,7 @@ def _fallback_live_sessions(
     chargers: list[DazeChargerMap],
 ) -> list[dict[str, Any]]:
     """Retourne la session en cours lorsque le Recorder n'est pas disponible."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     items: list[dict[str, Any]] = []
     for charger in chargers:
         sid_id = charger.entities.get("session_id")

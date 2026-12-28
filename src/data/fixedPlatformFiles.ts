@@ -1423,7 +1423,6 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
       "status": {
         "name": "Statut",
         "state": {
-          "unknown": "Inconnu",
           "standby": "En veille",
           "ev_connected_wait_auth": "Véhicule connecté, en attente d'autorisation",
           "charging": "En charge",
@@ -1431,7 +1430,6 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
           "ev_connected_authorized": "Véhicule connecté, autorisé",
           "ev_connected_wait_power": "Véhicule connecté, en attente de puissance",
           "preparing": "Préparation",
-          "unavailable": "Indisponible",
           "finishing": "Fin de charge",
           "reserved": "Réservé",
           "scheduled_pause": "En pause (programmée)",
@@ -1441,7 +1439,6 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
       "evse_state": {
         "name": "État EVSE",
         "state": {
-          "unknown": "Inconnu",
           "standby": "En veille",
           "ev_connected_wait_auth": "Véhicule connecté, en attente d'autorisation",
           "charging": "En charge",
@@ -1449,7 +1446,6 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
           "ev_connected_authorized": "Véhicule connecté, autorisé",
           "ev_connected_wait_power": "Véhicule connecté, en attente de puissance",
           "preparing": "Préparation",
-          "unavailable": "Indisponible",
           "finishing": "Fin de charge",
           "reserved": "Réservé",
           "scheduled_pause": "En pause (programmée)",
@@ -1509,6 +1505,8 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
+  "after_dependencies": ["recorder"],
+  "categories": ["energy.ev_charging"],
   "codeowners": ["@4ntec44"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom"],

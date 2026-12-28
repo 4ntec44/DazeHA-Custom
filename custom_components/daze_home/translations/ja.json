@@ -4,12 +4,17 @@
       "user": {
         "title": "Daze に接続",
         "description": "webportal.dazeservice.com の認証情報を入力してください。保存されるのはセッショントークンのみで、パスワードは保存されません。",
-        "data": { "email": "メールアドレス", "password": "パスワード" }
+        "data": {
+          "email": "メールアドレス",
+          "password": "パスワード"
+        }
       },
       "reauth_confirm": {
         "title": "Daze 再認証",
         "description": "Daze セッションを自動更新できませんでした。パスワードを再入力してください。",
-        "data": { "password": "パスワード" }
+        "data": {
+          "password": "パスワード"
+        }
       }
     },
     "error": {
@@ -179,53 +184,179 @@
   },
   "entity": {
     "binary_sensor": {
-      "charging": { "name": "充電中" },
-      "paused": { "name": "充電一時停止中" },
-      "scheduled_paused": { "name": "スケジュール一時停止" },
-      "smart_tariff_paused": { "name": "スマート料金一時停止" },
-      "problem": { "name": "異常検出" },
-      "online": { "name": "接続状態" },
-      "eco_mode": { "name": "エコ / 太陽光モード" },
-      "dynamic_load_management": { "name": "動的負荷制御" },
-      "photovoltaic": { "name": "太陽光発電サイト" }
+      "charging": {
+        "name": "充電中"
+      },
+      "paused": {
+        "name": "充電一時停止中"
+      },
+      "scheduled_paused": {
+        "name": "スケジュール一時停止"
+      },
+      "smart_tariff_paused": {
+        "name": "スマート料金一時停止"
+      },
+      "problem": {
+        "name": "異常検出"
+      },
+      "online": {
+        "name": "接続状態"
+      },
+      "eco_mode": {
+        "name": "エコ / 太陽光モード"
+      },
+      "dynamic_load_management": {
+        "name": "動的負荷制御"
+      },
+      "photovoltaic": {
+        "name": "太陽光発電サイト"
+      }
     },
     "button": {
-      "start_charge": { "name": "充電開始" },
-      "resume_charge": { "name": "充電再開" },
-      "stop_charge": { "name": "充電停止" }
+      "start_charge": {
+        "name": "充電開始"
+      },
+      "resume_charge": {
+        "name": "充電再開"
+      },
+      "stop_charge": {
+        "name": "充電停止"
+      }
     },
     "sensor": {
-      "power": { "name": "電力" },
-      "session_energy": { "name": "セッション電力量" },
-      "session_energy_remote": { "name": "セッション電力量 (remoteInfo)" },
-      "charging_current_l1": { "name": "充電電流 L1" },
-      "charging_current_l2": { "name": "充電電流 L2" },
-      "charging_current_l3": { "name": "充電電流 L3" },
-      "voltage_l1": { "name": "電圧 L1" },
-      "voltage_l2": { "name": "電圧 L2" },
-      "voltage_l3": { "name": "電圧 L3" },
-      "board_temperature": { "name": "基板温度" },
-      "case_temperature": { "name": "筐体温度" },
-      "max_charging_current": { "name": "最大充電電流" },
-      "status": { "name": "ステータス" },
-      "evse_state": { "name": "EVSE 状態" },
-      "system_error": { "name": "システムエラー" },
-      "fan_status": { "name": "ファン状態" },
-      "available_charge_command": { "name": "利用可能なコマンド" },
-      "session_id": { "name": "セッション ID" },
-      "session_start": { "name": "開始時刻" },
-      "session_duration": { "name": "経過時間" },
-      "session_user": { "name": "ユーザー" },
-      "wifi_ssid": { "name": "Wi-Fi SSID" },
-      "software_version": { "name": "ソフトウェアバージョン" },
-      "firmware_version": { "name": "ファームウェアバージョン" },
-      "grid_current_l1": { "name": "系統電流 L1" },
-      "grid_current_l2": { "name": "系統電流 L2" },
-      "grid_current_l3": { "name": "系統電流 L3" },
-      "tariff": { "name": "電気料金単価" }
+      "power": {
+        "name": "電力"
+      },
+      "session_energy": {
+        "name": "セッション電力量"
+      },
+      "session_energy_remote": {
+        "name": "セッション電力量 (remoteInfo)"
+      },
+      "charging_current_l1": {
+        "name": "充電電流 L1"
+      },
+      "charging_current_l2": {
+        "name": "充電電流 L2"
+      },
+      "charging_current_l3": {
+        "name": "充電電流 L3"
+      },
+      "voltage_l1": {
+        "name": "電圧 L1"
+      },
+      "voltage_l2": {
+        "name": "電圧 L2"
+      },
+      "voltage_l3": {
+        "name": "電圧 L3"
+      },
+      "board_temperature": {
+        "name": "基板温度"
+      },
+      "case_temperature": {
+        "name": "筐体温度"
+      },
+      "max_charging_current": {
+        "name": "最大充電電流"
+      },
+      "status": {
+        "name": "ステータス",
+        "state": {
+          "standby": "待機中",
+          "ev_connected_wait_auth": "車両接続済み（認証待ち）",
+          "charging": "充電中",
+          "evse_error": "エラー",
+          "ev_connected_authorized": "車両接続済み（認証済み）",
+          "ev_connected_wait_power": "車両接続済み（電力待ち）",
+          "preparing": "準備中",
+          "finishing": "充電終了処理中",
+          "reserved": "予約済み",
+          "scheduled_pause": "スケジュール一時停止",
+          "smart_tariff_pause": "スマート料金一時停止"
+        }
+      },
+      "evse_state": {
+        "name": "EVSE 状態",
+        "state": {
+          "standby": "待機中",
+          "ev_connected_wait_auth": "車両接続済み（認証待ち）",
+          "charging": "充電中",
+          "evse_error": "エラー",
+          "ev_connected_authorized": "車両接続済み（認証済み）",
+          "ev_connected_wait_power": "車両接続済み（電力待ち）",
+          "preparing": "準備中",
+          "finishing": "充電終了処理中",
+          "reserved": "予約済み",
+          "scheduled_pause": "スケジュール一時停止",
+          "smart_tariff_pause": "スマート料金一時停止"
+        }
+      },
+      "system_error": {
+        "name": "システムエラー",
+        "state": {
+          "none": "エラーなし",
+          "fault_rcm": "RCM 異常",
+          "fault_rcm_test": "RCM セルフテスト異常",
+          "cp_state_e": "コントロールパイロット異常（状態 E）",
+          "fault_contactor": "コンタクタ異常",
+          "cp_state_invalid": "コントロールパイロット状態無効",
+          "overtemperature": "過熱",
+          "overcurrent": "過電流",
+          "fault_pivot": "ピボット異常",
+          "triggered_rcbo": "漏電ブレーカー作動",
+          "evse_not_powered": "充電器に電源なし",
+          "board_l1_overtemp": "基板 L1 過熱"
+        }
+      },
+      "fan_status": {
+        "name": "ファン状態"
+      },
+      "available_charge_command": {
+        "name": "利用可能なコマンド",
+        "state": {
+          "stop": "停止",
+          "play": "再開"
+        }
+      },
+      "session_id": {
+        "name": "セッション ID"
+      },
+      "session_start": {
+        "name": "開始時刻"
+      },
+      "session_duration": {
+        "name": "経過時間"
+      },
+      "session_user": {
+        "name": "ユーザー"
+      },
+      "wifi_ssid": {
+        "name": "Wi-Fi SSID"
+      },
+      "software_version": {
+        "name": "ソフトウェアバージョン"
+      },
+      "firmware_version": {
+        "name": "ファームウェアバージョン"
+      },
+      "grid_current_l1": {
+        "name": "系統電流 L1"
+      },
+      "grid_current_l2": {
+        "name": "系統電流 L2"
+      },
+      "grid_current_l3": {
+        "name": "系統電流 L3"
+      },
+      "tariff": {
+        "name": "電気料金単価"
+      }
     },
     "switch": {
-      "charging": { "name": "充電" }
+      "charging": {
+        "name": "充電"
+      }
     }
   }
 }

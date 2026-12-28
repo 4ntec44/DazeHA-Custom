@@ -1,6 +1,8 @@
 {
   "domain": "daze_home",
   "name": "Daze Home",
+  "after_dependencies": ["recorder"],
+  "categories": ["energy.ev_charging"],
   "codeowners": ["@4ntec44"],
   "config_flow": true,
   "dependencies": ["frontend", "http", "panel_custom"],

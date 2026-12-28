@@ -14,7 +14,7 @@ import sys
 import types
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any, Generic, TypeVar
@@ -247,9 +247,16 @@ def _install_homeassistant_shim() -> None:
 
     # util.dt
     dt_mod = _ensure_pkg("homeassistant.util.dt")
-    dt_mod.UTC = timezone.utc  # type: ignore[attr-defined]
-    dt_mod.now = lambda tz=None: datetime.now(tz or timezone.utc).astimezone()  # type: ignore[attr-defined]
-    dt_mod.as_local = lambda value: value.astimezone() if value.tzinfo else value.replace(tzinfo=timezone.utc).astimezone()  # type: ignore[attr-defined]
+    dt_mod.UTC = UTC  # type: ignore[attr-defined]
+
+    def _dt_now(tz: Any = None) -> datetime:
+        return datetime.now(tz or UTC).astimezone()
+
+    def _dt_as_local(value: datetime) -> datetime:
+        return value.astimezone() if value.tzinfo else value.replace(tzinfo=UTC).astimezone()
+
+    dt_mod.now = _dt_now  # type: ignore[attr-defined]
+    dt_mod.as_local = _dt_as_local  # type: ignore[attr-defined]
     def _parse_datetime(val: str) -> datetime | None:
         if not val:
             return None
@@ -305,7 +312,11 @@ def _install_homeassistant_shim() -> None:
 
     # helpers
     aio_helper = _ensure_pkg("homeassistant.helpers.aiohttp_client")
-    aio_helper.async_get_clientsession = lambda hass: getattr(hass, "_clientsession", None)  # type: ignore[attr-defined]
+
+    def _get_clientsession(hass: Any) -> Any:
+        return getattr(hass, "_clientsession", None)
+
+    aio_helper.async_get_clientsession = _get_clientsession  # type: ignore[attr-defined]
 
     typing_mod = _ensure_pkg("homeassistant.helpers.typing")
     typing_mod.StateType = Any  # type: ignore[attr-defined]
@@ -314,7 +325,11 @@ def _install_homeassistant_shim() -> None:
     ep_mod.AddEntitiesCallback = Any  # type: ignore[attr-defined]
 
     ev_mod = _ensure_pkg("homeassistant.helpers.event")
-    ev_mod.async_call_later = lambda hass, delay, action: (lambda: None)  # type: ignore[attr-defined]
+
+    def _async_call_later(hass: Any, delay: Any, action: Any) -> Any:
+        return lambda: None
+
+    ev_mod.async_call_later = _async_call_later  # type: ignore[attr-defined]
 
     def _track_time_change(hass: Any, action: Any, **kwargs: Any) -> Any:
         rec = (kwargs, action)
@@ -486,8 +501,12 @@ def _install_homeassistant_shim() -> None:
         setattr(sel_mod, name, _BaseSelector)
     sel_mod.SelectOptionDict = dict  # type: ignore[attr-defined]
     sel_mod.NumberSelectorMode = types.SimpleNamespace(BOX="box")  # type: ignore[attr-defined]
-    sel_mod.SelectSelectorMode = types.SimpleNamespace(DROPDOWN="dropdown")  # type: ignore[attr-defined]
-    sel_mod.TextSelectorType = types.SimpleNamespace(EMAIL="email", PASSWORD="password")  # type: ignore[attr-defined]
+    sel_mod.SelectSelectorMode = types.SimpleNamespace(  # type: ignore[attr-defined]
+        DROPDOWN="dropdown"
+    )
+    sel_mod.TextSelectorType = types.SimpleNamespace(  # type: ignore[attr-defined]
+        EMAIL="email", PASSWORD="password"
+    )
 
     coord_mod = _ensure_pkg("homeassistant.helpers.update_coordinator")
 
@@ -661,7 +680,9 @@ def _install_homeassistant_shim() -> None:
 
     bs_mod.BinarySensorDeviceClass = BinarySensorDeviceClass  # type: ignore[attr-defined]
     bs_mod.BinarySensorEntity = BinarySensorEntity  # type: ignore[attr-defined]
-    bs_mod.BinarySensorEntityDescription = BinarySensorEntityDescription  # type: ignore[attr-defined]
+    bs_mod.BinarySensorEntityDescription = (  # type: ignore[attr-defined]
+        BinarySensorEntityDescription
+    )
 
     btn_mod = _ensure_pkg("homeassistant.components.button")
 
@@ -722,8 +743,15 @@ def _install_homeassistant_shim() -> None:
 
     # frontend / http / panel_custom / websocket_api / recorder
     fe_mod = _ensure_pkg("homeassistant.components.frontend")
-    fe_mod.add_extra_js_url = lambda hass, url: None  # type: ignore[attr-defined]
-    fe_mod.async_remove_panel = lambda hass, url_path, warn_if_unknown=False: None  # type: ignore[attr-defined]
+
+    def _add_extra_js_url(hass: Any, url: str) -> None:
+        return None
+
+    def _async_remove_panel(hass: Any, url_path: str, warn_if_unknown: bool = False) -> None:
+        return None
+
+    fe_mod.add_extra_js_url = _add_extra_js_url  # type: ignore[attr-defined]
+    fe_mod.async_remove_panel = _async_remove_panel  # type: ignore[attr-defined]
 
     http_mod = _ensure_pkg("homeassistant.components.http")
 
@@ -757,14 +785,24 @@ def _install_homeassistant_shim() -> None:
 
     ws_mod.websocket_command = websocket_command  # type: ignore[attr-defined]
     ws_mod.async_response = async_response  # type: ignore[attr-defined]
-    ws_mod.async_register_command = lambda hass, handler: hass.data.setdefault("_ws_commands", []).append(handler)  # type: ignore[attr-defined]
+    def _async_register_command(hass: Any, handler: Any) -> None:
+        hass.data.setdefault("_ws_commands", []).append(handler)
+
+    ws_mod.async_register_command = _async_register_command  # type: ignore[attr-defined]
     ws_mod.ActiveConnection = Any  # type: ignore[attr-defined]
 
     rec_mod = _ensure_pkg("homeassistant.components.recorder")
     rec_hist_mod = _ensure_pkg("homeassistant.components.recorder.history")
-    rec_hist_mod.get_significant_states = lambda *args, **kwargs: {}  # type: ignore[attr-defined]
+
+    def _get_significant_states(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        return {}
+
+    def _get_instance(hass: Any) -> Any:
+        return None
+
+    rec_hist_mod.get_significant_states = _get_significant_states  # type: ignore[attr-defined]
     rec_mod.history = rec_hist_mod  # type: ignore[attr-defined]
-    rec_mod.get_instance = lambda hass: None  # type: ignore[attr-defined]
+    rec_mod.get_instance = _get_instance  # type: ignore[attr-defined]
 
 
 ensure_test_dependencies()
@@ -775,7 +813,7 @@ class FakeState:
     entity_id: str
     state: str
     attributes: dict[str, Any] = field(default_factory=dict)
-    last_changed: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    last_changed: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class FakeStates:
@@ -798,7 +836,7 @@ class FakeStates:
             entity_id=entity_id,
             state=state,
             attributes=dict(attributes or {}),
-            last_changed=last_changed or datetime.now(timezone.utc),
+            last_changed=last_changed or datetime.now(UTC),
         )
         self._states[entity_id] = st
         if self._hass is not None:
@@ -1157,12 +1195,14 @@ class FakeDazeBackend:
                         400,
                         {"__type": "NotAuthorizedException", "message": "Invalid credentials"},
                     )
-            elif flow == "REFRESH_TOKEN_AUTH":
-                if params.get("REFRESH_TOKEN") != self.refresh_token:
-                    return _FakeResponse(
-                        400,
-                        {"__type": "NotAuthorizedException", "message": "Invalid refresh token"},
-                    )
+            elif (
+                flow == "REFRESH_TOKEN_AUTH"
+                and params.get("REFRESH_TOKEN") != self.refresh_token
+            ):
+                return _FakeResponse(
+                    400,
+                    {"__type": "NotAuthorizedException", "message": "Invalid refresh token"},
+                )
             self.token_counter += 1
             self.access_token = f"access-tok-{self.token_counter}"
             self.id_token = f"id-tok-{self.token_counter}"
@@ -1195,13 +1235,23 @@ class FakeDazeBackend:
 
         decoded_path = unquote(path)
         if m == "GET" and decoded_path == f"/v3/users/{self.email}/":
-            return _FakeResponse(200, {"data": {"identityId": self.identity_id, "email": self.email}})
+            return _FakeResponse(
+                200, {"data": {"identityId": self.identity_id, "email": self.email}}
+            )
         if m == "GET" and decoded_path == f"/v3/users/{self.email}/networks":
             return _FakeResponse(200, {"data": self.networks})
-        if m == "GET" and decoded_path.startswith("/v3/networks/") and decoded_path.endswith("/evses"):
+        if (
+            m == "GET"
+            and decoded_path.startswith("/v3/networks/")
+            and decoded_path.endswith("/evses")
+        ):
             net_uid = decoded_path.split("/")[3]
             return _FakeResponse(200, {"data": self.evses_by_network.get(net_uid, [])})
-        if m == "GET" and decoded_path.startswith("/v3/sockets/") and decoded_path.endswith("/remoteInfo"):
+        if (
+            m == "GET"
+            and decoded_path.startswith("/v3/sockets/")
+            and decoded_path.endswith("/remoteInfo")
+        ):
             sock_serial = decoded_path.split("/")[3]
             info = self.remote_info_by_socket.get(sock_serial)
             if info is None:
