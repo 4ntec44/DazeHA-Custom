@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import unittest
 
-from tests.ha_compat import FakeClientSession, FakeDazeBackend  # noqa: E402,F401
+from tests.ha_compat import FakeClientSession, FakeDazeBackend
+
+# isort: split
 from custom_components.daze_home.api import DazeApiClient  # noqa: E402
 from custom_components.daze_home.auth import CognitoDirectAuthStrategy, DazeAuth  # noqa: E402
 from custom_components.daze_home.exceptions import DazeCannotConnectError  # noqa: E402

@@ -7,13 +7,15 @@ import unittest
 from datetime import UTC, datetime, time
 from pathlib import Path
 
-from tests.ha_compat import (  # noqa: E402, I001
+from tests.ha_compat import (
     FakeConfigEntry,
     FakeConnection,
     FakeHass,
     FakeState,
     FakeUser,
 )
+
+# isort: split
 from homeassistant.components import websocket_api  # noqa: E402
 from homeassistant.helpers import device_registry as dr  # noqa: E402
 from homeassistant.helpers import entity_registry as er  # noqa: E402

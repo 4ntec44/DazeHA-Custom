@@ -34,8 +34,8 @@ from homeassistant.helpers.selector import (
     TimeSelector,
 )
 
-from .auth import CognitoDirectAuthStrategy, DazeAuth, TokenSet
 from .api import DazeApiClient
+from .auth import CognitoDirectAuthStrategy, DazeAuth, TokenSet
 from .const import (
     CONF_SCAN_INTERVAL,
     CONF_TOKEN,

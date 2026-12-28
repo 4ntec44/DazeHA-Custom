@@ -15,7 +15,7 @@ import types
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 from typing import Any, Generic, TypeVar
 from urllib.parse import unquote
@@ -193,32 +193,32 @@ def _install_homeassistant_shim() -> None:
     # const
     const = _ensure_pkg("homeassistant.const")
 
-    class Platform(str, Enum):
+    class Platform(StrEnum):
         BINARY_SENSOR = "binary_sensor"
         BUTTON = "button"
         SENSOR = "sensor"
         SWITCH = "switch"
 
-    class EntityCategory(str, Enum):
+    class EntityCategory(StrEnum):
         CONFIG = "config"
         DIAGNOSTIC = "diagnostic"
 
-    class UnitOfPower(str, Enum):
+    class UnitOfPower(StrEnum):
         WATT = "W"
 
-    class UnitOfEnergy(str, Enum):
+    class UnitOfEnergy(StrEnum):
         KILO_WATT_HOUR = "kWh"
 
-    class UnitOfElectricCurrent(str, Enum):
+    class UnitOfElectricCurrent(StrEnum):
         AMPERE = "A"
 
-    class UnitOfElectricPotential(str, Enum):
+    class UnitOfElectricPotential(StrEnum):
         VOLT = "V"
 
-    class UnitOfTemperature(str, Enum):
+    class UnitOfTemperature(StrEnum):
         CELSIUS = "°C"
 
-    class UnitOfTime(str, Enum):
+    class UnitOfTime(StrEnum):
         MINUTES = "min"
 
     const.CONF_EMAIL = "email"  # type: ignore[attr-defined]
@@ -663,7 +663,7 @@ def _install_homeassistant_shim() -> None:
 
     bs_mod = _ensure_pkg("homeassistant.components.binary_sensor")
 
-    class BinarySensorDeviceClass(str, Enum):
+    class BinarySensorDeviceClass(StrEnum):
         BATTERY_CHARGING = "battery_charging"
         CONNECTIVITY = "connectivity"
         PROBLEM = "problem"
@@ -699,7 +699,7 @@ def _install_homeassistant_shim() -> None:
 
     sen_mod = _ensure_pkg("homeassistant.components.sensor")
 
-    class SensorDeviceClass(str, Enum):
+    class SensorDeviceClass(StrEnum):
         POWER = "power"
         ENERGY = "energy"
         CURRENT = "current"
@@ -709,7 +709,7 @@ def _install_homeassistant_shim() -> None:
         TIMESTAMP = "timestamp"
         DURATION = "duration"
 
-    class SensorStateClass(str, Enum):
+    class SensorStateClass(StrEnum):
         MEASUREMENT = "measurement"
         TOTAL = "total"
         TOTAL_INCREASING = "total_increasing"
@@ -884,7 +884,7 @@ class FakeConfigEntries:
     ) -> None:
         self.forwarded.append((entry.entry_id, list(platforms)))
         for plat in platforms:
-            plat_name = plat.value if isinstance(plat, Enum) else str(plat)
+            plat_name = plat.value if isinstance(plat, StrEnum) else str(plat)
             mod = importlib.import_module(f"custom_components.daze_home.{plat_name}")
             added = self._hass.added_entities.setdefault(plat_name, [])
             await mod.async_setup_entry(

@@ -8,12 +8,14 @@ import time
 import unittest
 from pathlib import Path
 
-from tests.ha_compat import (  # noqa: E402
+from tests.ha_compat import (
     FakeClientSession,
     FakeConfigEntry,
     FakeDazeBackend,
     FakeHass,
 )
+
+# isort: split
 from homeassistant.components.sensor import SensorStateClass  # noqa: E402
 from homeassistant.const import CONF_EMAIL  # noqa: E402
 from homeassistant.helpers import device_registry as dr  # noqa: E402
@@ -25,7 +27,6 @@ from custom_components.daze_home.sensor import (  # noqa: E402
     SOCKET_SENSOR_DESCRIPTIONS,
     DazeNetworkTariffSensor,
 )
-
 
 ROOT = Path(__file__).resolve().parent.parent
 

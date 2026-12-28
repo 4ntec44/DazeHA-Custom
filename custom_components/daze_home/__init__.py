@@ -28,7 +28,7 @@ from .panel import (
 )
 from .tariff import async_load_tempo_cache, async_save_tempo_cache
 
-DazeConfigEntry: TypeAlias = ConfigEntry[DazeCoordinator]
+DazeConfigEntry: TypeAlias = ConfigEntry[DazeCoordinator]  # noqa: UP040
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
