@@ -944,6 +944,8 @@ class FakeConfigEntry:
         self.unique_id = unique_id
         self.version = version
         self.state: Any = None
+        self.pref_disable_polling: bool = False
+        self.pref_disable_new_entities: bool = False
         self.runtime_data: Any = None
         self._update_listeners: list[Any] = []
         self._unload_callbacks: list[Any] = []

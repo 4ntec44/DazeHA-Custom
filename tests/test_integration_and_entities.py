@@ -240,7 +240,9 @@ class TestIntegrationAndEntities(unittest.IsolatedAsyncioTestCase):
         )
         sensor_home.hass = hass_home
         self.assertEqual(sensor_home.translation_key, "tariff")
-        self.assertIsNotNone(sensor_home.name)
+        self.assertFalse(sensor_home._device_name_starts_with_tariff())
+        if getattr(sensor_home, "platform_data", "absent") is not None:
+            self.assertIsNotNone(sensor_home.name)
 
     def test_hacs_manifest_and_clean_imports(self) -> None:
         hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))

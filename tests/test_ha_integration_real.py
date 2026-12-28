@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from datetime import UTC, datetime
+from unittest.mock import patch
 
 try:
     import pytest
@@ -25,6 +26,7 @@ else:
     from homeassistant.data_entry_flow import FlowResultType
     from homeassistant.helpers import device_registry as dr
     from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
     from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
 
     from custom_components.daze_home.const import (
@@ -166,7 +168,7 @@ else:
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        limited_user = MockUser(is_admin=False, groups=[]).add_to_hass(hass)
+        limited_user = MockUser(groups=[]).add_to_hass(hass)
         unauth_client = await hass_ws_client(hass, limited_user)
         await unauth_client.send_json(
             {"id": 1, "type": "daze_home/dashboard_action", "action": "start"}
@@ -222,27 +224,28 @@ else:
         assert result3["type"] is FlowResultType.CREATE_ENTRY
         await hass.async_block_till_done()
 
-        # Enregistre la couleur Tempo du jour puis décharge (sauvegarde sur .storage)
-        resolve_tariff(
-            hass,
-            entry.options,
-            None,
-            at_dt=datetime(2026, 12, 25, 14, 0, tzinfo=UTC),
-        )
-        assert await hass.config_entries.async_unload(entry.entry_id)
-        await hass.async_block_till_done()
+        with patch.object(dt_util, "DEFAULT_TIME_ZONE", UTC):
+            # Enregistre la couleur Tempo du jour puis décharge (sauvegarde sur .storage)
+            resolve_tariff(
+                hass,
+                entry.options,
+                None,
+                at_dt=datetime(2026, 12, 25, 14, 0, tzinfo=UTC),
+            )
+            assert await hass.config_entries.async_unload(entry.entry_id)
+            await hass.async_block_till_done()
 
-        # Simule un redémarrage : vide le cache mémoire, recharge depuis Store,
-        # puis vérifie à 02:30 le 26/12 alors que l'entité affiche déjà Bleu.
-        hass.data.pop("_daze_tempo_day_colors", None)
-        hass.data.pop("_daze_tempo_store", None)
-        await async_load_tempo_cache(hass)
-        hass.states.async_set("sensor.rte_tempo", "Bleu")
+            # Simule un redémarrage : vide le cache mémoire, recharge depuis Store,
+            # puis vérifie à 02:30 le 26/12 alors que l'entité affiche déjà Bleu.
+            hass.data.pop("_daze_tempo_day_colors", None)
+            hass.data.pop("_daze_tempo_store", None)
+            await async_load_tempo_cache(hass)
+            hass.states.async_set("sensor.rte_tempo", "Bleu")
 
-        night = resolve_tariff(
-            hass,
-            entry.options,
-            None,
-            at_dt=datetime(2026, 12, 26, 2, 30, tzinfo=UTC),
-        )
+            night = resolve_tariff(
+                hass,
+                entry.options,
+                None,
+                at_dt=datetime(2026, 12, 26, 2, 30, tzinfo=UTC),
+            )
         assert night.tempo_color == "red"

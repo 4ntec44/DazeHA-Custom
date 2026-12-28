@@ -187,15 +187,18 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
             last_changed=datetime(2026, 12, 25, 23, 30, tzinfo=UTC),
         )
         sensor3._last_state = last_state
-        with patch.object(
-            sensor3, "async_get_last_state", new=AsyncMock(return_value=last_state)
+        with (
+            patch.object(
+                sensor3, "async_get_last_state", new=AsyncMock(return_value=last_state)
+            ),
+            patch.object(sensor3, "async_write_ha_state", return_value=None),
         ):
             await sensor3.async_added_to_hass()
-        hass3.states.async_set(
-            "sensor.rte_tempo",
-            "Bleu",
-            last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=UTC),
-        )
+            hass3.states.async_set(
+                "sensor.rte_tempo",
+                "Bleu",
+                last_changed=datetime(2026, 12, 26, 0, 1, tzinfo=UTC),
+            )
         res_restored = resolve_tariff(
             hass3, opts, None, at_dt=datetime(2026, 12, 26, 3, 0, tzinfo=UTC)
         )
@@ -350,7 +353,8 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         )
 
         # Modification du helper HA -> reprogramme immédiatement les déclencheurs quotidiens
-        hass.states.async_set("input_datetime.hc_start", "21:15:00")
+        with patch.object(sensor, "async_write_ha_state", return_value=None):
+            hass.states.async_set("input_datetime.hc_start", "21:15:00")
         updated_hours = {(kw["hour"], kw["minute"]) for kw, _ in hass._time_trackers}
         self.assertEqual(updated_hours, {(21, 15), (6, 30)})
 
