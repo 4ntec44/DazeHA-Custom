@@ -489,14 +489,15 @@ class DazeOptionsFlow(OptionsFlow):
                 end_key=OPTION_TARIFF_HC_END,
                 start_entity_key=OPTION_TARIFF_HC_START_ENTITY,
                 end_entity_key=OPTION_TARIFF_HC_END_ENTITY,
-            ):
-                errors["base"] = "invalid_time_range"
-            elif cleaned.get(OPTION_TARIFF_HC2_ENABLED) and not self._hc_window_valid(
-                cleaned,
-                start_key=OPTION_TARIFF_HC2_START,
-                end_key=OPTION_TARIFF_HC2_END,
-                start_entity_key=OPTION_TARIFF_HC2_START_ENTITY,
-                end_entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+            ) or (
+                cleaned.get(OPTION_TARIFF_HC2_ENABLED)
+                and not self._hc_window_valid(
+                    cleaned,
+                    start_key=OPTION_TARIFF_HC2_START,
+                    end_key=OPTION_TARIFF_HC2_END,
+                    start_entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+                    end_entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+                )
             ):
                 errors["base"] = "invalid_time_range"
             else:
@@ -551,14 +552,15 @@ class DazeOptionsFlow(OptionsFlow):
                 end_key=OPTION_TARIFF_HC_END,
                 start_entity_key=OPTION_TARIFF_HC_START_ENTITY,
                 end_entity_key=OPTION_TARIFF_HC_END_ENTITY,
-            ):
-                errors["base"] = "invalid_time_range"
-            elif cleaned.get(OPTION_TARIFF_HC2_ENABLED) and not self._hc_window_valid(
-                cleaned,
-                start_key=OPTION_TARIFF_HC2_START,
-                end_key=OPTION_TARIFF_HC2_END,
-                start_entity_key=OPTION_TARIFF_HC2_START_ENTITY,
-                end_entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+            ) or (
+                cleaned.get(OPTION_TARIFF_HC2_ENABLED)
+                and not self._hc_window_valid(
+                    cleaned,
+                    start_key=OPTION_TARIFF_HC2_START,
+                    end_key=OPTION_TARIFF_HC2_END,
+                    start_entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+                    end_entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+                )
             ):
                 errors["base"] = "invalid_time_range"
             else:
