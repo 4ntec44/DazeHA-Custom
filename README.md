@@ -6,6 +6,25 @@
 
 Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
 
+## Captures d’écran
+
+> Toutes les données affichées ci-dessous (sites, bornes, puissances, sessions, conducteurs, entités et tarifs) sont **purement fictives** et fournies uniquement à titre d’illustration.
+
+### Panneau latéral — Vue Bornes (temps réel & multi-bornes)
+![Tableau de bord Daze Home — Vue Bornes](docs/screenshots/dashboard-overview.jpg)
+
+### Panneau latéral — Historique des sessions et coûts
+![Tableau de bord Daze Home — Historique des sessions](docs/screenshots/dashboard-history.jpg)
+
+### Carte Lovelace native recto-verso (`custom:daze-home-card`)
+![Carte Lovelace Daze Home — Recto et Verso](docs/screenshots/lovelace-card.jpg)
+
+### Paramétrage — Options générales de l’intégration
+![Options générales Daze Home](docs/screenshots/settings-general.jpg)
+
+### Paramétrage — Tarification EDF Tempo et plages Heures Creuses
+![Paramétrage tarifaire Tempo EDF Daze Home](docs/screenshots/settings-tariff-tempo.jpg)
+
 ## Fonctionnalités
 
 ### Pilotage intelligent de la charge
