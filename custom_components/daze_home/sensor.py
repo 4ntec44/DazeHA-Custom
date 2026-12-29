@@ -468,8 +468,17 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
         if dev_entry is not None:
             dev_name = dev_entry.name_by_user or dev_entry.name
         elif self.hass is not None:
-            reg_dev = dr.async_get(self.hass).async_get_device(
-                identifiers={(DOMAIN, self._network_uid)}
+            dev_reg = dr.async_get(self.hass)
+            ident = (DOMAIN, self._network_uid)
+            reg_dev = next(
+                (
+                    dev
+                    for dev in dr.async_entries_for_config_entry(
+                        dev_reg, self._entry.entry_id
+                    )
+                    if ident in dev.identifiers
+                ),
+                None,
             )
             if reg_dev is not None:
                 dev_name = reg_dev.name_by_user or reg_dev.name

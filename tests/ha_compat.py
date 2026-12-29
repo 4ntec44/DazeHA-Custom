@@ -462,10 +462,22 @@ def _install_homeassistant_shim() -> None:
             hass._device_registry = DeviceRegistry()
         return hass._device_registry
 
+    def dr_async_entries_for_config_entry(
+        registry: DeviceRegistry, config_entry_id: str
+    ) -> list[DeviceEntry]:
+        return [
+            dev
+            for dev in registry.devices.values()
+            if config_entry_id in dev.config_entries
+        ]
+
     dr_mod.DeviceInfo = DeviceInfo  # type: ignore[attr-defined]
     dr_mod.DeviceEntry = DeviceEntry  # type: ignore[attr-defined]
     dr_mod.DeviceRegistry = DeviceRegistry  # type: ignore[attr-defined]
     dr_mod.async_get = dr_async_get  # type: ignore[attr-defined]
+    dr_mod.async_entries_for_config_entry = (  # type: ignore[attr-defined]
+        dr_async_entries_for_config_entry
+    )
 
     er_mod = _ensure_pkg("homeassistant.helpers.entity_registry")
 
@@ -1141,6 +1153,16 @@ def _fake_dr_async_get(hass: Any) -> FakeDeviceRegistry:
     return hass._device_registry
 
 
+def _fake_dr_entries_for_config_entry(
+    registry: FakeDeviceRegistry, config_entry_id: str
+) -> list[FakeDeviceEntry]:
+    return [
+        dev
+        for dev in registry.devices.values()
+        if config_entry_id in dev.config_entries
+    ]
+
+
 def _fake_er_async_get(hass: Any) -> FakeEntityRegistry:
     if not hasattr(hass, "_entity_registry"):
         hass._entity_registry = FakeEntityRegistry()
@@ -1190,6 +1212,13 @@ def patch_fake_hass_env() -> Any:
 
             stack.enter_context(patch.object(dt_util, "DEFAULT_TIME_ZONE", UTC))
             stack.enter_context(patch.object(dr, "async_get", _fake_dr_async_get))
+            stack.enter_context(
+                patch.object(
+                    dr,
+                    "async_entries_for_config_entry",
+                    _fake_dr_entries_for_config_entry,
+                )
+            )
             stack.enter_context(patch.object(er, "async_get", _fake_er_async_get))
             stack.enter_context(patch.object(er, "RegistryEntry", FakeRegistryEntry))
             stack.enter_context(patch("custom_components.daze_home.tariff.Store", FakeStore))
