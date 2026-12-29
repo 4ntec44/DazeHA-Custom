@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.8)
+# Documentation complète — Daze Home (v1.3.9)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.8` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.9` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -418,6 +418,10 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.9 — Compatibilité Home Assistant 2027.8 (`device_registry`)
+- **`sensor.py`** : remplacement de l’appel déprécié `DeviceRegistry.async_get_device()` (supprimé dans Home Assistant `2027.8.0`) par une recherche scopée sur l’entrée de configuration via `dr.async_entries_for_config_entry(dev_reg, self._entry.entry_id)`.
+- **Tests (`tests/ha_compat.py` & `tests/test_ha_integration_real.py`)** : ajout de `async_entries_for_config_entry` au registre simulé et corrections de compatibilité CI `pytest-homeassistant-custom-component` (jetons WebSocket, fuseau UTC, `MockUser`, `FakeConfigEntry`, `async_write_ha_state`).
 
 ### v1.3.8 — Prix du kWh en temps réel sur le tableau de bord et la carte Lovelace
 - **`daze-home-panel.js`** : affichage permanent du prix en temps réel du kWh (à 4 décimales) dans l’aperçu principal, aussi bien en mode une seule borne qu’en multi-bornes et même si les statistiques de session sont masquées, avec alignement à 4 décimales sur la barre de synthèse du parc et étiquettes traduites (API, Fixe, HP/HC, couleurs Tempo) dans les 6 langues.

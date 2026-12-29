@@ -1057,8 +1057,17 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
         if dev_entry is not None:
             dev_name = dev_entry.name_by_user or dev_entry.name
         elif self.hass is not None:
-            reg_dev = dr.async_get(self.hass).async_get_device(
-                identifiers={(DOMAIN, self._network_uid)}
+            dev_reg = dr.async_get(self.hass)
+            ident = (DOMAIN, self._network_uid)
+            reg_dev = next(
+                (
+                    dev
+                    for dev in dr.async_entries_for_config_entry(
+                        dev_reg, self._entry.entry_id
+                    )
+                    if ident in dev.identifiers
+                ),
+                None,
             )
             if reg_dev is not None:
                 dev_name = reg_dev.name_by_user or reg_dev.name
@@ -1501,7 +1510,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), liens publics DazeHA-Custom et version 1.3.8.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), liens publics DazeHA-Custom et version 1.3.9.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
@@ -1515,7 +1524,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/DazeHA-Custom/issues",
   "requirements": [],
-  "version": "1.3.8"
+  "version": "1.3.9"
 }
 `,
   },
@@ -1571,7 +1580,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze-home"
-version = "1.3.8"
+version = "1.3.9"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"
