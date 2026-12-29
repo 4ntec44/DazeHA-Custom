@@ -24,6 +24,7 @@ export const REPO_META_FILES: FixedFile[] = [
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![Version](https://img.shields.io/badge/Version-1.3.10-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans le Marketplace.](https://home-assistant.io)](https://home-assistant.io)
 
 Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
 
