@@ -1510,7 +1510,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), liens publics DazeHA-Custom et version 1.3.10.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), pré-requis Marketplace (categories, connectivity, issue_tracker, version), liens publics DazeHA-Custom et version 1.3.10.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
@@ -1518,6 +1518,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
   "categories": ["energy.ev_charging"],
   "codeowners": ["@4ntec44"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "dependencies": ["frontend", "http", "panel_custom"],
   "documentation": "https://github.com/4ntec44/DazeHA-Custom",
   "integration_type": "hub",

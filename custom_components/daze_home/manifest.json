@@ -5,6 +5,7 @@
   "categories": ["energy.ev_charging"],
   "codeowners": ["@4ntec44"],
   "config_flow": true,
+  "connectivity": ["cloud"],
   "dependencies": ["frontend", "http", "panel_custom"],
   "documentation": "https://github.com/4ntec44/DazeHA-Custom",
   "integration_type": "hub",
