@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.9)
+# Documentation complète — Daze Home (v1.3.10)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.9` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.10` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -418,6 +418,9 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.10 — Compatibilité Home Assistant 2027.12 (`DeviceInfo` dataclass)
+- **`entity.py`** : transmission de `via_device_id` (ou `via_device` sur les versions antérieures) directement au constructeur de `DeviceInfo` dans `evse_device_info()` et `socket_device_info()`, afin de supprimer l’affectation par clé `info["via_device_id"]` dépréciée dans Home Assistant `2027.12.0`.
 
 ### v1.3.9 — Compatibilité Home Assistant 2027.8 (`device_registry`)
 - **`sensor.py`** : remplacement de l’appel déprécié `DeviceRegistry.async_get_device()` (supprimé dans Home Assistant `2027.8.0`) par une recherche scopée sur l’entrée de configuration via `dr.async_entries_for_config_entry(dev_reg, self._entry.entry_id)`.

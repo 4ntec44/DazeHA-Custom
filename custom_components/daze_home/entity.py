@@ -50,7 +50,13 @@ def evse_device_info(
     *,
     via_device_id: str | None = None,
 ) -> DeviceInfo:
-    info = DeviceInfo(
+    via_kwargs: dict[str, object] = {}
+    if _supports_via_device_id():
+        if via_device_id is not None:
+            via_kwargs["via_device_id"] = via_device_id
+    else:
+        via_kwargs["via_device"] = (DOMAIN, network.uid)
+    return DeviceInfo(
         identifiers={(DOMAIN, evse.serial_number)},
         name=evse.evse_name or evse.serial_number,
         manufacturer="Daze",
@@ -58,13 +64,8 @@ def evse_device_info(
         sw_version=evse.software_version,
         hw_version=evse.firmware_version,
         serial_number=evse.serial_number,
+        **via_kwargs,  # type: ignore[arg-type]
     )
-    if _supports_via_device_id():
-        if via_device_id is not None:
-            info["via_device_id"] = via_device_id
-    else:
-        info["via_device"] = (DOMAIN, network.uid)
-    return info
 
 
 def socket_device_info(
@@ -73,18 +74,19 @@ def socket_device_info(
     *,
     via_device_id: str | None = None,
 ) -> DeviceInfo:
-    info = DeviceInfo(
+    via_kwargs: dict[str, object] = {}
+    if _supports_via_device_id():
+        if via_device_id is not None:
+            via_kwargs["via_device_id"] = via_device_id
+    else:
+        via_kwargs["via_device"] = (DOMAIN, evse.serial_number)
+    return DeviceInfo(
         identifiers={(DOMAIN, socket.id)},
         name=f"{evse.evse_name or evse.serial_number} - {socket.serial_number}",
         manufacturer="Daze",
         model="Prise",
+        **via_kwargs,  # type: ignore[arg-type]
     )
-    if _supports_via_device_id():
-        if via_device_id is not None:
-            info["via_device_id"] = via_device_id
-    else:
-        info["via_device"] = (DOMAIN, evse.serial_number)
-    return info
 
 
 @callback
