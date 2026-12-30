@@ -62,7 +62,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
     current: 'Courant',
     voltage: 'Tension',
     grid_current: 'Courant réseau',
-    last_5m: '5 dernières minutes',
+    last_5m: '30 dernières minutes',
 
     // Controls
     charge_control: 'Pilotage de la charge',
@@ -176,7 +176,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
     current: 'Current',
     voltage: 'Voltage',
     grid_current: 'Grid current',
-    last_5m: 'Last 5 minutes',
+    last_5m: 'Last 30 minutes',
 
     charge_control: 'Charge control',
     start_charge: 'Start',
@@ -286,7 +286,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
     current: 'Corrente',
     voltage: 'Tensione',
     grid_current: 'Corrente rete',
-    last_5m: 'Ultimi 5 minuti',
+    last_5m: 'Ultimi 30 minuti',
 
     charge_control: 'Controllo ricarica',
     start_charge: 'Avvia',
@@ -396,7 +396,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
     current: 'Corriente',
     voltage: 'Voltaje',
     grid_current: 'Corriente de red',
-    last_5m: 'Últimos 5 minutos',
+    last_5m: 'Últimos 30 minutos',
 
     charge_control: 'Control de carga',
     start_charge: 'Iniciar',
@@ -506,7 +506,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
     current: '电流',
     voltage: '电压',
     grid_current: '电网电流',
-    last_5m: '最近 5 分钟',
+    last_5m: '最近 30 分钟',
 
     charge_control: '充电控制',
     start_charge: '开始',
@@ -616,7 +616,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
     current: '電流',
     voltage: '電圧',
     grid_current: '系統電流',
-    last_5m: '直近 5 分間',
+    last_5m: '直近 30 分間',
 
     charge_control: '充電コントロール',
     start_charge: '開始',

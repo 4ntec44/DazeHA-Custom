@@ -47,7 +47,7 @@
           "scan_interval": "Daze 云端轮询周期（30 至 300 秒）。",
           "tariff_mode": "选择电价传感器与费用估算使用的电价来源。",
           "show_dashboard": "在 Home Assistant 侧边栏显示 Daze Home 面板。",
-          "show_chart": "显示最近 5 分钟的实时功率曲线。",
+          "show_chart": "显示最近 30 分钟的实时功率曲线。",
           "show_session_stats": "显示当前会话的电量、时长和预估费用。",
           "show_diagnostics": "在面板中显示高级诊断标签页。",
           "dashboard_theme": "浅色、深色或跟随 Home Assistant 自动主题。",

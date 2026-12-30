@@ -47,7 +47,7 @@
           "scan_interval": "Delay between Daze cloud updates (30 to 300 seconds).",
           "tariff_mode": "Choose the pricing source for the tariff sensor and charging cost estimates.",
           "show_dashboard": "Displays the Daze Home entry in the Home Assistant sidebar.",
-          "show_chart": "Shows the last 5 minutes live power chart.",
+          "show_chart": "Shows the last 30 minutes live power chart.",
           "show_session_stats": "Shows current session energy, duration and estimated cost.",
           "show_diagnostics": "Shows the advanced Diagnostics tab in the panel.",
           "dashboard_theme": "Light, dark or automatic theme matching Home Assistant.",

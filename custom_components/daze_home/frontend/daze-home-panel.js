@@ -42,7 +42,7 @@ const DAZE_HOME_I18N = {
     "current": "Courant",
     "voltage": "Tension",
     "grid_current": "Courant réseau",
-    "last_5m": "5 dernières minutes",
+    "last_5m": "30 dernières minutes",
     "charge_control": "Pilotage de la charge",
     "start_charge": "Démarrer",
     "resume_charge": "Reprendre",
@@ -148,7 +148,7 @@ const DAZE_HOME_I18N = {
     "current": "Current",
     "voltage": "Voltage",
     "grid_current": "Grid current",
-    "last_5m": "Last 5 minutes",
+    "last_5m": "Last 30 minutes",
     "charge_control": "Charge control",
     "start_charge": "Start",
     "resume_charge": "Resume",
@@ -254,7 +254,7 @@ const DAZE_HOME_I18N = {
     "current": "Corrente",
     "voltage": "Tensione",
     "grid_current": "Corrente rete",
-    "last_5m": "Ultimi 5 minuti",
+    "last_5m": "Ultimi 30 minuti",
     "charge_control": "Controllo ricarica",
     "start_charge": "Avvia",
     "resume_charge": "Riprendi",
@@ -360,7 +360,7 @@ const DAZE_HOME_I18N = {
     "current": "Corriente",
     "voltage": "Voltaje",
     "grid_current": "Corriente de red",
-    "last_5m": "Últimos 5 minutos",
+    "last_5m": "Últimos 30 minutos",
     "charge_control": "Control de carga",
     "start_charge": "Iniciar",
     "resume_charge": "Reanudar",
@@ -466,7 +466,7 @@ const DAZE_HOME_I18N = {
     "current": "电流",
     "voltage": "电压",
     "grid_current": "电网电流",
-    "last_5m": "最近 5 分钟",
+    "last_5m": "最近 30 分钟",
     "charge_control": "充电控制",
     "start_charge": "开始",
     "resume_charge": "继续",
@@ -572,7 +572,7 @@ const DAZE_HOME_I18N = {
     "current": "電流",
     "voltage": "電圧",
     "grid_current": "系統電流",
-    "last_5m": "直近 5 分間",
+    "last_5m": "直近 30 分間",
     "charge_control": "充電コントロール",
     "start_charge": "開始",
     "resume_charge": "再開",
@@ -961,8 +961,8 @@ class DazeHomePanel extends HTMLElement {
     for (const c of this._chargers()) {
       const list = this._samples.get(c.id) || [];
       list.push({ ts: now, kw: this._powerKw(c) });
-      const cutoff = now - 5 * 60 * 1000;
-      const trimmed = list.filter((p) => p.ts >= cutoff).slice(-60);
+      const cutoff = now - 30 * 60 * 1000;
+      const trimmed = list.filter((p) => p.ts >= cutoff).slice(-360);
       this._samples.set(c.id, trimmed);
     }
   }
@@ -1041,7 +1041,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.10";
+    return this._panel?.config?.version || this._data?.version || "1.3.11";
   }
 
   _renderSparkline(charger) {
@@ -1078,24 +1078,32 @@ class DazeHomePanel extends HTMLElement {
     `;
   }
 
-  _renderGauge(powerKw, limitKw) {
+  _renderGauge(powerKw, limitKw, tone = "accent", size = "md") {
     const ratio = limitKw > 0 ? Math.max(0, Math.min(1, powerKw / limitKw)) : 0;
-    const r = 58;
+    const r = 56;
     const circ = 2 * Math.PI * r;
-    const arc = circ * 0.75;
+    const arc = circ * 0.7;
     const dash = arc * ratio;
     const pct = Math.round(ratio * 100);
+    const strokeCls = `tone-stroke-${tone || "accent"}`;
+    const isFleet = size === "fleet";
+    const strokeW = isFleet ? 10 : 12;
+    const vb = isFleet ? "10 10 130 108" : "0 0 150 134";
     return `
-      <div class="gauge-wrap">
-        <svg viewBox="0 0 150 150" class="gauge-svg" aria-hidden="true">
-          <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--track)" stroke-width="11"
-            stroke-linecap="round" stroke-dasharray="${arc} ${circ}" transform="rotate(135 75 75)"/>
-          <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--accent)" stroke-width="11"
-            stroke-linecap="round" stroke-dasharray="${dash} ${circ}" transform="rotate(135 75 75)"/>
+      <div class="gauge-wrap ${isFleet ? "gauge-fleet" : ""}">
+        <svg viewBox="${vb}" class="gauge-svg" aria-hidden="true">
+          <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--track)" stroke-width="${strokeW}"
+            stroke-linecap="round" stroke-dasharray="${arc.toFixed(2)} ${circ.toFixed(2)}" transform="rotate(144 75 75)"/>
+          ${
+            ratio > 0.005
+              ? `<circle cx="75" cy="75" r="${r}" fill="none" class="${strokeCls}" stroke-width="${strokeW}"
+                  stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" transform="rotate(144 75 75)"/>`
+              : ""
+          }
         </svg>
         <div class="gauge-center">
           <div class="gauge-val">${this._fmt(powerKw, 2)}</div>
-          <div class="gauge-unit">kW · ${pct}%</div>
+          <div class="gauge-unit">${isFleet ? "kW" : `kW · ${pct}%`}</div>
         </div>
       </div>
     `;
@@ -1132,24 +1140,20 @@ class DazeHomePanel extends HTMLElement {
         const isBusy = Boolean(this._busyAction && this._busyAction.startsWith(busyPrefix));
         return `
         <article class="charger-card ${selected ? "selected" : ""}" data-select-charger="${this._esc(c.id)}">
-          <div class="cc-top">
-            <div class="min-w">
-              <div class="cc-name">${this._esc(c.name)}</div>
-              <div class="cc-meta">${this._esc(c.model || "Dazebox Home")} · <span class="tone-${st.tone}">${this._esc(st.label)}</span></div>
-            </div>
-            <div class="cc-power">${this._fmt(kw, 2)} <small>kW</small></div>
+          <div class="cc-head">
+            <div class="cc-name">${this._esc(c.name)}</div>
+            <div class="cc-meta">${this._esc(c.model || "Dazebox Home")}</div>
           </div>
-          <div class="bar"><div class="bar-fill tone-bg-${st.tone}" style="transform:scaleX(${pct / 100})"></div></div>
-          <div class="cc-bottom">
-            <span class="cc-stat">${this._fmt(kwh, 2)} kWh · ${pct}%</span>
-            <div class="cc-actions">
-              <button type="button" class="btn btn-primary btn-xs" data-action="${canResume ? "resume" : "start"}" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
-                ${this._esc(canResume ? this._tr("resume_charge") : this._tr("start_charge"))}
-              </button>
-              <button type="button" class="btn btn-ghost btn-xs" data-action="stop" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
-                ${this._esc(this._tr("stop_charge"))}
-              </button>
-            </div>
+          <span class="cc-badge tone-${st.tone}">${this._esc(st.label)}</span>
+          <div class="cc-gauge">${this._renderGauge(kw, lim, st.tone, "fleet")}</div>
+          <span class="cc-stat">${this._fmt(kwh, 2)} kWh · ${pct}%</span>
+          <div class="cc-actions">
+            <button type="button" class="btn btn-primary btn-xs" data-action="${canResume ? "resume" : "start"}" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
+              ${this._esc(canResume ? this._tr("resume_charge") : this._tr("start_charge"))}
+            </button>
+            <button type="button" class="btn btn-ghost btn-xs" data-action="stop" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
+              ${this._esc(this._tr("stop_charge"))}
+            </button>
           </div>
         </article>`;
       })
@@ -1221,7 +1225,7 @@ class DazeHomePanel extends HTMLElement {
             </button>
           </div>
         </div>
-        <div class="hero-gauge">${this._renderGauge(kw, lim)}</div>
+        <div class="hero-gauge">${this._renderGauge(kw, lim, st.tone, "md")}</div>
       </section>
 
       <div class="kpi-grid">
@@ -1548,27 +1552,33 @@ class DazeHomePanel extends HTMLElement {
       .kpi-val { font-size: 20px; }
       .kpi-val small, .stat-val small, .num small, .cc-power small { font-size: 12px; font-weight: 500; color: var(--muted); }
       .fleet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-      .charger-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; transition: border-color .15s; }
+      .charger-card { container-type: inline-size; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto; gap: 8px 12px; align-items: center; cursor: pointer; transition: border-color .15s; }
       .charger-card:hover { border-color: var(--accent); }
       .charger-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-      .cc-top, .cc-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-      .min-w { min-width: 0; }
+      .cc-head { grid-column: 1; grid-row: 1; min-width: 0; }
       .cc-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .cc-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
       .cc-power { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; white-space: nowrap; }
+      .cc-badge { grid-column: 2; grid-row: 1; align-self: start; justify-self: end; display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); }
+      .cc-gauge { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-content: center; padding: 0; min-height: 0; }
       .bar { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
       .bar-fill { height: 100%; transform-origin: left; transition: transform .25s cubic-bezier(.16,1,.3,1); background: var(--accent); }
       .tone-bg-warn { background: var(--warn); }
       .tone-bg-info { background: var(--info); }
       .tone-bg-danger { background: var(--danger); }
       .tone-bg-muted { background: var(--muted); opacity: .4; }
+      .tone-stroke-accent { stroke: var(--accent); }
+      .tone-stroke-warn { stroke: var(--warn); }
+      .tone-stroke-info { stroke: var(--info); }
+      .tone-stroke-danger { stroke: var(--danger); }
+      .tone-stroke-muted { stroke: var(--muted); opacity: .45; }
       .tone-accent { color: var(--accent); }
       .tone-warn { color: var(--warn); }
       .tone-info { color: var(--info); }
       .tone-danger { color: var(--danger); }
       .tone-muted { color: var(--muted); }
-      .cc-stat { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); }
-      .cc-actions { display: flex; align-items: center; gap: 6px; }
+      .cc-stat { grid-column: 1; grid-row: 3; align-self: center; font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); white-space: nowrap; }
+      .cc-actions { grid-column: 2; grid-row: 3; justify-self: end; align-self: center; display: flex; align-items: center; gap: 6px; }
       .btn { border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; font: 600 13px/1 inherit; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s, opacity .15s; }
       .btn:disabled { opacity: .55; cursor: not-allowed; }
       .btn-xs { padding: 6px 10px; font-size: 12px; }
@@ -1584,11 +1594,26 @@ class DazeHomePanel extends HTMLElement {
       .hero-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 16px; padding-top: 6px; }
       .hero-metrics .num { display: block; font-size: 17px; margin-top: 2px; white-space: nowrap; }
       .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
-      .gauge-wrap { position: relative; width: 150px; height: 150px; }
-      .gauge-svg { width: 100%; height: 100%; }
-      .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-      .gauge-val { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; line-height: 1.1; }
+      .gauge-wrap { position: relative; width: 156px; height: 140px; }
+      .gauge-wrap.gauge-fleet { width: 186px; height: 154px; }
+      .gauge-svg { width: 100%; height: 100%; display: block; }
+      .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 8px; }
+      .gauge-wrap.gauge-fleet .gauge-center { padding-top: 16px; }
+      .gauge-val { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 28px; font-weight: 700; line-height: 1.05; }
+      .gauge-wrap.gauge-fleet .gauge-val { font-size: 32px; }
       .gauge-unit { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .gauge-wrap.gauge-fleet .gauge-unit { font-size: 13px; }
+      @container (min-width: 520px) {
+        .charger-card { grid-template-columns: minmax(140px, 1fr) auto minmax(140px, 1fr); grid-template-rows: 1fr auto; gap: 8px 16px; padding: 12px 18px; }
+        .cc-head { grid-column: 1; grid-row: 1; align-self: start; }
+        .cc-stat { grid-column: 1; grid-row: 2; align-self: end; }
+        .cc-gauge { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; justify-self: center; }
+        .cc-badge { grid-column: 3; grid-row: 1; align-self: start; justify-self: end; }
+        .cc-actions { grid-column: 3; grid-row: 2; align-self: end; justify-self: end; }
+        .gauge-wrap.gauge-fleet { width: 224px; height: 186px; }
+        .gauge-wrap.gauge-fleet .gauge-val { font-size: 36px; }
+        .gauge-wrap.gauge-fleet .gauge-unit { font-size: 14px; }
+      }
       .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
       .kpi-grid.compact { margin: 14px 0; }
       .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }

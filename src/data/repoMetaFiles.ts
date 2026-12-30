@@ -18,11 +18,11 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.10 (sans arborescence).',
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.11 (sans arborescence).',
     content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.10-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.11-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans le Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=4ntec44&repository=DazeHA-Custom&category=integration)
 
@@ -73,14 +73,14 @@ Remplacez à tout moment le tarif issu de l’API cloud Daze sur le capteur rés
 - **Panneau dédié dans la barre latérale** (\`Daze Home\`), embarqué directement dans l’intégration sans second composant à installer.
 - **Vue multi-bornes** : supervisez et pilotez plusieurs Dazebox Home sur le même écran (puissance agrégée, bornes actives, commandes Démarrer / Reprendre / Arrêter par borne).
 - **Historique des sessions** : consultation des recharges sur 7, 30 ou 90 jours reconstruites depuis le Recorder Home Assistant (filtre par borne, recherche, énergie totale, coût estimé et durée moyenne).
-- **Quatre vues** : Aperçu (jauge SVG, courbe 5 min, phases L1/L2/L3), Historique, Diagnostics avancés et Informations.
+- **Quatre vues** : Aperçu (jauge SVG, courbe 30 min, phases L1/L2/L3), Historique, Diagnostics avancés et Informations.
 - **Icônes locales complètes** : pack \`brand/\` light et dark (\`icon\`, \`dark_icon\`, \`logo\`, \`dark_logo\` + \`@2x\`) pour Home Assistant 2026.3+.
 - **Thème adaptable** (auto, clair, sombre) et préférences modifiables directement dans **Options**, sans YAML.
 
 ### Carte Lovelace native recto-verso (\`custom:daze-home-card\`)
 - **Enregistrement automatique** dans Lovelace via \`add_extra_js_url\` : aucun ajout manuel de ressource requis.
-- **Éditeur visuel intégré** (\`<daze-home-card-editor>\`) pour choisir le titre, la borne cible (\`auto\` avec sélecteur multi-bornes intégré ou borne dédiée), la langue et les options d’affichage (\`compact\`, \`show_controls\`, \`show_phases\`, \`show_history\`).
-- **Recto (pilotage et temps réel)** : puissance temps réel et barre de limite, énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
+- **Éditeur visuel intégré** (\`<daze-home-card-editor>\`) pour choisir le titre, la borne cible (\`auto\` avec sélecteur multi-bornes intégré ou borne dédiée), la langue et les options d’affichage (\`compact\`, \`show_controls\`, \`show_chart\`, \`show_phases\`, \`show_history\`).
+- **Recto (pilotage et temps réel)** : jauge circulaire SVG de puissance, courbe temps réel sur 30 min, énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
 - **Verso (historique des sessions et coûts)** : bascule directe depuis le lien **Historique** avec sélecteur 7 / 30 / 90 jours, totaux (nombre de sessions, énergie kWh et coût total) et détail des recharges.
 
 ### Multilingue (6 langues)
@@ -125,11 +125,11 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE).
     path: 'DOCUMENTATION.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.10 (architecture, tarification personnalisée avec entités horaires HA, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
-    content: `# Documentation complète — Daze Home (v1.3.10)
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.11 (architecture, tarification personnalisée avec entités horaires HA, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.3.11)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : \`daze_home\` · Version : \`1.3.10\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+> Domaine : \`daze_home\` · Version : \`1.3.11\` · Classe IoT : \`cloud_polling\` · Licence : MIT
 
 ---
 
@@ -214,7 +214,7 @@ Depuis **Paramètres → Appareils et services → Daze Home → Configurer** :
 | \`scan_interval\` | entier (s) | \`60\` | \`30\` à \`300\` | Fréquence d’interrogation du backend cloud. Appliquée à chaud sans recharger les entités. |
 | \`tariff_mode\` | choix | \`api\` | \`api\`, \`fixed\`, \`tou\`, \`tempo\` | Source de calcul du capteur tarif réseau (\`tariff\` / \`reseau_tarif_energie\`) et des coûts estimés. |
 | \`show_dashboard\` | booléen | \`true\` | \`true\` / \`false\` | Active ou retire dynamiquement le panneau latéral **Daze Home**. |
-| \`show_chart\` | booléen | \`true\` | \`true\` / \`false\` | Affiche le graphique de puissance temps réel (5 min). |
+| \`show_chart\` | booléen | \`true\` | \`true\` / \`false\` | Affiche le graphique de puissance temps réel (30 min). |
 | \`show_session_stats\` | booléen | \`true\` | \`true\` / \`false\` | Affiche les cartes de statistiques de session. |
 | \`show_diagnostics\` | booléen | \`true\` | \`true\` / \`false\` | Affiche l’onglet Diagnostics avancés. |
 | \`dashboard_theme\` | choix | \`auto\` | \`auto\`, \`dark\`, \`light\` | Thème du panneau latéral. |
@@ -356,7 +356,7 @@ language: auto
 
 ### Vues du panneau
 - **Parc de bornes (multi-bornes)** : synthèse agrégée (puissance totale, bornes actives, énergie en cours, tarif) et carte individuelle par borne avec pilotage direct.
-- **Aperçu** : jauge SVG temps réel, énergie/durée/coût estimé, courbe live 5 min, phases L1/L2/L3 et commandes.
+- **Aperçu** : jauge SVG temps réel, énergie/durée/coût estimé, courbe live 30 min, phases L1/L2/L3 et commandes.
 - **Historique** : périodes 7 / 30 / 90 jours, filtre par borne, recherche, totaux KPI et tableau détaillé des sessions.
 - **Diagnostics** : températures boîtier et carte, ventilateur, Wi-Fi, erreur système, courant réseau L1/L2/L3, ID et utilisateur de session.
 - **Informations** : tarif énergétique, versions firmware/logiciel, modes éco / DLM / photovoltaïque, identifiant \`daze_home\` et préférences actives.
@@ -546,6 +546,11 @@ Home Assistant met en cache les fichiers \`translations/*.json\` côté serveur 
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.11 — Jauge circulaire, courbe 30 min Lovelace & conformité Marketplace
+- **\`daze-home-panel.js\`** : remplacement de la barre horizontale de puissance par une jauge circulaire SVG dimensionnée sur toute la hauteur des cartes du parc (modes 1 borne et multi-bornes) et graphique de puissance étendu aux 30 dernières minutes.
+- **\`daze-home-card.js\`** : remplacement de la barre de puissance par une jauge circulaire SVG accompagnée de la courbe de puissance des 30 dernières minutes juste en dessous (avec option \`show_chart\` dans l’éditeur visuel).
+- **\`manifest.json\` & \`README.md\`** : ajout de \`"connectivity": ["cloud"]\` pour la validation Home Assistant Marketplace, ajout du badge officiel d’ouverture dans le Marketplace et mise à jour des captures d’écran fictives.
 
 ### v1.3.10 — Compatibilité Home Assistant 2027.12 (\`DeviceInfo\` dataclass)
 - **\`entity.py\`** : transmission de \`via_device_id\` (ou \`via_device\` sur les versions antérieures) directement au constructeur de \`DeviceInfo\` dans \`evse_device_info()\` et \`socket_device_info()\`, afin de supprimer l’affectation par clé \`info["via_device_id"]\` dépréciée dans Home Assistant \`2027.12.0\`.

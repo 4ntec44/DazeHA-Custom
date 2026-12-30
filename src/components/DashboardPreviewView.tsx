@@ -124,6 +124,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
   const [iconError, setIconError] = useState(false);
   const [cardCompact, setCardCompact] = useState(false);
   const [cardShowControls, setCardShowControls] = useState(true);
+  const [cardShowChart, setCardShowChart] = useState(true);
   const [cardShowPhases, setCardShowPhases] = useState(true);
   const [cardShowHistory, setCardShowHistory] = useState(true);
   const [cardSide, setCardSide] = useState<'front' | 'back'>('front');
@@ -205,6 +206,7 @@ export function DashboardPreviewView({ onOpenFile }: DashboardPreviewViewProps) 
   const lovelaceYaml = `type: custom:daze-home-card
 charger_id: ${multiMode ? activeCharger.id : 'auto'}
 show_controls: ${cardShowControls}
+show_chart: ${cardShowChart}
 show_phases: ${cardShowPhases}
 show_history: ${cardShowHistory}
 compact: ${cardCompact}`;
@@ -286,11 +288,17 @@ compact: ${cardCompact}`;
   };
 
   // SVG Gauge math
-  const gaugeR = 58;
+  const gaugeR = 56;
   const gaugeCirc = 2 * Math.PI * gaugeR;
-  const gaugeArc = gaugeCirc * 0.75;
-  const gaugeRatio = activeCharger.limitKw > 0 ? Math.min(1, activeCharger.powerKw / activeCharger.limitKw) : 0;
+  const gaugeArc = gaugeCirc * 0.7;
+  const gaugeRatio = activeCharger.limitKw > 0 ? Math.max(0, Math.min(1, activeCharger.powerKw / activeCharger.limitKw)) : 0;
   const gaugeDash = gaugeArc * gaugeRatio;
+
+  const gaugeStrokeFor = (status: ChargerStatus) => {
+    if (status === 'charging') return darkTheme ? '#2DD4BF' : '#0F766E';
+    if (status === 'paused') return darkTheme ? '#F59E0B' : '#B45309';
+    return darkTheme ? '#64748B' : '#94A3B8';
+  };
 
   // SVG Sparkline math
   const spW = 460;
@@ -308,7 +316,7 @@ compact: ${cardCompact}`;
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="text-xs font-medium text-slate-500">
-          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.10
+          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.11
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Tableau de bord &amp; carte Lovelace Daze Home
@@ -567,23 +575,112 @@ compact: ${cardCompact}`;
                           </div>
                         </div>
                       </div>
-                      <div className="text-right shrink-0">
-                        <div className="text-xl font-bold font-mono tabular-nums">
-                          {fmt(activeCharger.powerKw, 2)}{' '}
-                          <span className={`text-xs font-normal ${mutedCls}`}>kW</span>
+                      <span
+                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 ${
+                          darkTheme ? 'border-slate-700 bg-slate-950/70' : 'border-slate-200 bg-slate-50'
+                        } ${statusMeta(activeCharger.status).textCls}`}
+                      >
+                        {statusMeta(activeCharger.status).label}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col items-center justify-center py-1">
+                      <div className="relative w-[148px] h-[132px]">
+                        <svg viewBox="0 0 150 134" className="w-full h-full block" aria-hidden="true">
+                          <circle
+                            cx="75"
+                            cy="75"
+                            r={gaugeR}
+                            fill="none"
+                            stroke={darkTheme ? '#1E293B' : '#E2E8F0'}
+                            strokeWidth="12"
+                            strokeLinecap="round"
+                            strokeDasharray={`${gaugeArc} ${gaugeCirc}`}
+                            transform="rotate(144 75 75)"
+                          />
+                          {gaugeRatio > 0.005 && (
+                            <circle
+                              cx="75"
+                              cy="75"
+                              r={gaugeR}
+                              fill="none"
+                              stroke={gaugeStrokeFor(activeCharger.status)}
+                              strokeWidth="12"
+                              strokeLinecap="round"
+                              strokeDasharray={`${gaugeDash} ${gaugeCirc}`}
+                              transform="rotate(144 75 75)"
+                            />
+                          )}
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
+                          <div className="text-[28px] font-bold font-mono tabular-nums leading-none">
+                            {fmt(activeCharger.powerKw, 2)}
+                          </div>
+                          <div className={`text-[13px] font-medium mt-1 ${mutedCls}`}>kW</div>
                         </div>
-                        <div className={`text-xs font-mono tabular-nums ${mutedCls}`}>
-                          {Math.round(gaugeRatio * 100)}% / {fmt(activeCharger.limitKw, 1)} kW
-                        </div>
+                      </div>
+                      <div className={`text-[11px] font-mono tabular-nums -mt-1 ${mutedCls}`}>
+                        {Math.round(gaugeRatio * 100)}% / {fmt(activeCharger.limitKw, 1)} kW
                       </div>
                     </div>
 
-                    <div className={`h-1.5 rounded-full overflow-hidden ${trackCls}`}>
+                    {!cardCompact && cardShowChart && (
                       <div
-                        className={`h-full transition-transform duration-200 origin-left ${statusMeta(activeCharger.status).barCls}`}
-                        style={{ transform: `scaleX(${gaugeRatio})` }}
-                      />
-                    </div>
+                        className={`border rounded-xl px-3 pt-2.5 pb-1.5 space-y-1 ${
+                          darkTheme ? 'border-slate-800 bg-slate-950/60' : 'border-slate-200 bg-slate-50/70'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-semibold">{tr('power')}</span>
+                          <span className={mutedCls}>30 min</span>
+                        </div>
+                        <svg
+                          viewBox={`0 0 ${spW} 84`}
+                          className="w-full h-16 block"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <linearGradient id="cardPreviewSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor={gaugeStrokeFor(activeCharger.status)} stopOpacity="0.28" />
+                              <stop offset="100%" stopColor={gaugeStrokeFor(activeCharger.status)} stopOpacity="0.02" />
+                            </linearGradient>
+                          </defs>
+                          <line
+                            x1={spPad}
+                            y1={76}
+                            x2={spW - spPad}
+                            y2={76}
+                            stroke={darkTheme ? '#1E293B' : '#E2E8F0'}
+                            strokeWidth="1"
+                          />
+                          <polygon
+                            points={`${spPad},76 ${activeCharger.series
+                              .map((v, idx) => {
+                                const x = spPad + (idx / (activeCharger.series.length - 1)) * (spW - spPad * 2);
+                                const y = 76 - (Math.min(v, spMax) / spMax) * 68;
+                                return `${x.toFixed(1)},${y.toFixed(1)}`;
+                              })
+                              .join(' ')} ${spW - spPad},76`}
+                            fill="url(#cardPreviewSparkGrad)"
+                          />
+                          <polyline
+                            points={activeCharger.series
+                              .map((v, idx) => {
+                                const x = spPad + (idx / (activeCharger.series.length - 1)) * (spW - spPad * 2);
+                                const y = 76 - (Math.min(v, spMax) / spMax) * 68;
+                                return `${x.toFixed(1)},${y.toFixed(1)}`;
+                              })
+                              .join(' ')}
+                            fill="none"
+                            stroke={gaugeStrokeFor(activeCharger.status)}
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       {[
@@ -721,6 +818,15 @@ compact: ${cardCompact}`;
               <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
+                  checked={cardShowChart}
+                  onChange={(e) => setCardShowChart(e.target.checked)}
+                  className="rounded border-slate-300"
+                />
+                Afficher la courbe de puissance (30 min)
+              </label>
+              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
                   checked={cardShowPhases}
                   onChange={(e) => setCardShowPhases(e.target.checked)}
                   className="rounded border-slate-300"
@@ -793,7 +899,7 @@ compact: ${cardCompact}`;
             <div>
               <div className="text-base font-bold tracking-tight">Daze Home</div>
               <div className={`text-xs ${mutedCls}`}>
-                {tr('subtitle')} · v1.3.10
+                {tr('subtitle')} · v1.3.11
               </div>
             </div>
           </div>
@@ -874,59 +980,119 @@ compact: ${cardCompact}`;
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') setSelectedId(c.id);
                     }}
-                    className={`border rounded-xl p-4 space-y-3 transition-colors cursor-pointer ${cardCls} ${
+                    className={`border rounded-xl transition-colors cursor-pointer grid ${
+                      multiMode
+                        ? 'grid-cols-[1fr_auto] grid-rows-[auto_auto_auto] gap-x-3 gap-y-2 p-4 items-center'
+                        : 'grid-cols-[1fr_auto] grid-rows-[auto_auto_auto] md:grid-cols-[minmax(140px,1fr)_auto_minmax(140px,1fr)] md:grid-rows-[1fr_auto] gap-x-4 gap-y-2 px-4 py-3.5 md:px-5 md:py-3 items-center'
+                    } ${cardCls} ${
                       isSelected ? (darkTheme ? 'ring-1 ring-teal-400 border-teal-400' : 'ring-1 ring-teal-700 border-teal-700') : ''
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold truncate">{c.name}</div>
-                        <div className={`text-xs mt-0.5 ${mutedCls}`}>
-                          {c.model} · <span className={sm.textCls}>{sm.label}</span>
+                    <div className="min-w-0 col-start-1 row-start-1 md:self-start">
+                      <div className="text-sm font-semibold truncate">{c.name}</div>
+                      <div className={`text-xs mt-0.5 ${mutedCls}`}>
+                        {c.model}
+                      </div>
+                    </div>
+
+                    <span
+                      className={`col-start-2 row-start-1 justify-self-end self-start inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap shrink-0 ${
+                        !multiMode ? 'md:col-start-3 md:row-start-1' : ''
+                      } ${
+                        darkTheme ? 'border-slate-700 bg-slate-950/70' : 'border-slate-200 bg-slate-50'
+                      } ${sm.textCls}`}
+                    >
+                      {sm.label}
+                    </span>
+
+                    <div
+                      className={`col-span-2 row-start-2 flex items-center justify-center ${
+                        !multiMode ? 'md:col-span-1 md:col-start-2 md:row-start-1 md:row-span-2 md:self-stretch' : ''
+                      }`}
+                    >
+                      <div
+                        className={`relative ${
+                          multiMode ? 'w-[186px] h-[154px]' : 'w-[186px] h-[154px] md:w-[224px] md:h-[186px]'
+                        }`}
+                      >
+                        <svg viewBox="10 10 130 108" className="w-full h-full block" aria-hidden="true">
+                          <circle
+                            cx="75"
+                            cy="75"
+                            r={gaugeR}
+                            fill="none"
+                            stroke={darkTheme ? '#1E293B' : '#E2E8F0'}
+                            strokeWidth="10"
+                            strokeLinecap="round"
+                            strokeDasharray={`${gaugeArc} ${gaugeCirc}`}
+                            transform="rotate(144 75 75)"
+                          />
+                          {pct > 0 && (
+                            <circle
+                              cx="75"
+                              cy="75"
+                              r={gaugeR}
+                              fill="none"
+                              stroke={gaugeStrokeFor(c.status)}
+                              strokeWidth="10"
+                              strokeLinecap="round"
+                              strokeDasharray={`${(gaugeArc * pct) / 100} ${gaugeCirc}`}
+                              transform="rotate(144 75 75)"
+                            />
+                          )}
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center pt-4">
+                          <div
+                            className={`font-bold font-mono tabular-nums leading-none ${
+                              multiMode ? 'text-[32px]' : 'text-[32px] md:text-[36px]'
+                            }`}
+                          >
+                            {fmt(c.powerKw, 2)}
+                          </div>
+                          <div className={`mt-1 ${multiMode ? 'text-[13px]' : 'text-[13px] md:text-sm'} ${mutedCls}`}>
+                            kW
+                          </div>
                         </div>
                       </div>
-                      <div className="text-lg font-bold font-mono tabular-nums shrink-0">
-                        {fmt(c.powerKw, 2)} <span className={`text-xs font-normal ${mutedCls}`}>kW</span>
-                      </div>
                     </div>
 
-                    <div className={`h-1.5 rounded-full overflow-hidden ${trackCls}`}>
-                      <div
-                        className={`h-full transition-transform duration-200 origin-left ${sm.barCls}`}
-                        style={{ transform: `scaleX(${pct / 100})` }}
-                      />
-                    </div>
+                    <span
+                      className={`col-start-1 row-start-3 self-center text-xs font-mono tabular-nums whitespace-nowrap ${
+                        !multiMode ? 'md:row-start-2 md:self-end' : ''
+                      } ${mutedCls}`}
+                    >
+                      {fmt(c.sessionKwh, 2)} kWh · {pct}%
+                    </span>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className={`text-xs font-mono tabular-nums ${mutedCls}`}>
-                        {fmt(c.sessionKwh, 2)} kWh · {pct}%
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleChargerAction(c.id, isPaused ? 'resume' : 'start');
-                          }}
-                          className="px-2.5 py-1.5 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          {isPaused ? tr('resume_charge') : tr('start_charge')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleChargerAction(c.id, 'stop');
-                          }}
-                          className={`px-2.5 py-1.5 text-xs font-medium border rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                            darkTheme
-                              ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
-                              : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50'
-                          }`}
-                        >
-                          {tr('stop_charge')}
-                        </button>
-                      </div>
+                    <div
+                      className={`col-start-2 row-start-3 justify-self-end self-center flex items-center gap-1.5 ${
+                        !multiMode ? 'md:col-start-3 md:row-start-2 md:self-end' : ''
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleChargerAction(c.id, isPaused ? 'resume' : 'start');
+                        }}
+                        className="px-2.5 py-1.5 text-xs font-medium text-white bg-teal-700 rounded-md hover:bg-teal-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        {isPaused ? tr('resume_charge') : tr('start_charge')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleChargerAction(c.id, 'stop');
+                        }}
+                        className={`px-2.5 py-1.5 text-xs font-medium border rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          darkTheme
+                            ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                            : 'border-slate-200 text-slate-700 bg-white hover:bg-slate-50'
+                        }`}
+                      >
+                        {tr('stop_charge')}
+                      </button>
                     </div>
                   </div>
                 );
@@ -979,32 +1145,34 @@ compact: ${cardCompact}`;
                 </div>
 
                 {/* Jauge SVG moderne */}
-                <div className="relative w-[150px] h-[150px] justify-self-center">
-                  <svg viewBox="0 0 150 150" className="w-full h-full" aria-hidden="true">
+                <div className="relative w-[156px] h-[140px] justify-self-center">
+                  <svg viewBox="0 0 150 134" className="w-full h-full block" aria-hidden="true">
                     <circle
                       cx="75"
                       cy="75"
                       r={gaugeR}
                       fill="none"
                       stroke={darkTheme ? '#1E293B' : '#E2E8F0'}
-                      strokeWidth="11"
+                      strokeWidth="12"
                       strokeLinecap="round"
                       strokeDasharray={`${gaugeArc} ${gaugeCirc}`}
-                      transform="rotate(135 75 75)"
+                      transform="rotate(144 75 75)"
                     />
-                    <circle
-                      cx="75"
-                      cy="75"
-                      r={gaugeR}
-                      fill="none"
-                      stroke={darkTheme ? '#2DD4BF' : '#0F766E'}
-                      strokeWidth="11"
-                      strokeLinecap="round"
-                      strokeDasharray={`${gaugeDash} ${gaugeCirc}`}
-                      transform="rotate(135 75 75)"
-                    />
+                    {gaugeRatio > 0.005 && (
+                      <circle
+                        cx="75"
+                        cy="75"
+                        r={gaugeR}
+                        fill="none"
+                        stroke={gaugeStrokeFor(activeCharger.status)}
+                        strokeWidth="12"
+                        strokeLinecap="round"
+                        strokeDasharray={`${gaugeDash} ${gaugeCirc}`}
+                        transform="rotate(144 75 75)"
+                      />
+                    )}
                   </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
                     <div className="text-2xl font-bold font-mono tabular-nums">
                       {fmt(activeCharger.powerKw, 2)}
                     </div>
@@ -1268,7 +1436,7 @@ compact: ${cardCompact}`;
                     { k: tr('eco_mode'), v: tr('enabled') },
                     { k: tr('dlm'), v: tr('enabled') },
                     { k: tr('solar'), v: tr('disabled') },
-                    { k: tr('integration'), v: 'daze_home · v1.3.10' },
+                    { k: tr('integration'), v: 'daze_home · v1.3.11' },
                   ].map((item) => (
                     <div key={item.k} className="py-2 flex items-center justify-between">
                       <span className={mutedCls}>{item.k}</span>

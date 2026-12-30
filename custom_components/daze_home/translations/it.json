@@ -47,7 +47,7 @@
           "scan_interval": "Intervallo tra gli aggiornamenti cloud Daze (da 30 a 300 secondi).",
           "tariff_mode": "Scegli la fonte utilizzata per il sensore tariffa e la stima dei costi.",
           "show_dashboard": "Mostra Daze Home nella barra laterale di Home Assistant.",
-          "show_chart": "Mostra il grafico della potenza degli ultimi 5 minuti.",
+          "show_chart": "Mostra il grafico della potenza degli ultimi 30 minuti.",
           "show_session_stats": "Mostra energia, durata e costo stimato della sessione.",
           "show_diagnostics": "Mostra la scheda Diagnostica avanzata.",
           "dashboard_theme": "Tema chiaro, scuro o automatico di Home Assistant.",

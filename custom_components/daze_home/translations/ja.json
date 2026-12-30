@@ -47,7 +47,7 @@
           "scan_interval": "Daze クラウドへの問い合わせ間隔（30〜300秒）。",
           "tariff_mode": "電気料金センサーとコスト試算に使用する料金ソースを選択します。",
           "show_dashboard": "Home Assistant サイドバーに Daze Home を表示します。",
-          "show_chart": "直近5分間のリアルタイム電力チャートを表示します。",
+          "show_chart": "直近30分間のリアルタイム電力チャートを表示します。",
           "show_session_stats": "現在のセッション電力量・時間・推定コストを表示します。",
           "show_diagnostics": "パネルに詳細診断タブを表示します。",
           "dashboard_theme": "ライト・ダーク・Home Assistant 自動切替。",

@@ -1264,7 +1264,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
           "scan_interval": "Délai entre deux interrogations du cloud Daze (entre 30 et 300 secondes).",
           "tariff_mode": "Sélectionnez la source utilisée pour l'entité tarif et le calcul des coûts de recharge.",
           "show_dashboard": "Affiche l'entrée Daze Home dans la barre latérale de Home Assistant.",
-          "show_chart": "Affiche la courbe de puissance des 5 dernières minutes.",
+          "show_chart": "Affiche la courbe de puissance des 30 dernières minutes.",
           "show_session_stats": "Affiche énergie, durée et coût estimé de la session en cours.",
           "show_diagnostics": "Affiche l'onglet Diagnostics avancés dans le panneau.",
           "dashboard_theme": "Apparence claire, sombre ou automatique selon Home Assistant.",
@@ -1510,7 +1510,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), pré-requis Marketplace (categories, connectivity, issue_tracker, version), liens publics DazeHA-Custom et version 1.3.10.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), pré-requis Marketplace (categories, connectivity, issue_tracker, version), liens publics DazeHA-Custom et version 1.3.11.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
@@ -1525,7 +1525,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/DazeHA-Custom/issues",
   "requirements": [],
-  "version": "1.3.10"
+  "version": "1.3.11"
 }
 `,
   },
@@ -1581,7 +1581,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze-home"
-version = "1.3.10"
+version = "1.3.11"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"

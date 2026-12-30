@@ -47,7 +47,7 @@
           "scan_interval": "Délai entre deux interrogations du cloud Daze (entre 30 et 300 secondes).",
           "tariff_mode": "Sélectionnez la source utilisée pour l'entité tarif et le calcul des coûts de recharge.",
           "show_dashboard": "Affiche l'entrée Daze Home dans la barre latérale de Home Assistant.",
-          "show_chart": "Affiche la courbe de puissance des 5 dernières minutes.",
+          "show_chart": "Affiche la courbe de puissance des 30 dernières minutes.",
           "show_session_stats": "Affiche énergie, durée et coût estimé de la session en cours.",
           "show_diagnostics": "Affiche l'onglet Diagnostics avancés dans le panneau.",
           "dashboard_theme": "Apparence claire, sombre ou automatique selon Home Assistant.",

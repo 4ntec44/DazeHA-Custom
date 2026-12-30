@@ -15,6 +15,7 @@ const DAZE_CARD_I18N = {
     error: "Erreur",
     unavailable: "Indisponible",
     power: "Puissance",
+    last_5m: "30 min",
     energy: "Énergie session",
     duration: "Durée",
     cost: "Coût estimé",
@@ -55,6 +56,7 @@ const DAZE_CARD_I18N = {
     ed_charger: "Borne cible",
     ed_auto: "Automatique (première borne)",
     ed_controls: "Afficher les boutons Démarrer / Arrêter",
+    ed_chart: "Afficher la courbe de puissance (30 min)",
     ed_phases: "Afficher phases L1–L3 et températures",
     ed_history: "Afficher le lien Historique (recto / verso)",
     ed_compact: "Mode compact",
@@ -70,6 +72,7 @@ const DAZE_CARD_I18N = {
     error: "Error",
     unavailable: "Unavailable",
     power: "Power",
+    last_5m: "30 min",
     energy: "Session energy",
     duration: "Duration",
     cost: "Est. cost",
@@ -110,6 +113,7 @@ const DAZE_CARD_I18N = {
     ed_charger: "Target charger",
     ed_auto: "Automatic (first charger)",
     ed_controls: "Show Start / Stop buttons",
+    ed_chart: "Show power chart (30 min)",
     ed_phases: "Show L1–L3 phases & temperatures",
     ed_history: "Show History link (front / back)",
     ed_compact: "Compact layout",
@@ -125,6 +129,7 @@ const DAZE_CARD_I18N = {
     error: "Errore",
     unavailable: "Non disponibile",
     power: "Potenza",
+    last_5m: "30 min",
     energy: "Energia sessione",
     duration: "Durata",
     cost: "Costo stim.",
@@ -165,6 +170,7 @@ const DAZE_CARD_I18N = {
     ed_charger: "Wallbox di destinazione",
     ed_auto: "Automatica (prima wallbox)",
     ed_controls: "Mostra pulsanti Avvia / Ferma",
+    ed_chart: "Mostra grafico potenza (30 min)",
     ed_phases: "Mostra fasi L1–L3 e temperature",
     ed_history: "Mostra link Cronologia (fronte / retro)",
     ed_compact: "Modalità compatta",
@@ -180,6 +186,7 @@ const DAZE_CARD_I18N = {
     error: "Error",
     unavailable: "No disponible",
     power: "Potencia",
+    last_5m: "30 min",
     energy: "Energía sesión",
     duration: "Duración",
     cost: "Costo est.",
@@ -220,6 +227,7 @@ const DAZE_CARD_I18N = {
     ed_charger: "Cargador objetivo",
     ed_auto: "Automático (primer cargador)",
     ed_controls: "Mostrar botones Iniciar / Detener",
+    ed_chart: "Mostrar gráfico de potencia (30 min)",
     ed_phases: "Mostrar fases L1–L3 y temperaturas",
     ed_history: "Mostrar enlace Historial (anverso / reverso)",
     ed_compact: "Modo compacto",
@@ -235,6 +243,7 @@ const DAZE_CARD_I18N = {
     error: "故障",
     unavailable: "不可用",
     power: "功率",
+    last_5m: "30 分钟",
     energy: "本次电量",
     duration: "时长",
     cost: "预估费用",
@@ -275,6 +284,7 @@ const DAZE_CARD_I18N = {
     ed_charger: "目标充电桩",
     ed_auto: "自动（首个充电桩）",
     ed_controls: "显示开始 / 停止按钮",
+    ed_chart: "显示功率曲线（30 分钟）",
     ed_phases: "显示 L1–L3 相位与温度",
     ed_history: "显示历史记录切换（正反面）",
     ed_compact: "紧凑布局",
@@ -290,6 +300,7 @@ const DAZE_CARD_I18N = {
     error: "エラー",
     unavailable: "利用不可",
     power: "電力",
+    last_5m: "30分間",
     energy: "セッション電力量",
     duration: "時間",
     cost: "推定コスト",
@@ -330,6 +341,7 @@ const DAZE_CARD_I18N = {
     ed_charger: "対象の充電器",
     ed_auto: "自動（最初の充電器）",
     ed_controls: "開始 / 停止ボタンを表示",
+    ed_chart: "電力グラフを表示（30分）",
     ed_phases: "L1–L3 相と温度を表示",
     ed_history: "履歴切替リンクを表示（表 / 裏）",
     ed_compact: "コンパクト表示",
@@ -368,6 +380,7 @@ class DazeHomeCard extends HTMLElement {
       charger_id: "auto",
       compact: false,
       show_controls: true,
+      show_chart: true,
       show_phases: true,
       show_history: true,
       language: "auto",
@@ -380,6 +393,8 @@ class DazeHomeCard extends HTMLElement {
     this._busy = false;
     this._feedback = null;
     this._feedbackTimer = null;
+    this._samples = new Map();
+    this._sampleTimer = null;
 
     // État recto / verso (historique + coûts)
     this._side = "front";
@@ -397,6 +412,7 @@ class DazeHomeCard extends HTMLElement {
       type: "custom:daze-home-card",
       charger_id: "auto",
       show_controls: true,
+      show_chart: true,
       show_phases: true,
       show_history: true,
       compact: false,
@@ -414,6 +430,7 @@ class DazeHomeCard extends HTMLElement {
       charger_id: config.charger_id || "auto",
       compact: Boolean(config.compact),
       show_controls: config.show_controls !== false,
+      show_chart: config.show_chart !== false,
       show_phases: config.show_phases !== false,
       show_history: config.show_history !== false,
       language: config.language || "auto",
@@ -429,11 +446,13 @@ class DazeHomeCard extends HTMLElement {
 
   getCardSize() {
     if (this._side === "back") return 5;
-    return this._config.compact ? 3 : 4;
+    if (this._config.compact) return 3;
+    return this._config.show_chart ? 5 : 4;
   }
 
   connectedCallback() {
     this._ensureSubscribed();
+    this._startSampling();
     this._render();
   }
 
@@ -441,6 +460,10 @@ class DazeHomeCard extends HTMLElement {
     if (typeof this._unsub === "function") {
       this._unsub();
       this._unsub = null;
+    }
+    if (this._sampleTimer) {
+      clearInterval(this._sampleTimer);
+      this._sampleTimer = null;
     }
     if (this._feedbackTimer) {
       clearTimeout(this._feedbackTimer);
@@ -646,6 +669,30 @@ class DazeHomeCard extends HTMLElement {
     return chargers[0];
   }
 
+  _startSampling() {
+    if (this._sampleTimer) return;
+    this._sampleTimer = setInterval(() => {
+      if (!this._data) return;
+      this._recordSamples();
+      if (this._side === "front" && !this._config.compact && this._config.show_chart) {
+        this._render();
+      }
+    }, 5000);
+  }
+
+  _recordSamples() {
+    const now = Date.now();
+    const cutoff = now - 30 * 60 * 1000;
+    for (const c of this._chargers()) {
+      const list = this._samples.get(c.id) || [];
+      list.push({ ts: now, kw: this._powerKw(c) });
+      this._samples.set(
+        c.id,
+        list.filter((p) => p.ts >= cutoff).slice(-360)
+      );
+    }
+  }
+
   async _ensureSubscribed() {
     if (!this._hass?.connection || this._subscribing || this._unsub) return;
     this._subscribing = true;
@@ -653,6 +700,7 @@ class DazeHomeCard extends HTMLElement {
       this._unsub = await this._hass.connection.subscribeMessage(
         (payload) => {
           this._data = payload;
+          this._recordSamples();
           this._render();
         },
         { type: "daze_home/dashboard_subscribe" }
@@ -806,30 +854,102 @@ class DazeHomeCard extends HTMLElement {
         gap: 6px;
         flex-wrap: wrap;
       }
-      .power-box {
-        text-align: right;
+      .head-right {
         flex-shrink: 0;
+        display: flex;
+        align-items: center;
       }
-      .power-val {
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        background: var(--dz-sub);
+        border: 1px solid var(--dz-border);
+      }
+      .gauge-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2px 0;
+      }
+      .gauge-wrap {
+        position: relative;
+        width: 148px;
+        height: 132px;
+      }
+      .gauge-wrap.compact {
+        width: 126px;
+        height: 112px;
+      }
+      .gauge-svg { width: 100%; height: 100%; display: block; }
+      .gauge-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-top: 8px;
+      }
+      .gauge-val {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         font-variant-numeric: tabular-nums;
-        font-size: 22px;
+        font-size: 28px;
         font-weight: 700;
-        line-height: 1.1;
+        line-height: 1.05;
+        color: var(--dz-text);
       }
-      .power-val small { font-size: 12px; font-weight: 500; color: var(--dz-muted); }
-      .power-pct { font-size: 11px; color: var(--dz-muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
-      .bar { height: 7px; border-radius: 999px; background: var(--dz-track); overflow: hidden; }
-      .bar-fill { height: 100%; transform-origin: left; transition: transform .25s cubic-bezier(.16,1,.3,1); background: var(--dz-accent); }
+      .gauge-wrap.compact .gauge-val { font-size: 24px; }
+      .gauge-unit {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--dz-muted);
+        margin-top: 2px;
+      }
+      .gauge-meta {
+        font-size: 11px;
+        color: var(--dz-muted);
+        font-variant-numeric: tabular-nums;
+        margin-top: -6px;
+      }
       .tone-accent { color: var(--dz-accent); font-weight: 600; }
       .tone-warn { color: var(--dz-warn); font-weight: 600; }
       .tone-info { color: var(--dz-info); font-weight: 600; }
       .tone-danger { color: var(--dz-danger); font-weight: 600; }
       .tone-muted { color: var(--dz-muted); }
-      .bg-warn { background: var(--dz-warn); }
-      .bg-info { background: var(--dz-info); }
-      .bg-danger { background: var(--dz-danger); }
-      .bg-muted { background: var(--dz-muted); opacity: .4; }
+      .stroke-accent { stroke: var(--dz-accent); }
+      .stroke-warn { stroke: var(--dz-warn); }
+      .stroke-info { stroke: var(--dz-info); }
+      .stroke-danger { stroke: var(--dz-danger); }
+      .stroke-muted { stroke: var(--dz-muted); opacity: .45; }
+      .spark-box {
+        background: var(--dz-sub);
+        border: 1px solid var(--dz-border);
+        border-radius: 10px;
+        padding: 9px 11px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .spark-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--dz-muted);
+      }
+      .spark-title { font-weight: 600; color: var(--dz-text); }
+      .sparkline {
+        width: 100%;
+        height: 64px;
+        display: block;
+      }
       .metrics {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1028,6 +1148,89 @@ class DazeHomeCard extends HTMLElement {
     `;
   }
 
+  _toneColor(tone, dark) {
+    if (tone === "warn") return dark ? "#F59E0B" : "#B45309";
+    if (tone === "info") return dark ? "#38BDF8" : "#0369A1";
+    if (tone === "danger") return dark ? "#F87171" : "#B91C1C";
+    if (tone === "muted") return dark ? "#94A3B8" : "#64748B";
+    return dark ? "#2DD4BF" : "#0F766E";
+  }
+
+  _renderSparkline(charger, tone, dark) {
+    const raw = this._samples.get(charger.id) || [];
+    const maxKw = Math.max(this._limitKw(charger), 3.7, ...raw.map((p) => p.kw));
+    const width = 460;
+    const height = 84;
+    const padX = 6;
+    const padY = 8;
+    const curKw = this._powerKw(charger);
+    const pts =
+      raw.length >= 2
+        ? raw
+        : [
+            { ts: Date.now() - 5000, kw: curKw },
+            { ts: Date.now(), kw: curKw },
+          ];
+    const coords = pts.map((p, i) => {
+      const x = padX + (i / (pts.length - 1)) * (width - padX * 2);
+      const y = height - padY - (Math.min(p.kw, maxKw) / maxKw) * (height - padY * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const areaCoords = `${padX},${height - padY} ${coords.join(" ")} ${width - padX},${height - padY}`;
+    const stroke = this._toneColor(tone, dark);
+    return `
+      <div class="spark-box">
+        <div class="spark-head">
+          <span class="spark-title">${this._esc(this._tr("power"))}</span>
+          <span>${this._esc(this._tr("last_5m"))}</span>
+        </div>
+        <svg class="sparkline" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="dzCardGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${stroke}" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="${stroke}" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${height - padY}" x2="${width - padX}" y2="${height - padY}" stroke="var(--dz-border)" stroke-width="1"/>
+          <polygon points="${areaCoords}" fill="url(#dzCardGrad)"/>
+          <polyline points="${coords.join(" ")}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    `;
+  }
+
+  _renderGauge(powerKw, limitKw, tone, compact = false) {
+    const ratio = limitKw > 0 ? Math.max(0, Math.min(1, powerKw / limitKw)) : 0;
+    const r = 56;
+    const circ = 2 * Math.PI * r;
+    const arc = circ * 0.7;
+    const dash = arc * ratio;
+    const pct = Math.round(ratio * 100);
+    const strokeCls = `stroke-${tone || "accent"}`;
+    const wrapCls = compact ? "gauge-wrap compact" : "gauge-wrap";
+    return `
+      <div class="gauge-section">
+        <div class="${wrapCls}">
+          <svg viewBox="0 0 150 134" class="gauge-svg" aria-hidden="true">
+            <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--dz-track)" stroke-width="12"
+              stroke-linecap="round" stroke-dasharray="${arc.toFixed(2)} ${circ.toFixed(2)}" transform="rotate(144 75 75)"/>
+            ${
+              ratio > 0.005
+                ? `<circle cx="75" cy="75" r="${r}" fill="none" class="${strokeCls}" stroke-width="12"
+                    stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${circ.toFixed(2)}" transform="rotate(144 75 75)"/>`
+                : ""
+            }
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-val">${this._fmt(powerKw, 2)}</div>
+            <div class="gauge-unit">kW</div>
+          </div>
+        </div>
+        <div class="gauge-meta">${pct}% / ${this._fmt(limitKw, 1)} kW</div>
+      </div>
+    `;
+  }
+
   _renderBackFace(charger, title, flipCls) {
     const tariff = this._tariff(charger);
     const sessions = this._historySessions || [];
@@ -1183,7 +1386,6 @@ class DazeHomeCard extends HTMLElement {
     const st = this._status(charger);
     const kw = this._powerKw(charger);
     const lim = this._limitKw(charger);
-    const pct = lim > 0 ? Math.min(100, Math.round((kw / lim) * 100)) : 0;
     const kwh = this._sessionKwh(charger);
     const grid = this._gridKw(charger);
     const dur = this._val(charger, "session_duration");
@@ -1235,15 +1437,14 @@ class DazeHomeCard extends HTMLElement {
                 </div>
               </div>
             </div>
-            <div class="power-box">
-              <div class="power-val">${this._fmt(kw, 2)} <small>kW</small></div>
-              <div class="power-pct">${pct}% / ${this._fmt(lim, 1)} kW</div>
+            <div class="head-right">
+              <span class="status-pill tone-${st.tone}">${this._esc(st.label)}</span>
             </div>
           </div>
 
-          <div class="bar">
-            <div class="bar-fill bg-${st.tone === "accent" ? "" : st.tone}" style="transform:scaleX(${pct / 100})"></div>
-          </div>
+          ${this._renderGauge(kw, lim, st.tone, this._config.compact)}
+
+          ${!this._config.compact && this._config.show_chart ? this._renderSparkline(charger, st.tone, dark) : ""}
 
           <div class="metrics">
             <div class="metric">
@@ -1454,6 +1655,10 @@ class DazeHomeCardEditor extends HTMLElement {
           <span>${this._esc(this._tr("ed_controls"))}</span>
         </label>
         <label class="chk">
+          <input type="checkbox" id="ed-chart" ${this._config.show_chart !== false ? "checked" : ""} />
+          <span>${this._esc(this._tr("ed_chart"))}</span>
+        </label>
+        <label class="chk">
           <input type="checkbox" id="ed-phases" ${this._config.show_phases !== false ? "checked" : ""} />
           <span>${this._esc(this._tr("ed_phases"))}</span>
         </label>
@@ -1472,6 +1677,7 @@ class DazeHomeCardEditor extends HTMLElement {
     this.shadowRoot.getElementById("ed-charger")?.addEventListener("change", (e) => this._emit({ charger_id: e.target.value }));
     this.shadowRoot.getElementById("ed-lang")?.addEventListener("change", (e) => this._emit({ language: e.target.value }));
     this.shadowRoot.getElementById("ed-controls")?.addEventListener("change", (e) => this._emit({ show_controls: e.target.checked }));
+    this.shadowRoot.getElementById("ed-chart")?.addEventListener("change", (e) => this._emit({ show_chart: e.target.checked }));
     this.shadowRoot.getElementById("ed-phases")?.addEventListener("change", (e) => this._emit({ show_phases: e.target.checked }));
     this.shadowRoot.getElementById("ed-history")?.addEventListener("change", (e) => this._emit({ show_history: e.target.checked }));
     this.shadowRoot.getElementById("ed-compact")?.addEventListener("change", (e) => this._emit({ compact: e.target.checked }));

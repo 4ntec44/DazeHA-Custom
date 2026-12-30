@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.10)
+# Documentation complète — Daze Home (v1.3.11)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.10` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.11` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -86,7 +86,7 @@ Depuis **Paramètres → Appareils et services → Daze Home → Configurer** :
 | `scan_interval` | entier (s) | `60` | `30` à `300` | Fréquence d’interrogation du backend cloud. Appliquée à chaud sans recharger les entités. |
 | `tariff_mode` | choix | `api` | `api`, `fixed`, `tou`, `tempo` | Source de calcul du capteur tarif réseau (`tariff` / `reseau_tarif_energie`) et des coûts estimés. |
 | `show_dashboard` | booléen | `true` | `true` / `false` | Active ou retire dynamiquement le panneau latéral **Daze Home**. |
-| `show_chart` | booléen | `true` | `true` / `false` | Affiche le graphique de puissance temps réel (5 min). |
+| `show_chart` | booléen | `true` | `true` / `false` | Affiche le graphique de puissance temps réel (30 min). |
 | `show_session_stats` | booléen | `true` | `true` / `false` | Affiche les cartes de statistiques de session. |
 | `show_diagnostics` | booléen | `true` | `true` / `false` | Affiche l’onglet Diagnostics avancés. |
 | `dashboard_theme` | choix | `auto` | `auto`, `dark`, `light` | Thème du panneau latéral. |
@@ -228,7 +228,7 @@ language: auto
 
 ### Vues du panneau
 - **Parc de bornes (multi-bornes)** : synthèse agrégée (puissance totale, bornes actives, énergie en cours, tarif) et carte individuelle par borne avec pilotage direct.
-- **Aperçu** : jauge SVG temps réel, énergie/durée/coût estimé, courbe live 5 min, phases L1/L2/L3 et commandes.
+- **Aperçu** : jauge SVG temps réel, énergie/durée/coût estimé, courbe live 30 min, phases L1/L2/L3 et commandes.
 - **Historique** : périodes 7 / 30 / 90 jours, filtre par borne, recherche, totaux KPI et tableau détaillé des sessions.
 - **Diagnostics** : températures boîtier et carte, ventilateur, Wi-Fi, erreur système, courant réseau L1/L2/L3, ID et utilisateur de session.
 - **Informations** : tarif énergétique, versions firmware/logiciel, modes éco / DLM / photovoltaïque, identifiant `daze_home` et préférences actives.
@@ -418,6 +418,11 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.11 — Jauge circulaire, courbe 30 min Lovelace & conformité Marketplace
+- **`daze-home-panel.js`** : remplacement de la barre horizontale de puissance par une jauge circulaire SVG dimensionnée sur toute la hauteur des cartes du parc (modes 1 borne et multi-bornes) et graphique de puissance étendu aux 30 dernières minutes.
+- **`daze-home-card.js`** : remplacement de la barre de puissance par une jauge circulaire SVG accompagnée de la courbe de puissance des 30 dernières minutes juste en dessous (avec option `show_chart` dans l’éditeur visuel).
+- **`manifest.json` & `README.md`** : ajout de `"connectivity": ["cloud"]` pour la validation Home Assistant Marketplace, ajout du badge officiel d’ouverture dans le Marketplace et mise à jour des captures d’écran fictives.
 
 ### v1.3.10 — Compatibilité Home Assistant 2027.12 (`DeviceInfo` dataclass)
 - **`entity.py`** : transmission de `via_device_id` (ou `via_device` sur les versions antérieures) directement au constructeur de `DeviceInfo` dans `evse_device_info()` et `socket_device_info()`, afin de supprimer l’affectation par clé `info["via_device_id"]` dépréciée dans Home Assistant `2027.12.0`.
