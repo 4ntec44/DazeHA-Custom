@@ -18,11 +18,11 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.12 (sans arborescence).',
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.13 (sans arborescence).',
     content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.12-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.13-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans le Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=4ntec44&repository=DazeHA-Custom&category=integration)
 
@@ -97,10 +97,11 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 
 ## Installation rapide
 
-### Via HACS (dépôt personnalisé)
-1. Ouvrez **HACS** → menu \`⋮\` → **Dépôts personnalisés**.
-2. Ajoutez l’URL de votre dépôt avec la catégorie **Intégration**.
-3. Recherchez et installez **Daze Home**, puis redémarrez Home Assistant.
+### Via HACS
+1. Ouvrez **HACS** et recherchez **Daze Home** dans le catalogue par défaut.
+2. Cliquez sur **Télécharger**, puis redémarrez Home Assistant.
+
+> **Dépôt personnalisé (repli avant ajout au catalogue par défaut)** : dans **HACS** → menu \`⋮\` → **Dépôts personnalisés**, ajoutez \`https://github.com/4ntec44/DazeHA-Custom\` avec la catégorie **Intégration**, puis recherchez et installez **Daze Home**.
 
 ### Manuelle
 1. Copiez \`custom_components/daze_home\` dans \`/config/custom_components/daze_home\`.
@@ -116,8 +117,13 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 ## Documentation complète
 Consultez [**DOCUMENTATION.md**](DOCUMENTATION.md) pour la référence exhaustive des entités, les options de configuration, les API WebSocket du panneau, les subtilités de la Dazebox Home, les automatisations YAML et le guide de dépannage.
 
+## Crédits
+Ce projet s’appuie sur deux projets open source sous licence MIT :
+- [**rdndnl/ha-daze**](https://github.com/rdndnl/ha-daze) — Daniele Arduini (\`auth.py\`, \`models.py\`, \`sensor.py\`, \`api.py\`, \`coordinator.py\`).
+- [**fabiovit/daze-dashboard**](https://github.com/fabiovit/daze-dashboard) — Fabio Vittori (logique de correspondance dans \`entity_map.py\` et commandes WebSocket dans \`panel.py\`).
+
 ## Licence
-Distribué sous licence MIT — voir [LICENSE](LICENSE).
+Distribué sous licence MIT — voir [LICENSE](LICENSE) (incluant les notices de copyright des projets sources ci-dessus).
 `,
   },
   {
@@ -125,11 +131,11 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE).
     path: 'DOCUMENTATION.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.12 (architecture, tarification personnalisée avec entités horaires HA, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
-    content: `# Documentation complète — Daze Home (v1.3.12)
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.13 (architecture, tarification personnalisée avec entités horaires HA, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.3.13)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : \`daze_home\` · Version : \`1.3.12\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+> Domaine : \`daze_home\` · Version : \`1.3.13\` · Classe IoT : \`cloud_polling\` · Licence : MIT
 
 ---
 
@@ -179,11 +185,12 @@ Dépendances internes Home Assistant déclarées dans \`manifest.json\` : \`fron
 
 ## 3. Installation et mise à jour
 
-### 3.1 Via HACS (dépôt personnalisé)
-1. Ouvrez **HACS** → menu \`⋮\` (en haut à droite) → **Dépôts personnalisés**.
-2. Saisissez l’URL du dépôt GitHub et sélectionnez la catégorie **Intégration**.
-3. Recherchez **Daze Home**, cliquez sur **Télécharger**.
-4. Redémarrez Home Assistant.
+### 3.1 Via HACS
+1. Ouvrez **HACS** et recherchez **Daze Home** dans le catalogue par défaut.
+2. Cliquez sur **Télécharger**.
+3. Redémarrez Home Assistant.
+
+> **Dépôt personnalisé (solution de repli)** : ouvrez **HACS** → menu \`⋮\` (en haut à droite) → **Dépôts personnalisés**, saisissez \`https://github.com/4ntec44/DazeHA-Custom\` avec la catégorie **Intégration**, puis installez **Daze Home**.
 
 ### 3.2 Installation manuelle
 1. Copiez le dossier \`custom_components/daze_home\` dans \`/config/custom_components/daze_home\`.
@@ -547,6 +554,10 @@ Home Assistant met en cache les fichiers \`translations/*.json\` côté serveur 
 
 ## 13. Journal des modifications
 
+### v1.3.13 — Notices de copyright MIT, crédits et instructions HACS
+- **\`LICENSE\`** : ajout des notices de copyright MIT originales de \`rdndnl/ha-daze\` (Daniele Arduini) et \`fabiovit/daze-dashboard\` (Fabio Vittori).
+- **\`README.md\` & \`DOCUMENTATION.md\`** : ajout de la section **Crédits** vers les deux dépôts sources et mise à jour de l’installation HACS (recherche directe **Daze Home**, avec \`https://github.com/4ntec44/DazeHA-Custom\` en dépôt personnalisé de repli).
+
 ### v1.3.12 — Centrage de la jauge du parc sur le panneau latéral
 - **\`daze-home-panel.js\`** : encapsulation de \`.charger-card\` dans \`.charger-card-wrap\` pour que la requête CSS \`@container (min-width: 600px)\` s’applique bien à la carte elle-même et centre parfaitement la jauge entre les deux colonnes latérales symétriques.
 
@@ -636,6 +647,8 @@ Home Assistant met en cache les fichiers \`translations/*.json\` côté serveur 
     content: `MIT License
 
 Copyright (c) 2026 Contributors to Daze Home Home Assistant integration
+Copyright (c) 2026 Daniele Arduini
+Copyright (c) 2026 Fabio Vittori
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

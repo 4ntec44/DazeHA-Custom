@@ -1,7 +1,7 @@
 # Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.12-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.13-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans le Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=4ntec44&repository=DazeHA-Custom&category=integration)
 
@@ -76,10 +76,11 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 
 ## Installation rapide
 
-### Via HACS (dépôt personnalisé)
-1. Ouvrez **HACS** → menu `⋮` → **Dépôts personnalisés**.
-2. Ajoutez l’URL de votre dépôt avec la catégorie **Intégration**.
-3. Recherchez et installez **Daze Home**, puis redémarrez Home Assistant.
+### Via HACS
+1. Ouvrez **HACS** et recherchez **Daze Home** dans le catalogue par défaut.
+2. Cliquez sur **Télécharger**, puis redémarrez Home Assistant.
+
+> **Dépôt personnalisé (repli avant ajout au catalogue par défaut)** : dans **HACS** → menu `⋮` → **Dépôts personnalisés**, ajoutez `https://github.com/4ntec44/DazeHA-Custom` avec la catégorie **Intégration**, puis recherchez et installez **Daze Home**.
 
 ### Manuelle
 1. Copiez `custom_components/daze_home` dans `/config/custom_components/daze_home`.
@@ -95,5 +96,10 @@ Interface Home Assistant **et** tableau de bord intégralement traduits avec dé
 ## Documentation complète
 Consultez [**DOCUMENTATION.md**](DOCUMENTATION.md) pour la référence exhaustive des entités, les options de configuration, les API WebSocket du panneau, les subtilités de la Dazebox Home, les automatisations YAML et le guide de dépannage.
 
+## Crédits
+Ce projet s’appuie sur deux projets open source sous licence MIT :
+- [**rdndnl/ha-daze**](https://github.com/rdndnl/ha-daze) — Daniele Arduini (`auth.py`, `models.py`, `sensor.py`, `api.py`, `coordinator.py`).
+- [**fabiovit/daze-dashboard**](https://github.com/fabiovit/daze-dashboard) — Fabio Vittori (logique de correspondance dans `entity_map.py` et commandes WebSocket dans `panel.py`).
+
 ## Licence
-Distribué sous licence MIT — voir [LICENSE](LICENSE).
+Distribué sous licence MIT — voir [LICENSE](LICENSE) (incluant les notices de copyright des projets sources ci-dessus).

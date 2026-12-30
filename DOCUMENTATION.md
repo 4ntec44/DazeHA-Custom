@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.12)
+# Documentation complète — Daze Home (v1.3.13)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.12` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.13` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -51,11 +51,12 @@ Dépendances internes Home Assistant déclarées dans `manifest.json` : `fronten
 
 ## 3. Installation et mise à jour
 
-### 3.1 Via HACS (dépôt personnalisé)
-1. Ouvrez **HACS** → menu `⋮` (en haut à droite) → **Dépôts personnalisés**.
-2. Saisissez l’URL du dépôt GitHub et sélectionnez la catégorie **Intégration**.
-3. Recherchez **Daze Home**, cliquez sur **Télécharger**.
-4. Redémarrez Home Assistant.
+### 3.1 Via HACS
+1. Ouvrez **HACS** et recherchez **Daze Home** dans le catalogue par défaut.
+2. Cliquez sur **Télécharger**.
+3. Redémarrez Home Assistant.
+
+> **Dépôt personnalisé (solution de repli)** : ouvrez **HACS** → menu `⋮` (en haut à droite) → **Dépôts personnalisés**, saisissez `https://github.com/4ntec44/DazeHA-Custom` avec la catégorie **Intégration**, puis installez **Daze Home**.
 
 ### 3.2 Installation manuelle
 1. Copiez le dossier `custom_components/daze_home` dans `/config/custom_components/daze_home`.
@@ -418,6 +419,10 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.13 — Notices de copyright MIT, crédits et instructions HACS
+- **`LICENSE`** : ajout des notices de copyright MIT originales de `rdndnl/ha-daze` (Daniele Arduini) et `fabiovit/daze-dashboard` (Fabio Vittori).
+- **`README.md` & `DOCUMENTATION.md`** : ajout de la section **Crédits** vers les deux dépôts sources et mise à jour de l’installation HACS (recherche directe **Daze Home**, avec `https://github.com/4ntec44/DazeHA-Custom` en dépôt personnalisé de repli).
 
 ### v1.3.12 — Centrage de la jauge du parc sur le panneau latéral
 - **`daze-home-panel.js`** : encapsulation de `.charger-card` dans `.charger-card-wrap` pour que la requête CSS `@container (min-width: 600px)` s’applique bien à la carte elle-même et centre parfaitement la jauge entre les deux colonnes latérales symétriques.

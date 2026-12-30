@@ -1510,7 +1510,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), pré-requis Marketplace (categories, connectivity, issue_tracker, version), liens publics DazeHA-Custom et version 1.3.12.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), pré-requis Marketplace (categories, connectivity, issue_tracker, version), liens publics DazeHA-Custom et version 1.3.13.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
@@ -1525,7 +1525,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/DazeHA-Custom/issues",
   "requirements": [],
-  "version": "1.3.12"
+  "version": "1.3.13"
 }
 `,
   },
@@ -1581,7 +1581,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze-home"
-version = "1.3.12"
+version = "1.3.13"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"

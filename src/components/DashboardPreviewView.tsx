@@ -316,7 +316,7 @@ compact: ${cardCompact}`;
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="text-xs font-medium text-slate-500">
-          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.12
+          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.13
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Tableau de bord &amp; carte Lovelace Daze Home
@@ -899,7 +899,7 @@ compact: ${cardCompact}`;
             <div>
               <div className="text-base font-bold tracking-tight">Daze Home</div>
               <div className={`text-xs ${mutedCls}`}>
-                {tr('subtitle')} · v1.3.12
+                {tr('subtitle')} · v1.3.13
               </div>
             </div>
           </div>
@@ -1436,7 +1436,7 @@ compact: ${cardCompact}`;
                     { k: tr('eco_mode'), v: tr('enabled') },
                     { k: tr('dlm'), v: tr('enabled') },
                     { k: tr('solar'), v: tr('disabled') },
-                    { k: tr('integration'), v: 'daze_home · v1.3.12' },
+                    { k: tr('integration'), v: 'daze_home · v1.3.13' },
                   ].map((item) => (
                     <div key={item.k} className="py-2 flex items-center justify-between">
                       <span className={mutedCls}>{item.k}</span>
