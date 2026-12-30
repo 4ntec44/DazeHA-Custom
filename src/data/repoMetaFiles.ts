@@ -18,11 +18,11 @@ export const REPO_META_FILES: FixedFile[] = [
     path: 'README.md',
     language: 'toml',
     status: 'added',
-    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.11 (sans arborescence).',
+    summary: 'Présentation synthétique de toutes les fonctionnalités de Daze Home v1.3.12 (sans arborescence).',
     content: `# Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.11-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.12-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans le Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=4ntec44&repository=DazeHA-Custom&category=integration)
 
@@ -125,11 +125,11 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE).
     path: 'DOCUMENTATION.md',
     language: 'toml',
     status: 'added',
-    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.11 (architecture, tarification personnalisée avec entités horaires HA, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
-    content: `# Documentation complète — Daze Home (v1.3.11)
+    summary: 'Documentation exhaustive de l’intégration Daze Home v1.3.12 (architecture, tarification personnalisée avec entités horaires HA, entités, panneau multi-bornes, carte Lovelace recto-verso, historique, icônes, YAML, dépannage).',
+    content: `# Documentation complète — Daze Home (v1.3.12)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : \`daze_home\` · Version : \`1.3.11\` · Classe IoT : \`cloud_polling\` · Licence : MIT
+> Domaine : \`daze_home\` · Version : \`1.3.12\` · Classe IoT : \`cloud_polling\` · Licence : MIT
 
 ---
 
@@ -546,6 +546,9 @@ Home Assistant met en cache les fichiers \`translations/*.json\` côté serveur 
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.12 — Centrage de la jauge du parc sur le panneau latéral
+- **\`daze-home-panel.js\`** : encapsulation de \`.charger-card\` dans \`.charger-card-wrap\` pour que la requête CSS \`@container (min-width: 600px)\` s’applique bien à la carte elle-même et centre parfaitement la jauge entre les deux colonnes latérales symétriques.
 
 ### v1.3.11 — Jauge circulaire, courbe 30 min Lovelace & conformité Marketplace
 - **\`daze-home-panel.js\`** : remplacement de la barre horizontale de puissance par une jauge circulaire SVG dimensionnée sur toute la hauteur des cartes du parc (modes 1 borne et multi-bornes) et graphique de puissance étendu aux 30 dernières minutes.

@@ -1041,7 +1041,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.11";
+    return this._panel?.config?.version || this._data?.version || "1.3.12";
   }
 
   _renderSparkline(charger) {
@@ -1139,23 +1139,25 @@ class DazeHomePanel extends HTMLElement {
         const busyPrefix = `${c.id}:`;
         const isBusy = Boolean(this._busyAction && this._busyAction.startsWith(busyPrefix));
         return `
-        <article class="charger-card ${selected ? "selected" : ""}" data-select-charger="${this._esc(c.id)}">
-          <div class="cc-head">
-            <div class="cc-name">${this._esc(c.name)}</div>
-            <div class="cc-meta">${this._esc(c.model || "Dazebox Home")}</div>
-          </div>
-          <span class="cc-badge tone-${st.tone}">${this._esc(st.label)}</span>
-          <div class="cc-gauge">${this._renderGauge(kw, lim, st.tone, "fleet")}</div>
-          <span class="cc-stat">${this._fmt(kwh, 2)} kWh · ${pct}%</span>
-          <div class="cc-actions">
-            <button type="button" class="btn btn-primary btn-xs" data-action="${canResume ? "resume" : "start"}" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
-              ${this._esc(canResume ? this._tr("resume_charge") : this._tr("start_charge"))}
-            </button>
-            <button type="button" class="btn btn-ghost btn-xs" data-action="stop" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
-              ${this._esc(this._tr("stop_charge"))}
-            </button>
-          </div>
-        </article>`;
+        <div class="charger-card-wrap">
+          <article class="charger-card ${selected ? "selected" : ""}" data-select-charger="${this._esc(c.id)}">
+            <div class="cc-head">
+              <div class="cc-name">${this._esc(c.name)}</div>
+              <div class="cc-meta">${this._esc(c.model || "Dazebox Home")}</div>
+            </div>
+            <span class="cc-badge tone-${st.tone}">${this._esc(st.label)}</span>
+            <div class="cc-gauge">${this._renderGauge(kw, lim, st.tone, "fleet")}</div>
+            <span class="cc-stat">${this._fmt(kwh, 2)} kWh · ${pct}%</span>
+            <div class="cc-actions">
+              <button type="button" class="btn btn-primary btn-xs" data-action="${canResume ? "resume" : "start"}" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
+                ${this._esc(canResume ? this._tr("resume_charge") : this._tr("start_charge"))}
+              </button>
+              <button type="button" class="btn btn-ghost btn-xs" data-action="stop" data-charger="${this._esc(c.id)}" ${isBusy ? "disabled" : ""}>
+                ${this._esc(this._tr("stop_charge"))}
+              </button>
+            </div>
+          </article>
+        </div>`;
       })
       .join("");
 
@@ -1552,7 +1554,8 @@ class DazeHomePanel extends HTMLElement {
       .kpi-val { font-size: 20px; }
       .kpi-val small, .stat-val small, .num small, .cc-power small { font-size: 12px; font-weight: 500; color: var(--muted); }
       .fleet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-      .charger-card { container-type: inline-size; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto; gap: 8px 12px; align-items: center; cursor: pointer; transition: border-color .15s; }
+      .charger-card-wrap { container-type: inline-size; min-width: 0; }
+      .charger-card { height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto auto; gap: 8px 12px; align-items: center; cursor: pointer; transition: border-color .15s; }
       .charger-card:hover { border-color: var(--accent); }
       .charger-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
       .cc-head { grid-column: 1; grid-row: 1; min-width: 0; }
@@ -1603,8 +1606,8 @@ class DazeHomePanel extends HTMLElement {
       .gauge-wrap.gauge-fleet .gauge-val { font-size: 32px; }
       .gauge-unit { font-size: 12px; color: var(--muted); margin-top: 2px; }
       .gauge-wrap.gauge-fleet .gauge-unit { font-size: 13px; }
-      @container (min-width: 520px) {
-        .charger-card { grid-template-columns: minmax(140px, 1fr) auto minmax(140px, 1fr); grid-template-rows: 1fr auto; gap: 8px 16px; padding: 12px 18px; }
+      @container (min-width: 600px) {
+        .charger-card { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: 1fr auto; gap: 8px 16px; padding: 12px 18px; }
         .cc-head { grid-column: 1; grid-row: 1; align-self: start; }
         .cc-stat { grid-column: 1; grid-row: 2; align-self: end; }
         .cc-gauge { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; justify-self: center; }

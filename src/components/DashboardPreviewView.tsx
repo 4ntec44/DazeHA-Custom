@@ -316,7 +316,7 @@ compact: ${cardCompact}`;
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="text-xs font-medium text-slate-500">
-          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.11
+          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.12
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Tableau de bord &amp; carte Lovelace Daze Home
@@ -899,7 +899,7 @@ compact: ${cardCompact}`;
             <div>
               <div className="text-base font-bold tracking-tight">Daze Home</div>
               <div className={`text-xs ${mutedCls}`}>
-                {tr('subtitle')} · v1.3.11
+                {tr('subtitle')} · v1.3.12
               </div>
             </div>
           </div>
@@ -983,7 +983,7 @@ compact: ${cardCompact}`;
                     className={`border rounded-xl transition-colors cursor-pointer grid ${
                       multiMode
                         ? 'grid-cols-[1fr_auto] grid-rows-[auto_auto_auto] gap-x-3 gap-y-2 p-4 items-center'
-                        : 'grid-cols-[1fr_auto] grid-rows-[auto_auto_auto] md:grid-cols-[minmax(140px,1fr)_auto_minmax(140px,1fr)] md:grid-rows-[1fr_auto] gap-x-4 gap-y-2 px-4 py-3.5 md:px-5 md:py-3 items-center'
+                        : 'grid-cols-[1fr_auto] grid-rows-[auto_auto_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:grid-rows-[1fr_auto] gap-x-4 gap-y-2 px-4 py-3.5 md:px-5 md:py-3 items-center'
                     } ${cardCls} ${
                       isSelected ? (darkTheme ? 'ring-1 ring-teal-400 border-teal-400' : 'ring-1 ring-teal-700 border-teal-700') : ''
                     }`}
@@ -1436,7 +1436,7 @@ compact: ${cardCompact}`;
                     { k: tr('eco_mode'), v: tr('enabled') },
                     { k: tr('dlm'), v: tr('enabled') },
                     { k: tr('solar'), v: tr('disabled') },
-                    { k: tr('integration'), v: 'daze_home · v1.3.11' },
+                    { k: tr('integration'), v: 'daze_home · v1.3.12' },
                   ].map((item) => (
                     <div key={item.k} className="py-2 flex items-center justify-between">
                       <span className={mutedCls}>{item.k}</span>

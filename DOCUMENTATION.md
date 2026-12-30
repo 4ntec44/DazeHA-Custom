@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.11)
+# Documentation complète — Daze Home (v1.3.12)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.11` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.12` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -418,6 +418,9 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.12 — Centrage de la jauge du parc sur le panneau latéral
+- **`daze-home-panel.js`** : encapsulation de `.charger-card` dans `.charger-card-wrap` pour que la requête CSS `@container (min-width: 600px)` s’applique bien à la carte elle-même et centre parfaitement la jauge entre les deux colonnes latérales symétriques.
 
 ### v1.3.11 — Jauge circulaire, courbe 30 min Lovelace & conformité Marketplace
 - **`daze-home-panel.js`** : remplacement de la barre horizontale de puissance par une jauge circulaire SVG dimensionnée sur toute la hauteur des cartes du parc (modes 1 borne et multi-bornes) et graphique de puissance étendu aux 30 dernières minutes.
