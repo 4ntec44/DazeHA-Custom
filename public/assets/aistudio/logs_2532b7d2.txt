@@ -1,0 +1,152 @@
+Run pytest tests/ -v
+  pytest tests/ -v
+  shell: /usr/bin/bash -e {0}
+  env:
+    pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+    PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+    Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+    Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+    Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+    LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.0.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+cachedir: .pytest_cache
+rootdir: /home/runner/work/DazeHA-Custom/DazeHA-Custom
+configfile: pyproject.toml
+plugins: asyncio-1.3.0, pytest_freezer-0.4.9, sugar-1.0.0, syrupy-5.0.0, cov-7.0.0, picked-0.5.1, xdist-3.8.0, socket-0.7.0, unordered-0.7.0, github-actions-annotate-failures-0.3.0, timeout-2.4.0, aiohttp-1.1.0, respx-0.22.0, requests-mock-1.12.1, anyio-4.17.0, homeassistant-custom-component-0.13.316
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 28 items
+
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_404_returns_none_on_get_and_raises_on_post PASSED [  3%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_concurrent_401_triggers_single_refresh PASSED [  7%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_get_retries_on_timeout_but_post_never_retries PASSED [ 10%]
+tests/test_api_and_auth.py::TestDazeApiAndAuth::test_simulated_full_flow_and_command PASSED [ 14%]
+tests/test_ha_integration_real.py::test_real_setup_devices_disabled_remote_and_dynamic_charger PASSED [ 17%]
+tests/test_ha_integration_real.py::test_real_switch_standby_off_vs_unknown PASSED [ 21%]
+tests/test_ha_integration_real.py::test_real_tariff_name_dedup PASSED    [ 25%]
+tests/test_ha_integration_real.py::test_real_websocket_permissions_enforced PASSED [ 28%]
+tests/test_ha_integration_real.py::test_real_options_flow_and_tempo_store_restart PASSED [ 32%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_dynamic_new_charger_added_without_reload PASSED [ 35%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_hacs_manifest_and_clean_imports PASSED [ 39%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_session_energy_total_increasing_and_no_last_reset PASSED [ 42%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_setup_coordinator_config_entry_and_device_hierarchy PASSED [ 46%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_switch_unknown_state_and_0630_automation PASSED [ 50%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_tariff_sensor_name_avoids_tarif_repetition PASSED [ 53%]
+tests/test_integration_and_entities.py::TestIntegrationAndEntities::test_token_refresh_does_not_trigger_options_listener PASSED [ 57%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_hc_entity_times_tou_and_tempo_with_plage2_and_fallback PASSED [ 60%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_lovelace_card_escapes_charger_name PASSED [ 64%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_options_flow_hc_entities_validation_and_clearing PASSED [ 67%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_past_session_cost_not_recalculated_after_tariff_options_change PASSED [ 71%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_session_cost_calculated_per_timeslot PASSED [ 75%]
+Error: TestTariffAndPanel.test_simulator_config_persisted_across_restart
+
+AttributeError: 'FakeHass' object has no attribute 'state'. Did you mean: 'states'?
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_simulator_config_persisted_across_restart FAILED [ 78%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_stop_charge_and_charging_switch_pause_labels PASSED [ 82%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tariff_sensor_reschedules_when_hc_entity_changes PASSED [ 85%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tempo_color_persisted_across_restart_and_restore_entity PASSED [ 89%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_tempo_day_runs_from_0600_to_0600 PASSED [ 92%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_translations_parity_for_tariff_steps PASSED [ 96%]
+tests/test_tariff_and_panel.py::TestTariffAndPanel::test_websocket_action_enforces_permissions_and_passes_context PASSED [100%]
+
+=================================== FAILURES ===================================
+______ TestTariffAndPanel.test_simulator_config_persisted_across_restart _______
+
+self = <tests.test_tariff_and_panel.TestTariffAndPanel testMethod=test_simulator_config_persisted_across_restart>
+
+    async def test_simulator_config_persisted_across_restart(self) -> None:
+        storage_backing: dict[str, object] = {}
+        save_fn = getattr(websocket_save_simulator, "__wrapped__", websocket_save_simulator)
+    
+        # Utilisateur non authentifié -> refusé
+        hass1 = FakeHass(storage_backing=storage_backing)
+        unauth_conn = FakeConnection(user=None)  # type: ignore[arg-type]
+        await save_fn(
+            hass1,
+            unauth_conn,
+            {"id": 1, "config": {"selected_ids": ["dev-1"]}},  # type: ignore[arg-type]
+        )
+        self.assertEqual(len(unauth_conn.errors), 1)
+        self.assertEqual(unauth_conn.errors[0][1], websocket_api.ERR_UNAUTHORIZED)
+    
+        # Sauvegarde avec filtrage des clés invalides et des listes surdimensionnées
+        hc_slots = [i >= 44 or i < 12 for i in range(48)]
+        auth_conn = FakeConnection(FakeUser(user_id="owner", is_admin=True))
+        raw_cfg = {
+            "tariff": {
+                "preset": "custom",
+                "mode": "tou",
+                "hcPrice": 0.1449,
+                "hpPrice": 0.2237,
+                "hcSlots": hc_slots,
+                "injected_key": "ignored",
+            },
+            "by_charger": {
+                f"dev-{idx}": {
+                    "batteryKwh": 70,
+                    "currentSoc": 10,
+                    "targetSoc": 100,
+                    "plugIn": "22:30",
+                    "departure": "07:30",
+                    "phases": "mono",
+                    "voltage": 232,
+                    "mode": "hc_deadline",
+                    "badKey": 999,
+                }
+                for idx in range(55)
+            },
+            "selected_ids": [f"dev-{idx}" for idx in range(55)],
+        }
+>       await save_fn(hass1, auth_conn, {"id": 2, "config": raw_cfg})  # type: ignore[arg-type]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tariff_and_panel.py:696: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+custom_components/daze_home/panel.py:941: in websocket_save_simulator
+    saved = await async_save_simulator_config(hass, msg["config"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+custom_components/daze_home/panel.py:319: in async_save_simulator_config
+    await store.async_save(cleaned)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <homeassistant.helpers.storage.Store object at 0x7f0f60af7980>
+data = {'by_charger': {'dev-0': {'batteryKwh': 70, 'currentSoc': 10, 'departure': '07:30', 'mode': 'hc_deadline', ...}, 'dev-...iff': {'hcPrice': 0.1449, 'hcSlots': [True, True, True, True, True, True, ...], 'hpPrice': 0.2237, 'mode': 'tou', ...}}
+
+    async def async_save(self, data: _T) -> None:
+        """Save data."""
+        self._data = {
+            "version": self.version,
+            "minor_version": self.minor_version,
+            "key": self.key,
+            "data": data,
+        }
+    
+>       if self.hass.state is CoreState.stopping:
+           ^^^^^^^^^^^^^^^
+E       AttributeError: 'FakeHass' object has no attribute 'state'. Did you mean: 'states'?
+
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/homeassistant/helpers/storage.py:450: AttributeError
+---------------------------- Captured stderr setup -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:homeassistant.helpers.restore_state:Not creating cache - no saved states found
+------------------------------ Captured log setup ------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    homeassistant.helpers.restore_state:restore_state.py:147 Not creating cache - no saved states found
+----------------------------- Captured stderr call -----------------------------
+DEBUG:asyncio:Using selector: EpollSelector
+DEBUG:asyncio:Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+------------------------------ Captured log call -------------------------------
+DEBUG    asyncio:selector_events.py:64 Using selector: EpollSelector
+DEBUG    asyncio:base_events.py:749 Close <_UnixSelectorEventLoop running=False closed=False debug=True>
+--------------------------- Captured stderr teardown ---------------------------
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_stop[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG:homeassistant.core:Bus:Handling <Event homeassistant_close[L]>
+---------------------------- Captured log teardown -----------------------------
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_stop[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_final_write[L]>
+DEBUG    homeassistant.core:core.py:1510 Bus:Handling <Event homeassistant_close[L]>
+=========================== short test summary info ============================
+FAILED tests/test_tariff_and_panel.py::TestTariffAndPanel::test_simulator_config_persisted_across_restart - AttributeError: 'FakeHass' object has no attribute 'state'. Did you mean: 'states'?
+========================= 1 failed, 27 passed in 0.97s =========================
+Error: Process completed with exit code 1.

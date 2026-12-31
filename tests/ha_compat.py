@@ -1222,6 +1222,7 @@ def patch_fake_hass_env() -> Any:
             stack.enter_context(patch.object(er, "async_get", _fake_er_async_get))
             stack.enter_context(patch.object(er, "RegistryEntry", FakeRegistryEntry))
             stack.enter_context(patch("custom_components.daze_home.tariff.Store", FakeStore))
+            stack.enter_context(patch("custom_components.daze_home.panel.Store", FakeStore))
             stack.enter_context(
                 patch(
                     "custom_components.daze_home.async_get_clientsession",
