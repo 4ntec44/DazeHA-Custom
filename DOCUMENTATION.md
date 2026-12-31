@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.15)
+# Documentation complète — Daze Home (v1.3.16)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.15` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.16` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -420,6 +420,9 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.16 — Correction de la continuité du secours HP dans le Simulateur
+- **Simulateur (`daze-home-panel.js`)** : en mode **HC + départ assuré**, les créneaux de **secours HP** sont désormais alloués dans la continuité directe de la fin des heures creuses (puis juste avant les HC si nécessaire), supprimant les trous à `0 A` entre la fin des HC et le secours HP (ex. `06h30–07h00`).
 
 ### v1.3.15 — Simulateur affiné, rendement auto depuis l’historique et conformité ruff
 - **Simulateur (`daze-home-panel.js`)** : suppression des curseurs **Courant HC** et **Courant secours HP** ; passage de **Rendement charge** en lecture seule, démarrant à **100 %** sans session enregistrée puis estimé dynamiquement à partir de l’historique Recorder de chaque borne (chargé automatiquement à l’ouverture de l’onglet).

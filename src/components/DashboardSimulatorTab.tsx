@@ -266,10 +266,33 @@ export function DashboardSimulatorTab({
           hcKwh += used;
         }
         if (cfg.mode === 'hc_deadline' && !redHpBlocked && rem > 0.001) {
-          for (const s of [...windowSlots].reverse()) {
+          let firstHcPos = -1;
+          let lastHcPos = -1;
+          for (let p = 0; p < windowSlots.length; p++) {
+            if (allocs[windowSlots[p]].isHc) {
+              if (firstHcPos === -1) firstHcPos = p;
+              lastHcPos = p;
+            }
+          }
+          const hpOrder: number[] = [];
+          if (lastHcPos !== -1) {
+            for (let p = lastHcPos + 1; p < windowSlots.length; p++) {
+              if (!allocs[windowSlots[p]].isHc) hpOrder.push(windowSlots[p]);
+            }
+            for (let p = firstHcPos - 1; p >= 0; p--) {
+              if (!allocs[windowSlots[p]].isHc) hpOrder.push(windowSlots[p]);
+            }
+            for (let p = firstHcPos + 1; p < lastHcPos; p++) {
+              if (!allocs[windowSlots[p]].isHc) hpOrder.push(windowSlots[p]);
+            }
+          } else {
+            for (const s of windowSlots) {
+              if (!allocs[s].isHc) hpOrder.push(s);
+            }
+          }
+          for (const s of hpOrder) {
             if (rem <= 0.001) break;
             const a = allocs[s];
-            if (a.isHc) continue;
             const used = Math.min(rem, nominalKw * 0.5);
             a.charging = true;
             a.usedHp = true;
