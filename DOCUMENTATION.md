@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.13)
+# Documentation complète — Daze Home (v1.3.14)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.13` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.14` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -223,14 +223,15 @@ language: auto
 ```
 
 ### Commandes WebSocket exposées
-- **`daze_home/dashboard_subscribe`** : abonne l’interface aux changements d’état temps réel de **toutes** les bornes découvertes (`chargers: [...]`) et transmet les options d’affichage (`show_chart`, `show_diagnostics`, `show_session_stats`, `theme`, `language`).
+- **`daze_home/dashboard_subscribe`** : abonne l’interface aux changements d’état temps réel de **toutes** les bornes découvertes (`chargers: [...]`, incluant l’`entity_id` de puissance pour précharger les 30 dernières minutes depuis le Recorder) et transmet les options d’affichage (`show_chart`, `show_diagnostics`, `show_session_stats`, `theme`, `language`) ainsi que la configuration tarifaire active (`tariff_config`) pour pré-remplir le simulateur.
 - **`daze_home/dashboard_action`** (`action`: `"start" | "resume" | "stop"`, `charger_id?`: identifiant borne) : vérifie les droits `POLICY_CONTROL` de l’utilisateur sur l’entité cible, exécute `button.press` avec `context=connection.context(msg)` et retourne `{"success": true, "charger_id": "..."}`.
 - **`daze_home/dashboard_history`** (`charger_id?`, `days`: 1–90) : reconstruit l’historique des sessions de charge à partir du Recorder Home Assistant avec calcul du coût **par tranche horaire** (transitions HP/HC, journée Tempo 06:00 → 06:00 et variations API).
 
 ### Vues du panneau
 - **Parc de bornes (multi-bornes)** : synthèse agrégée (puissance totale, bornes actives, énergie en cours, tarif) et carte individuelle par borne avec pilotage direct.
-- **Aperçu** : jauge SVG temps réel, énergie/durée/coût estimé, courbe live 30 min, phases L1/L2/L3 et commandes.
+- **Aperçu** : jauge SVG temps réel, énergie/durée/coût estimé, courbe live sur **30 min réelles** (axe temporel et préchargement Recorder), phases L1/L2/L3, ligne **Courant réseau** (`L1 / L2 / L3 A`) et commandes.
 - **Historique** : périodes 7 / 30 / 90 jours, filtre par borne, recherche, totaux KPI et tableau détaillé des sessions.
+- **Simulateur** : estimation interactive de la durée et du coût de recharge (inspirée du planificateur `Daze-OCPP-Studio`), compatible **multi-bornes** (profil indépendant par borne + synthèse **Tout le parc**). Inclut une frise 24 h par tranches de 30 min (cliquer-glisser pour les HC), 4 modes (`HC uniquement`, `HC + départ assuré`, `Immédiat`, `En pause`), modes tarifaires **HP/HC**, **Fixe** et **EDF Tempo** (Bleu/Blanc/Rouge + autorisation HP Rouge), curseurs **Batterie actuelle** / **Batterie cible** au pas de **1 %**, et tarifs simulés pré-remplis depuis la configuration Home Assistant (tout en restant modifiables).
 - **Diagnostics** : températures boîtier et carte, ventilateur, Wi-Fi, erreur système, courant réseau L1/L2/L3, ID et utilisateur de session.
 - **Informations** : tarif énergétique, versions firmware/logiciel, modes éco / DLM / photovoltaïque, identifiant `daze_home` et préférences actives.
 
@@ -419,6 +420,11 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.14 — Onglet Simulateur multi-bornes, courant réseau dans Aperçu et courbes 30 min réelles
+- **Nouvel onglet `Simulateur` (`daze-home-panel.js`, `panel.py`)** : ajout juste après **Historique** d’un simulateur inspiré du planificateur `Daze-OCPP-Studio` — frise interactive 24 h (cliquer-glisser pour les HC), 4 modes de charge (`HC uniquement`, `HC + départ assuré`, `Immédiat`, `En pause`), modes **HP/HC**, **Fixe** et **EDF Tempo** (Bleu/Blanc/Rouge + autorisation HP Rouge), gestion **multi-bornes** avec profils individuels et vue globale **Tout le parc**, libellés **Batterie** (curseurs **Batterie actuelle** / **Batterie cible** au pas de **1 %**), et tarifs simulés pré-remplis depuis `tariff_config` dans `panel.py` (tout en restant modifiables).
+- **Courbes de puissance sur 30 min réelles (`daze-home-panel.js`, `daze-home-card.js`, `panel.py`)** : suppression du plafonnement prématuré (`.slice(-360)` sur les événements de toutes les entités), échantillonnage intelligent, axe horizontal proportionnel au temps réel sur `[maintenant - 30 min, maintenant]` et préchargement automatique des 30 dernières minutes depuis le Recorder Home Assistant (`history/history_during_period` via l’`entity_id` de puissance exposé par `panel.py`).
+- **Courant réseau dans l’onglet `Aperçu` (`daze-home-panel.js`)** : ajout de la ligne **Courant réseau** (`L1 / L2 / L3 A`) dans le bloc **Phases** de l’onglet **Aperçu**, identique à l’affichage de l’onglet **Diagnostics**.
 
 ### v1.3.13 — Notices de copyright MIT, crédits et instructions HACS
 - **`LICENSE`** : ajout des notices de copyright MIT originales de `rdndnl/ha-daze` (Daniele Arduini) et `fabiovit/daze-dashboard` (Fabio Vittori).

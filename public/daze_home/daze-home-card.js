@@ -5,6 +5,10 @@
  * Embarquée automatiquement par custom_components/daze_home (/daze_home_static/daze-home-card.js)
  */
 
+const POWER_WINDOW_MS = 30 * 60 * 1000;
+const POWER_MIN_INTERVAL_MS = 5000;
+const POWER_MAX_SAMPLES = 2000;
+
 const DAZE_CARD_I18N = {
   fr: {
     title_default: "Dazebox Home",
@@ -394,6 +398,7 @@ class DazeHomeCard extends HTMLElement {
     this._feedback = null;
     this._feedbackTimer = null;
     this._samples = new Map();
+    this._powerHistoryLoaded = new Set();
     this._sampleTimer = null;
 
     // État recto / verso (historique + coûts)
@@ -682,14 +687,81 @@ class DazeHomeCard extends HTMLElement {
 
   _recordSamples() {
     const now = Date.now();
-    const cutoff = now - 30 * 60 * 1000;
+    const cutoff = now - POWER_WINDOW_MS;
     for (const c of this._chargers()) {
+      const kw = this._powerKw(c);
       const list = this._samples.get(c.id) || [];
-      list.push({ ts: now, kw: this._powerKw(c) });
+      const last = list[list.length - 1];
+      const shouldPush =
+        !last ||
+        now - last.ts >= POWER_MIN_INTERVAL_MS ||
+        (Math.abs(last.kw - kw) >= 0.01 && now - last.ts >= 1000);
+      if (shouldPush) {
+        list.push({ ts: now, kw });
+      }
       this._samples.set(
         c.id,
-        list.filter((p) => p.ts >= cutoff).slice(-360)
+        list.filter((p) => p.ts >= cutoff).slice(-POWER_MAX_SAMPLES)
       );
+    }
+  }
+
+  async _loadPowerHistory() {
+    if (!this._hass?.callWS) return;
+    const now = Date.now();
+    const startMs = now - POWER_WINDOW_MS;
+    for (const charger of this._chargers()) {
+      if (this._powerHistoryLoaded.has(charger.id)) continue;
+      const entry = charger?.values?.power;
+      const entityId = entry?.entity_id;
+      if (!entityId) continue;
+      this._powerHistoryLoaded.add(charger.id);
+      const unit = String(entry?.unit || "kW").toLowerCase();
+      try {
+        const res = await this._hass.callWS({
+          type: "history/history_during_period",
+          start_time: new Date(startMs).toISOString(),
+          end_time: new Date(now).toISOString(),
+          entity_ids: [entityId],
+          minimal_response: true,
+          no_attributes: true,
+          significant_changes_only: false,
+        });
+        const items = Array.isArray(res?.[entityId]) ? res[entityId] : [];
+        if (!items.length) continue;
+        const parsed = [];
+        let preWindowLast = null;
+        for (const row of items) {
+          const rawState = row?.s ?? row?.state;
+          const num = this._num(rawState);
+          if (num === null) continue;
+          const rawTs = row?.lu ?? row?.lc ?? row?.last_updated ?? row?.last_changed;
+          const ts = typeof rawTs === "number" ? rawTs * 1000 : Date.parse(rawTs);
+          if (!Number.isFinite(ts)) continue;
+          const kw = unit === "w" ? num / 1000 : num;
+          if (ts < startMs) {
+            preWindowLast = { ts: startMs, kw };
+          } else {
+            parsed.push({ ts, kw });
+          }
+        }
+        const hist = [];
+        if (preWindowLast) hist.push(preWindowLast);
+        hist.push(...parsed);
+        if (!hist.length) continue;
+        hist.sort((a, b) => a.ts - b.ts);
+        const lastHistTs = hist[hist.length - 1].ts;
+        const live = (this._samples.get(charger.id) || []).filter((p) => p.ts > lastHistTs);
+        const merged = [...hist, ...live]
+          .filter((p) => p.ts >= Date.now() - POWER_WINDOW_MS)
+          .slice(-POWER_MAX_SAMPLES);
+        this._samples.set(charger.id, merged);
+        if (this._side === "front" && !this._config.compact && this._config.show_chart) {
+          this._render();
+        }
+      } catch (err) {
+        console.debug("daze-home-card power history unavailable", err);
+      }
     }
   }
 
@@ -701,6 +773,7 @@ class DazeHomeCard extends HTMLElement {
         (payload) => {
           this._data = payload;
           this._recordSamples();
+          this._loadPowerHistory();
           this._render();
         },
         { type: "daze_home/dashboard_subscribe" }
@@ -1157,26 +1230,41 @@ class DazeHomeCard extends HTMLElement {
   }
 
   _renderSparkline(charger, tone, dark) {
-    const raw = this._samples.get(charger.id) || [];
-    const maxKw = Math.max(this._limitKw(charger), 3.7, ...raw.map((p) => p.kw));
+    const now = Date.now();
+    const windowStart = now - POWER_WINDOW_MS;
+    const raw = (this._samples.get(charger.id) || []).filter((p) => p.ts >= windowStart);
+    const curKw = this._powerKw(charger);
+    const maxKw = Math.max(this._limitKw(charger), 3.7, curKw, ...raw.map((p) => p.kw));
     const width = 460;
     const height = 84;
     const padX = 6;
     const padY = 8;
-    const curKw = this._powerKw(charger);
-    const pts =
-      raw.length >= 2
-        ? raw
-        : [
-            { ts: Date.now() - 5000, kw: curKw },
-            { ts: Date.now(), kw: curKw },
-          ];
-    const coords = pts.map((p, i) => {
-      const x = padX + (i / (pts.length - 1)) * (width - padX * 2);
+    const basePts = raw.length ? raw.slice() : [{ ts: now, kw: curKw }];
+    if (now - basePts[basePts.length - 1].ts > 500) {
+      basePts.push({ ts: now, kw: basePts[basePts.length - 1].kw });
+    }
+    if (basePts.length === 1) {
+      basePts.unshift({ ts: Math.max(windowStart, now - 5000), kw: basePts[0].kw });
+    }
+    const pts = [];
+    for (let i = 0; i < basePts.length; i++) {
+      const p = basePts[i];
+      if (i > 0 && p.ts - basePts[i - 1].ts > 15000 && Math.abs(p.kw - basePts[i - 1].kw) > 0.005) {
+        pts.push({ ts: p.ts, kw: basePts[i - 1].kw });
+      }
+      pts.push(p);
+    }
+    const spanX = width - padX * 2;
+    const xOf = (ts) =>
+      padX + Math.max(0, Math.min(1, (ts - windowStart) / POWER_WINDOW_MS)) * spanX;
+    const coords = pts.map((p) => {
+      const x = xOf(p.ts);
       const y = height - padY - (Math.min(p.kw, maxKw) / maxKw) * (height - padY * 2);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
-    const areaCoords = `${padX},${height - padY} ${coords.join(" ")} ${width - padX},${height - padY}`;
+    const firstX = xOf(pts[0].ts).toFixed(1);
+    const lastX = xOf(pts[pts.length - 1].ts).toFixed(1);
+    const areaCoords = `${firstX},${height - padY} ${coords.join(" ")} ${lastX},${height - padY}`;
     const stroke = this._toneColor(tone, dark);
     return `
       <div class="spark-box">

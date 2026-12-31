@@ -1,7 +1,90 @@
+const POWER_WINDOW_MS = 30 * 60 * 1000;
+const POWER_MIN_INTERVAL_MS = 5000;
+const POWER_MAX_SAMPLES = 2000;
+
 const DAZE_HOME_I18N = {
   "fr": {
     "overview": "Aperçu",
     "history": "Historique",
+    "simulator": "Simulateur",
+    "sim_title": "Simulateur de recharge",
+    "sim_subtitle": "Estimez la durée et le coût de recharge sur une ou plusieurs bornes selon vos tarifs.",
+    "sim_energy_grid": "Énergie à prélever",
+    "sim_battery_delta": "batterie",
+    "sim_duration": "Durée estimée",
+    "sim_planned_cost": "Coût estimé planifié",
+    "sim_vs_hp": "vs HP immédiate",
+    "sim_savings": "Économie estimée",
+    "sim_rate_gap": "d’écart tarifaire",
+    "sim_fleet_title": "Simulation multi-bornes",
+    "sim_select_all": "Tout le parc",
+    "sim_select_active": "Borne active",
+    "sim_included": "Incluse",
+    "sim_timeline_title": "Frise interactive 24 h (cliquer-glisser pour les HC)",
+    "sim_hc_hours": "en Heures Creuses",
+    "sim_no_hc": "Aucun créneau HC",
+    "sim_preset_ha": "Config actuelle HA",
+    "sim_preset_nuit": "EDF HC Nuit (22h–06h)",
+    "sim_preset_meridienne": "HC Méridiennes + Nuit",
+    "sim_preset_tempo": "EDF Tempo (22h–06h)",
+    "sim_preset_fixed": "Tarif fixe",
+    "sim_tariff_row": "Tarif (cliquer ou glisser : vert = HC, gris = HP)",
+    "sim_plan_row": "Plan de charge simulé",
+    "sim_presence": "présence",
+    "sim_mode_hc_only": "HC uniquement",
+    "sim_mode_hc_only_desc": "Charge uniquement en Heures Creuses",
+    "sim_mode_hc_deadline": "HC + départ assuré",
+    "sim_mode_hc_deadline_desc": "HC prioritaires, secours HP si besoin",
+    "sim_mode_immediate": "Immédiat",
+    "sim_mode_immediate_desc": "Charge dès le branchement",
+    "sim_mode_paused": "En pause (0 A)",
+    "sim_mode_paused_desc": "Estimation sur les plages HC",
+    "sim_tempo_day": "Jour Tempo (06h → 06h)",
+    "sim_tempo_blue": "Bleu",
+    "sim_tempo_white": "Blanc",
+    "sim_tempo_red": "Rouge",
+    "sim_allow_red_hp": "Autoriser HP les jours Rouges",
+    "sim_vehicle_title": "Véhicule & borne",
+    "sim_tariff_title": "Tarifs simulés (TTC/kWh)",
+    "sim_battery_cap": "Capacité batterie",
+    "sim_soc_now": "Batterie actuelle",
+    "sim_soc_target": "Batterie cible",
+    "sim_efficiency": "Rendement charge",
+    "sim_plugin": "Branchement",
+    "sim_departure": "Départ",
+    "sim_phases": "Installation",
+    "sim_mono": "Monophasé",
+    "sim_tri": "Triphasé",
+    "sim_voltage": "Tension",
+    "sim_hc_amps": "Courant HC",
+    "sim_hp_amps": "Courant secours HP",
+    "sim_mode_tariff": "Mode tarifaire",
+    "sim_mode_tou": "HP / HC",
+    "sim_mode_fixed": "Fixe",
+    "sim_mode_tempo": "EDF Tempo",
+    "sim_price_fixed": "Prix fixe",
+    "sim_price_hc": "Prix HC",
+    "sim_price_hp": "Prix HP",
+    "sim_hc_slot": "Créneau HC",
+    "sim_charge_hc": "Charge HC",
+    "sim_charge_hp": "Secours HP",
+    "sim_red_blocked": "HP Rouge bloquées",
+    "sim_waiting": "Attente / HP",
+    "sim_target_ok": "Cible atteinte",
+    "sim_shortfall": "Manque",
+    "sim_before": "avant",
+    "sim_no_charge": "Aucune charge nécessaire",
+    "sim_paused_note": "Mode Arrêt (0 A) · Estimation sur vos plages HC",
+    "sim_red_blocked_note": "HP Rouge bloquées",
+    "sim_col_charger": "Borne",
+    "sim_col_power": "Puissance",
+    "sim_col_soc": "Batterie",
+    "sim_col_window": "Présence",
+    "sim_col_duration": "Durée",
+    "sim_col_energy": "HC / HP",
+    "sim_col_cost": "Coût",
+    "sim_col_status": "Statut",
+    "sim_fleet_total": "Total du parc simulé",
     "diagnostics": "Diagnostics",
     "info": "Informations",
     "subtitle": "Centre de recharge",
@@ -108,6 +191,85 @@ const DAZE_HOME_I18N = {
   "en": {
     "overview": "Overview",
     "history": "History",
+    "simulator": "Simulator",
+    "sim_title": "Charging simulator",
+    "sim_subtitle": "Estimate charging time and cost across one or more chargers based on your tariffs.",
+    "sim_energy_grid": "Grid energy",
+    "sim_battery_delta": "battery",
+    "sim_duration": "Estimated duration",
+    "sim_planned_cost": "Planned cost",
+    "sim_vs_hp": "vs immediate peak",
+    "sim_savings": "Estimated savings",
+    "sim_rate_gap": "tariff gap",
+    "sim_fleet_title": "Multi-charger simulation",
+    "sim_select_all": "All chargers",
+    "sim_select_active": "Active charger",
+    "sim_included": "Included",
+    "sim_timeline_title": "Interactive 24h timeline (click-drag for off-peak)",
+    "sim_hc_hours": "off-peak",
+    "sim_no_hc": "No off-peak slots",
+    "sim_preset_ha": "Current HA config",
+    "sim_preset_nuit": "Night off-peak (22:00–06:00)",
+    "sim_preset_meridienne": "Midday + Night off-peak",
+    "sim_preset_tempo": "EDF Tempo (22:00–06:00)",
+    "sim_preset_fixed": "Fixed tariff",
+    "sim_tariff_row": "Tariff (click or drag: green = off-peak, gray = peak)",
+    "sim_plan_row": "Simulated charging plan",
+    "sim_presence": "window",
+    "sim_mode_hc_only": "Off-peak only",
+    "sim_mode_hc_only_desc": "Charge only during off-peak slots",
+    "sim_mode_hc_deadline": "Off-peak + deadline",
+    "sim_mode_hc_deadline_desc": "Off-peak first, peak fallback if needed",
+    "sim_mode_immediate": "Immediate",
+    "sim_mode_immediate_desc": "Start charging right away",
+    "sim_mode_paused": "Paused (0 A)",
+    "sim_mode_paused_desc": "Estimate based on off-peak slots",
+    "sim_tempo_day": "Tempo day (06:00 → 06:00)",
+    "sim_tempo_blue": "Blue",
+    "sim_tempo_white": "White",
+    "sim_tempo_red": "Red",
+    "sim_allow_red_hp": "Allow peak on Red days",
+    "sim_vehicle_title": "Vehicle & charger",
+    "sim_tariff_title": "Simulated tariffs (incl. tax/kWh)",
+    "sim_battery_cap": "Battery capacity",
+    "sim_soc_now": "Current battery",
+    "sim_soc_target": "Target battery",
+    "sim_efficiency": "Charging efficiency",
+    "sim_plugin": "Plug-in",
+    "sim_departure": "Departure",
+    "sim_phases": "Supply",
+    "sim_mono": "Single-phase",
+    "sim_tri": "Three-phase",
+    "sim_voltage": "Voltage",
+    "sim_hc_amps": "Off-peak current",
+    "sim_hp_amps": "Peak fallback current",
+    "sim_mode_tariff": "Tariff mode",
+    "sim_mode_tou": "Off-peak / Peak",
+    "sim_mode_fixed": "Fixed",
+    "sim_mode_tempo": "EDF Tempo",
+    "sim_price_fixed": "Fixed price",
+    "sim_price_hc": "Off-peak price",
+    "sim_price_hp": "Peak price",
+    "sim_hc_slot": "Off-peak slot",
+    "sim_charge_hc": "Off-peak charge",
+    "sim_charge_hp": "Peak fallback",
+    "sim_red_blocked": "Red peak blocked",
+    "sim_waiting": "Waiting / Peak",
+    "sim_target_ok": "Target reached",
+    "sim_shortfall": "Shortfall",
+    "sim_before": "before",
+    "sim_no_charge": "No charging needed",
+    "sim_paused_note": "Paused (0 A) · KPI estimate uses off-peak slots",
+    "sim_red_blocked_note": "Red peak blocked",
+    "sim_col_charger": "Charger",
+    "sim_col_power": "Power",
+    "sim_col_soc": "Battery",
+    "sim_col_window": "Window",
+    "sim_col_duration": "Duration",
+    "sim_col_energy": "Off-peak / Peak",
+    "sim_col_cost": "Cost",
+    "sim_col_status": "Status",
+    "sim_fleet_total": "Simulated fleet total",
     "diagnostics": "Diagnostics",
     "info": "Information",
     "subtitle": "Charging Center",
@@ -214,6 +376,7 @@ const DAZE_HOME_I18N = {
   "it": {
     "overview": "Panoramica",
     "history": "Cronologia",
+    "simulator": "Simulatore",
     "diagnostics": "Diagnostica",
     "info": "Informazioni",
     "subtitle": "Centro di ricarica",
@@ -320,6 +483,7 @@ const DAZE_HOME_I18N = {
   "es": {
     "overview": "Resumen",
     "history": "Historial",
+    "simulator": "Simulador",
     "diagnostics": "Diagnósticos",
     "info": "Información",
     "subtitle": "Centro de carga",
@@ -426,6 +590,7 @@ const DAZE_HOME_I18N = {
   "zh": {
     "overview": "概览",
     "history": "历史记录",
+    "simulator": "模拟器",
     "diagnostics": "诊断",
     "info": "信息",
     "subtitle": "充电中心",
@@ -532,6 +697,7 @@ const DAZE_HOME_I18N = {
   "ja": {
     "overview": "概要",
     "history": "履歴",
+    "simulator": "シミュレーター",
     "diagnostics": "診断",
     "info": "情報",
     "subtitle": "充電センター",
@@ -671,6 +837,19 @@ class DazeHomePanel extends HTMLElement {
     this._historyLoading = false;
     this._historyLoadedOnce = false;
     this._samples = new Map();
+    this._powerHistoryLoaded = new Set();
+    this._simInitialized = false;
+    this._simTariff = null;
+    this._simTariffDirty = false;
+    this._simByCharger = new Map();
+    this._simSelectedIds = new Set();
+    this._simDragVal = null;
+    this._simPointerUpBound = () => {
+      if (this._simDragVal !== null) {
+        this._simDragVal = null;
+        this._render();
+      }
+    };
     this._busyAction = null;
     this._toast = null;
     this._toastTimer = null;
@@ -683,10 +862,12 @@ class DazeHomePanel extends HTMLElement {
   connectedCallback() {
     this._startSampling();
     this._ensureSubscribed();
+    window.addEventListener("pointerup", this._simPointerUpBound);
     this._render();
   }
 
   disconnectedCallback() {
+    window.removeEventListener("pointerup", this._simPointerUpBound);
     if (typeof this._unsub === "function") {
       this._unsub();
       this._unsub = null;
@@ -958,12 +1139,79 @@ class DazeHomePanel extends HTMLElement {
 
   _recordSamples() {
     const now = Date.now();
+    const cutoff = now - POWER_WINDOW_MS;
     for (const c of this._chargers()) {
+      const kw = this._powerKw(c);
       const list = this._samples.get(c.id) || [];
-      list.push({ ts: now, kw: this._powerKw(c) });
-      const cutoff = now - 30 * 60 * 1000;
-      const trimmed = list.filter((p) => p.ts >= cutoff).slice(-360);
+      const last = list[list.length - 1];
+      const shouldPush =
+        !last ||
+        now - last.ts >= POWER_MIN_INTERVAL_MS ||
+        (Math.abs(last.kw - kw) >= 0.01 && now - last.ts >= 1000);
+      if (shouldPush) {
+        list.push({ ts: now, kw });
+      }
+      const trimmed = list.filter((p) => p.ts >= cutoff).slice(-POWER_MAX_SAMPLES);
       this._samples.set(c.id, trimmed);
+    }
+  }
+
+  async _loadPowerHistory() {
+    if (!this._hass?.callWS) return;
+    const now = Date.now();
+    const startMs = now - POWER_WINDOW_MS;
+    for (const charger of this._chargers()) {
+      if (this._powerHistoryLoaded.has(charger.id)) continue;
+      const entry = charger?.values?.power;
+      const entityId = entry?.entity_id;
+      if (!entityId) continue;
+      this._powerHistoryLoaded.add(charger.id);
+      const unit = String(entry?.unit || "kW").toLowerCase();
+      try {
+        const res = await this._hass.callWS({
+          type: "history/history_during_period",
+          start_time: new Date(startMs).toISOString(),
+          end_time: new Date(now).toISOString(),
+          entity_ids: [entityId],
+          minimal_response: true,
+          no_attributes: true,
+          significant_changes_only: false,
+        });
+        const items = Array.isArray(res?.[entityId]) ? res[entityId] : [];
+        if (!items.length) continue;
+        const parsed = [];
+        let preWindowLast = null;
+        for (const row of items) {
+          const rawState = row?.s ?? row?.state;
+          const num = this._num(rawState);
+          if (num === null) continue;
+          const rawTs = row?.lu ?? row?.lc ?? row?.last_updated ?? row?.last_changed;
+          const ts = typeof rawTs === "number" ? rawTs * 1000 : Date.parse(rawTs);
+          if (!Number.isFinite(ts)) continue;
+          const kw = unit === "w" ? num / 1000 : num;
+          if (ts < startMs) {
+            preWindowLast = { ts: startMs, kw };
+          } else {
+            parsed.push({ ts, kw });
+          }
+        }
+        const hist = [];
+        if (preWindowLast) hist.push(preWindowLast);
+        hist.push(...parsed);
+        if (!hist.length) continue;
+        hist.sort((a, b) => a.ts - b.ts);
+        const lastHistTs = hist[hist.length - 1].ts;
+        const live = (this._samples.get(charger.id) || []).filter((p) => p.ts > lastHistTs);
+        const merged = [...hist, ...live]
+          .filter((p) => p.ts >= Date.now() - POWER_WINDOW_MS)
+          .slice(-POWER_MAX_SAMPLES);
+        this._samples.set(charger.id, merged);
+        if (this._tab === "overview") {
+          this._render();
+        }
+      } catch (err) {
+        console.debug("Daze Home power history unavailable", err);
+      }
     }
   }
 
@@ -975,7 +1223,12 @@ class DazeHomePanel extends HTMLElement {
         (payload) => {
           this._data = payload;
           this._recordSamples();
-          this._render();
+          this._loadPowerHistory();
+          const wasSimInit = this._simInitialized;
+          this._ensureSimState();
+          if (this._tab !== "simulator" || !wasSimInit) {
+            this._render();
+          }
           if (this._tab === "history" && !this._historyLoadedOnce) {
             this._loadHistory();
           }
@@ -1041,28 +1294,44 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.13";
+    return this._panel?.config?.version || this._data?.version || "1.3.14";
   }
 
   _renderSparkline(charger) {
-    const raw = this._samples.get(charger.id) || [];
-    const maxKw = Math.max(this._limitKw(charger), 3.7, ...raw.map((p) => p.kw));
+    const now = Date.now();
+    const windowStart = now - POWER_WINDOW_MS;
+    const raw = (this._samples.get(charger.id) || []).filter((p) => p.ts >= windowStart);
+    const curKw = this._powerKw(charger);
+    const maxKw = Math.max(this._limitKw(charger), 3.7, curKw, ...raw.map((p) => p.kw));
     const width = 460;
     const height = 108;
     const pad = 10;
-    const pts =
-      raw.length >= 2
-        ? raw
-        : [
-            { ts: Date.now() - 5000, kw: this._powerKw(charger) },
-            { ts: Date.now(), kw: this._powerKw(charger) },
-          ];
-    const coords = pts.map((p, i) => {
-      const x = pad + (i / (pts.length - 1)) * (width - pad * 2);
+    const basePts = raw.length ? raw.slice() : [{ ts: now, kw: curKw }];
+    if (now - basePts[basePts.length - 1].ts > 500) {
+      basePts.push({ ts: now, kw: basePts[basePts.length - 1].kw });
+    }
+    if (basePts.length === 1) {
+      basePts.unshift({ ts: Math.max(windowStart, now - 5000), kw: basePts[0].kw });
+    }
+    const pts = [];
+    for (let i = 0; i < basePts.length; i++) {
+      const p = basePts[i];
+      if (i > 0 && p.ts - basePts[i - 1].ts > 15000 && Math.abs(p.kw - basePts[i - 1].kw) > 0.005) {
+        pts.push({ ts: p.ts, kw: basePts[i - 1].kw });
+      }
+      pts.push(p);
+    }
+    const spanX = width - pad * 2;
+    const xOf = (ts) =>
+      pad + Math.max(0, Math.min(1, (ts - windowStart) / POWER_WINDOW_MS)) * spanX;
+    const coords = pts.map((p) => {
+      const x = xOf(p.ts);
       const y = height - pad - (Math.min(p.kw, maxKw) / maxKw) * (height - pad * 2);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
-    const areaCoords = `${pad},${height - pad} ${coords.join(" ")} ${width - pad},${height - pad}`;
+    const firstX = xOf(pts[0].ts).toFixed(1);
+    const lastX = xOf(pts[pts.length - 1].ts).toFixed(1);
+    const areaCoords = `${firstX},${height - pad} ${coords.join(" ")} ${lastX},${height - pad}`;
     return `
       <svg class="sparkline" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -1195,6 +1464,9 @@ class DazeHomePanel extends HTMLElement {
     const c1 = this._num(this._val(charger, "charging_current_l1"));
     const c2 = this._num(this._val(charger, "charging_current_l2"));
     const c3 = this._num(this._val(charger, "charging_current_l3"));
+    const gc1 = this._num(this._val(charger, "grid_current_l1"));
+    const gc2 = this._num(this._val(charger, "grid_current_l2"));
+    const gc3 = this._num(this._val(charger, "grid_current_l3"));
     const v1 = this._num(this._val(charger, "voltage_l1"));
     const v2 = this._num(this._val(charger, "voltage_l2"));
     const v3 = this._num(this._val(charger, "voltage_l3"));
@@ -1259,6 +1531,7 @@ class DazeHomePanel extends HTMLElement {
             <div class="kv-row"><span>L1</span><span class="mono">${this._fmt(c1, 1)} A · ${this._fmt(v1, 0)} V</span></div>
             <div class="kv-row"><span>L2</span><span class="mono">${this._fmt(c2, 1)} A · ${this._fmt(v2, 0)} V</span></div>
             <div class="kv-row"><span>L3</span><span class="mono">${this._fmt(c3, 1)} A · ${this._fmt(v3, 0)} V</span></div>
+            <div class="kv-row"><span>${this._esc(this._tr("grid_current"))}</span><span class="mono">${this._fmt(gc1, 1)} / ${this._fmt(gc2, 1)} / ${this._fmt(gc3, 1)} A</span></div>
           </div>
         </section>
       </div>
@@ -1502,6 +1775,724 @@ class DazeHomePanel extends HTMLElement {
     `;
   }
 
+  _timeToSlot(hhmm) {
+    const parts = String(hhmm || "00:00").split(":");
+    const h = Math.max(0, Math.min(23, Number(parts[0]) || 0));
+    const m = Math.max(0, Math.min(59, Number(parts[1]) || 0));
+    return (h * 2 + (m >= 30 ? 1 : 0)) % 48;
+  }
+
+  _slotToTime(slotIdx) {
+    const idx = ((slotIdx % 48) + 48) % 48;
+    const h = Math.floor(idx / 2);
+    const m = idx % 2 === 0 ? "00" : "30";
+    return `${String(h).padStart(2, "0")}:${m}`;
+  }
+
+  _makeHcSlots(ranges) {
+    const slots = new Array(48).fill(false);
+    for (const [start, end] of ranges) {
+      if (start === end) continue;
+      if (start < end) {
+        for (let i = start; i < end; i++) slots[i % 48] = true;
+      } else {
+        for (let i = start; i < 48; i++) slots[i] = true;
+        for (let i = 0; i < end; i++) slots[i] = true;
+      }
+    }
+    return slots;
+  }
+
+  _hcSlotsFromConfig(tc) {
+    const ranges = [[this._timeToSlot(tc.hc_start || "22:00"), this._timeToSlot(tc.hc_end || "06:00")]];
+    if (tc.hc2_enabled) {
+      ranges.push([this._timeToSlot(tc.hc2_start || "12:30"), this._timeToSlot(tc.hc2_end || "14:30")]);
+    }
+    return this._makeHcSlots(ranges);
+  }
+
+  _deriveHcWindows(slots) {
+    const res = [];
+    let i = 0;
+    while (i < 48) {
+      if (!slots[i]) {
+        i++;
+        continue;
+      }
+      const start = i;
+      while (i < 48 && slots[i]) i++;
+      res.push({ start, end: i % 48 });
+    }
+    if (res.length > 1 && res[0].start === 0 && res[res.length - 1].end === 0) {
+      res[res.length - 1].end = res[0].end;
+      res.shift();
+    }
+    return res.map((w) => `${this._slotToTime(w.start)}–${this._slotToTime(w.end)}`);
+  }
+
+  _buildSimTariffFromHA() {
+    const chargers = this._chargers();
+    const tc = this._data?.tariff_config;
+    const activeTariff = chargers[0]
+      ? this._tariff(chargers[0])
+      : { price: 0.2016, symbol: "€", mode: "tou", tempoColor: "blue" };
+    const cfg = tc || {};
+    const rawMode = cfg.mode || activeTariff.mode || "tou";
+    const mode =
+      rawMode === "fixed" || rawMode === "tempo" || rawMode === "tou"
+        ? rawMode
+        : rawMode === "api"
+          ? "fixed"
+          : "tou";
+    const livePrice = activeTariff.price !== null && activeTariff.price !== undefined ? activeTariff.price : null;
+    return {
+      preset: "ha",
+      mode,
+      symbol: cfg.symbol || activeTariff.symbol || "€",
+      fixedPrice:
+        rawMode === "api" && livePrice !== null
+          ? livePrice
+          : cfg.fixed_price ?? livePrice ?? 0.2016,
+      hcPrice: cfg.hc_price ?? 0.1696,
+      hpPrice: cfg.hp_price ?? 0.2146,
+      tempoColor: cfg.tempo_default_color || activeTariff.tempoColor || "blue",
+      tempoAllowRedHp: false,
+      tempoBlueHc: cfg.tempo_blue_hc ?? 0.1296,
+      tempoBlueHp: cfg.tempo_blue_hp ?? 0.1609,
+      tempoWhiteHc: cfg.tempo_white_hc ?? 0.1486,
+      tempoWhiteHp: cfg.tempo_white_hp ?? 0.1894,
+      tempoRedHc: cfg.tempo_red_hc ?? 0.1568,
+      tempoRedHp: cfg.tempo_red_hp ?? 0.7562,
+      hcSlots: this._hcSlotsFromConfig(cfg),
+    };
+  }
+
+  _ensureSimState() {
+    const chargers = this._chargers();
+    const hasHaTariff = Boolean(this._data?.tariff_config);
+    if (!this._simTariff || (!this._simTariffDirty && hasHaTariff && !this._simTariffLoadedFromHA)) {
+      this._simTariff = this._buildSimTariffFromHA();
+      if (hasHaTariff) {
+        this._simTariffLoadedFromHA = true;
+      }
+    }
+    for (const c of chargers) {
+      if (!this._simByCharger.has(c.id)) {
+        const v1 = Math.round(this._num(this._val(c, "voltage_l1")) || 230);
+        const v2 = this._num(this._val(c, "voltage_l2")) || 0;
+        const v3 = this._num(this._val(c, "voltage_l3")) || 0;
+        const isTri = v2 > 50 && v3 > 50;
+        const rawMaxA = Math.round(this._num(this._val(c, "max_charging_current")) || (isTri ? 16 : 32));
+        const maxA = Math.max(6, Math.min(32, rawMaxA));
+        this._simByCharger.set(c.id, {
+          batteryKwh: 60,
+          currentSoc: 25,
+          targetSoc: 80,
+          efficiency: 90,
+          plugIn: "19:00",
+          departure: "07:30",
+          phases: isTri ? "tri" : "mono",
+          voltage: Math.max(110, Math.min(260, v1)),
+          hcAmps: maxA,
+          hpAmps: Math.max(6, Math.min(maxA, 16)),
+          mode: "hc_deadline",
+        });
+        this._simSelectedIds.add(c.id);
+      }
+    }
+    if (chargers.length && !this._simInitialized) {
+      this._simInitialized = true;
+    }
+  }
+
+  _simActivePrices() {
+    const t = this._simTariff;
+    if (t.mode === "fixed") return { hc: t.fixedPrice, hp: t.fixedPrice };
+    if (t.mode === "tempo") {
+      if (t.tempoColor === "red") return { hc: t.tempoRedHc, hp: t.tempoRedHp };
+      if (t.tempoColor === "white") return { hc: t.tempoWhiteHc, hp: t.tempoWhiteHp };
+      return { hc: t.tempoBlueHc, hp: t.tempoBlueHp };
+    }
+    return { hc: t.hcPrice, hp: t.hpPrice };
+  }
+
+  _simFormatDuration(minutes) {
+    if (minutes <= 0) return "0 min";
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    if (h === 0) return `${m} min`;
+    if (m === 0) return `${h} h`;
+    return `${h} h ${String(m).padStart(2, "0")}`;
+  }
+
+  _simulateCharger(cfg) {
+    const t = this._simTariff;
+    const prices = this._simActivePrices();
+    const redHpBlocked = t.mode === "tempo" && t.tempoColor === "red" && !t.tempoAllowRedHp;
+    const socDelta = Math.max(0, cfg.targetSoc - cfg.currentSoc);
+    const batteryKwh = (cfg.batteryKwh * socDelta) / 100;
+    const eff = Math.max(0.5, Math.min(1, cfg.efficiency / 100));
+    const gridKwh = batteryKwh / eff;
+    const mult = cfg.phases === "tri" ? 3 : 1;
+    const hcKw = (cfg.hcAmps * cfg.voltage * mult) / 1000;
+    const hpKw = (cfg.hpAmps * cfg.voltage * mult) / 1000;
+    const plugInSlot = this._timeToSlot(cfg.plugIn);
+    const depSlot = this._timeToSlot(cfg.departure);
+
+    const windowSlots = [];
+    if (plugInSlot === depSlot) {
+      for (let i = 0; i < 48; i++) windowSlots.push((plugInSlot + i) % 48);
+    } else {
+      let cur = plugInSlot;
+      while (cur !== depSlot && windowSlots.length < 48) {
+        windowSlots.push(cur);
+        cur = (cur + 1) % 48;
+      }
+    }
+    const inWindow = new Set(windowSlots);
+    const allocs = Array.from({ length: 48 }, (_, i) => ({
+      idx: i,
+      isHc: Boolean(t.hcSlots[i]),
+      inWindow: inWindow.has(i),
+      charging: false,
+      usedHp: false,
+      kwh: 0,
+      amps: 0,
+    }));
+
+    let rem = gridKwh;
+    let hcKwh = 0;
+    let hpKwh = 0;
+
+    if (cfg.mode !== "paused" && rem > 0.001) {
+      if (cfg.mode === "immediate") {
+        for (const s of windowSlots) {
+          if (rem <= 0.001) break;
+          const a = allocs[s];
+          if (redHpBlocked && !a.isHc) continue;
+          const maxSlot = (a.isHc ? hcKw : hpKw) * 0.5;
+          const used = Math.min(rem, maxSlot);
+          a.charging = true;
+          a.usedHp = !a.isHc;
+          a.kwh = used;
+          a.amps = a.isHc ? cfg.hcAmps : cfg.hpAmps;
+          rem -= used;
+          if (a.isHc) hcKwh += used;
+          else hpKwh += used;
+        }
+      } else {
+        for (const s of windowSlots) {
+          if (rem <= 0.001) break;
+          const a = allocs[s];
+          if (!a.isHc) continue;
+          const used = Math.min(rem, hcKw * 0.5);
+          a.charging = true;
+          a.kwh = used;
+          a.amps = cfg.hcAmps;
+          rem -= used;
+          hcKwh += used;
+        }
+        if (cfg.mode === "hc_deadline" && !redHpBlocked && rem > 0.001) {
+          for (const s of [...windowSlots].reverse()) {
+            if (rem <= 0.001) break;
+            const a = allocs[s];
+            if (a.isHc) continue;
+            const used = Math.min(rem, hpKw * 0.5);
+            a.charging = true;
+            a.usedHp = true;
+            a.kwh = used;
+            a.amps = cfg.hpAmps;
+            rem -= used;
+            hpKwh += used;
+          }
+        }
+      }
+    }
+
+    let metricHc = hcKwh;
+    let metricHp = hpKwh;
+    if (cfg.mode === "paused" && gridKwh > 0.001) {
+      let sr = gridKwh;
+      let sh = 0;
+      for (const s of windowSlots) {
+        if (sr <= 0.001) break;
+        if (!allocs[s].isHc) continue;
+        const used = Math.min(sr, hcKw * 0.5);
+        sr -= used;
+        sh += used;
+      }
+      metricHc = sh;
+      metricHp = 0;
+    }
+
+    const delivered = cfg.mode === "paused" ? 0 : hcKwh + hpKwh;
+    const shortfallKwh = Math.max(0, gridKwh - delivered);
+    let firstSlot = null;
+    let lastSlot = null;
+    for (const s of windowSlots) {
+      if (allocs[s].charging) {
+        if (firstSlot === null) firstSlot = this._slotToTime(s);
+        lastSlot = this._slotToTime((s + 1) % 48);
+      }
+    }
+    const durationMin =
+      (hcKw > 0 ? (metricHc / hcKw) * 60 : 0) + (hpKw > 0 ? (metricHp / hpKw) * 60 : 0);
+    const metricTotal = metricHc + metricHp;
+    const costPlanned = metricHc * prices.hc + metricHp * prices.hp;
+    const costImmediateHp = metricTotal * prices.hp;
+    const savings = metricTotal > 0 ? Math.max(0, costImmediateHp - costPlanned) : 0;
+    const savingsPct = costImmediateHp > 0 ? (savings / costImmediateHp) * 100 : 0;
+
+    return {
+      batteryKwh,
+      gridKwh,
+      hcKw,
+      hpKw,
+      hcKwh,
+      hpKwh,
+      shortfallKwh,
+      redHpBlocked,
+      durationMin: Math.round(durationMin),
+      costPlanned,
+      costImmediateHp,
+      savings,
+      savingsPct,
+      allocs,
+      firstSlot,
+      lastSlot,
+    };
+  }
+
+  _applySimPreset(presetId) {
+    if (presetId === "ha") {
+      this._simTariff = this._buildSimTariffFromHA();
+      this._simTariffDirty = false;
+      this._simTariffLoadedFromHA = Boolean(this._data?.tariff_config);
+      this._render();
+      return;
+    }
+    const t = this._simTariff;
+    this._simTariffDirty = true;
+    t.preset = presetId;
+    if (presetId === "nuit") {
+      t.mode = "tou";
+      t.hcSlots = this._makeHcSlots([[44, 12]]);
+      t.hcPrice = 0.1696;
+      t.hpPrice = 0.2146;
+    } else if (presetId === "meridienne") {
+      t.mode = "tou";
+      t.hcSlots = this._makeHcSlots([
+        [25, 29],
+        [3, 15],
+      ]);
+      t.hcPrice = 0.1696;
+      t.hpPrice = 0.2146;
+    } else if (presetId === "tempo") {
+      t.mode = "tempo";
+      t.hcSlots = this._makeHcSlots([[44, 12]]);
+    } else if (presetId === "fixed") {
+      t.mode = "fixed";
+    }
+    this._render();
+  }
+
+  _renderSimulatorTab(chargers, activeCharger) {
+    this._ensureSimState();
+    const t = this._simTariff;
+    const cfg = this._simByCharger.get(activeCharger.id);
+    const sim = this._simulateCharger(cfg);
+    const prices = this._simActivePrices();
+    const hcCount = t.hcSlots.filter(Boolean).length * 0.5;
+    const windows = this._deriveHcWindows(t.hcSlots);
+    const includedChargers = chargers.filter((c) => this._simSelectedIds.has(c.id));
+    if (!includedChargers.length && activeCharger) {
+      includedChargers.push(activeCharger);
+      this._simSelectedIds.add(activeCharger.id);
+    }
+    const multiSim = includedChargers.map((c) => {
+      const cCfg = this._simByCharger.get(c.id);
+      return { charger: c, cfg: cCfg, sim: this._simulateCharger(cCfg) };
+    });
+    const fleetGridKwh = multiSim.reduce((s, r) => s + r.sim.gridKwh, 0);
+    const fleetCost = multiSim.reduce((s, r) => s + r.sim.costPlanned, 0);
+    const fleetCostHp = multiSim.reduce((s, r) => s + r.sim.costImmediateHp, 0);
+    const fleetSavings = multiSim.reduce((s, r) => s + r.sim.savings, 0);
+    const fleetSavingsPct = fleetCostHp > 0 ? (fleetSavings / fleetCostHp) * 100 : 0;
+    const fleetDurationMin = multiSim.reduce((m, r) => Math.max(m, r.sim.durationMin), 0);
+
+    const statusMsg =
+      cfg.mode === "paused"
+        ? this._tr("sim_paused_note")
+        : sim.shortfallKwh >= 0.05
+          ? `${this._tr("sim_shortfall")} ${this._fmt(sim.shortfallKwh, 1)} kWh ${this._tr("sim_before")} ${cfg.departure}${sim.redHpBlocked ? ` (${this._tr("sim_red_blocked_note")})` : ""}`
+          : sim.firstSlot
+            ? `${this._tr("sim_target_ok")} · ${sim.firstSlot} → ${sim.lastSlot}${sim.redHpBlocked ? ` · ${this._tr("sim_red_blocked_note")}` : ""}`
+            : this._tr("sim_no_charge");
+    const statusTone =
+      cfg.mode === "paused" ? "muted" : sim.shortfallKwh >= 0.05 ? (sim.redHpBlocked ? "danger" : "warn") : "accent";
+
+    const modes = [
+      ["hc_only", this._tr("sim_mode_hc_only"), this._tr("sim_mode_hc_only_desc")],
+      ["hc_deadline", this._tr("sim_mode_hc_deadline"), this._tr("sim_mode_hc_deadline_desc")],
+      ["immediate", this._tr("sim_mode_immediate"), this._tr("sim_mode_immediate_desc")],
+      ["paused", this._tr("sim_mode_paused"), this._tr("sim_mode_paused_desc")],
+    ];
+
+    const renderChargeRow = (item) => {
+      const cells = item.sim.allocs
+        .map((a) => {
+          let cls = "sim-cell";
+          let title = `${this._slotToTime(a.idx)}`;
+          if (a.charging && a.usedHp) {
+            cls += " hp-charge";
+            title += ` : HP (${a.amps} A · ${this._fmt(a.kwh, 2)} kWh)`;
+          } else if (a.charging) {
+            cls += " hc-charge";
+            title += ` : HC (${a.amps} A · ${this._fmt(a.kwh, 2)} kWh)`;
+          } else if (a.inWindow && !a.isHc && item.sim.redHpBlocked) {
+            cls += " red-blocked";
+            title += ` : ${this._tr("sim_red_blocked")}`;
+          } else if (a.inWindow) {
+            cls += " waiting";
+            title += ` : 0 A`;
+          }
+          return `<div class="${cls}" title="${this._esc(title)}"></div>`;
+        })
+        .join("");
+      return `
+        <div class="sim-row-lbl">${this._esc(item.charger.name)} <span class="muted-sm">(${this._esc(item.cfg.plugIn)} → ${this._esc(item.cfg.departure)} · ${item.cfg.currentSoc}% → ${item.cfg.targetSoc}%)</span></div>
+        <div class="sim-grid-48">${cells}</div>
+      `;
+    };
+
+    const showFleetStrip = chargers.length > 1;
+    const isFleetView = multiSim.length > 1;
+
+    return `
+      <div class="section-block">
+        <section class="panel-card">
+          <div class="section-head wrap">
+            <div>
+              <h2>${this._esc(this._tr("sim_title"))}</h2>
+              <p class="muted-sm" style="margin:2px 0 0">${this._esc(this._tr("sim_subtitle"))}</p>
+            </div>
+            <div class="toolbar">
+              <select class="select" id="sim-preset-select" aria-label="Preset">
+                <option value="ha" ${t.preset === "ha" ? "selected" : ""}>${this._esc(this._tr("sim_preset_ha"))}</option>
+                <option value="nuit" ${t.preset === "nuit" ? "selected" : ""}>${this._esc(this._tr("sim_preset_nuit"))}</option>
+                <option value="meridienne" ${t.preset === "meridienne" ? "selected" : ""}>${this._esc(this._tr("sim_preset_meridienne"))}</option>
+                <option value="tempo" ${t.preset === "tempo" ? "selected" : ""}>${this._esc(this._tr("sim_preset_tempo"))}</option>
+                <option value="fixed" ${t.preset === "fixed" ? "selected" : ""}>${this._esc(this._tr("sim_preset_fixed"))}</option>
+              </select>
+              ${
+                showFleetStrip
+                  ? `
+                <button type="button" class="btn btn-ghost btn-xs" id="sim-select-all">${this._esc(this._tr("sim_select_all"))}</button>
+                <button type="button" class="btn btn-ghost btn-xs" id="sim-select-active">${this._esc(this._tr("sim_select_active"))}</button>
+              `
+                  : ""
+              }
+            </div>
+          </div>
+
+          ${
+            showFleetStrip
+              ? `
+            <div class="sim-chips">
+              ${chargers
+                .map((c) => {
+                  const checked = this._simSelectedIds.has(c.id);
+                  const isAct = c.id === activeCharger.id;
+                  return `<label class="sim-chip ${checked ? "on" : ""} ${isAct ? "active" : ""}">
+                    <input type="checkbox" data-sim-toggle-charger="${this._esc(c.id)}" ${checked ? "checked" : ""} />
+                    <span>${this._esc(c.name)}</span>
+                  </label>`;
+                })
+                .join("")}
+            </div>
+          `
+              : ""
+          }
+        </section>
+
+        <div class="kpi-grid">
+          <div class="stat-card">
+            <span class="lbl">${this._esc(this._tr("sim_energy_grid"))}${isFleetView ? ` (${multiSim.length})` : ""}</span>
+            <span class="stat-val">${this._fmt(isFleetView ? fleetGridKwh : sim.gridKwh, 1)} <small>kWh</small></span>
+            <span class="muted-sm">${isFleetView ? this._esc(this._tr("sim_fleet_total")) : `+${this._fmt(sim.batteryKwh, 1)} kWh ${this._esc(this._tr("sim_battery_delta"))} (${cfg.currentSoc}% → ${cfg.targetSoc}%)`}</span>
+          </div>
+          <div class="stat-card">
+            <span class="lbl">${this._esc(this._tr("sim_duration"))}</span>
+            <span class="stat-val">${this._esc(this._simFormatDuration(isFleetView ? fleetDurationMin : sim.durationMin))}</span>
+            <span class="muted-sm">${this._fmt(sim.hcKw, 1)} kW (${cfg.hcAmps} A · ${cfg.phases === "tri" ? this._esc(this._tr("sim_tri")) : this._esc(this._tr("sim_mono"))})</span>
+          </div>
+          <div class="stat-card">
+            <span class="lbl">${this._esc(this._tr("sim_planned_cost"))}</span>
+            <span class="stat-val">${this._fmt(isFleetView ? fleetCost : sim.costPlanned, 2)} <small>${this._esc(t.symbol)}</small></span>
+            <span class="muted-sm">${this._esc(this._tr("sim_vs_hp"))} : ${this._fmt(isFleetView ? fleetCostHp : sim.costImmediateHp, 2)} ${this._esc(t.symbol)}</span>
+          </div>
+          <div class="stat-card">
+            <span class="lbl">${this._esc(this._tr("sim_savings"))}</span>
+            <span class="stat-val tone-accent">${this._fmt(isFleetView ? fleetSavings : sim.savings, 2)} <small>${this._esc(t.symbol)}</small></span>
+            <span class="muted-sm">${this._fmt(isFleetView ? fleetSavingsPct : sim.savingsPct, 0)} % ${this._esc(this._tr("sim_rate_gap"))}</span>
+          </div>
+        </div>
+
+        <section class="panel-card">
+          <div class="section-head wrap">
+            <div>
+              <h3>${this._esc(this._tr("sim_timeline_title"))}</h3>
+              <span class="muted-sm">${this._fmt(hcCount, 1)} h ${this._esc(this._tr("sim_hc_hours"))} · ${windows.length ? this._esc(windows.join(" · ")) : this._esc(this._tr("sim_no_hc"))}</span>
+            </div>
+            <div class="seg">
+              ${[
+                ["tou", this._tr("sim_mode_tou")],
+                ["tempo", this._tr("sim_mode_tempo")],
+                ["fixed", this._tr("sim_mode_fixed")],
+              ]
+                .map(
+                  ([id, lbl]) =>
+                    `<button type="button" class="seg-btn ${t.mode === id ? "active" : ""}" data-sim-tariff-mode="${id}">${this._esc(lbl)}</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+          ${
+            t.mode === "tempo"
+              ? `
+            <div class="sim-tempo-bar">
+              <div class="sim-tempo-btns">
+                <span class="muted-sm">${this._esc(this._tr("sim_tempo_day"))} :</span>
+                ${[
+                  ["blue", this._tr("sim_tempo_blue")],
+                  ["white", this._tr("sim_tempo_white")],
+                  ["red", this._tr("sim_tempo_red")],
+                ]
+                  .map(
+                    ([col, lbl]) =>
+                      `<button type="button" class="sim-tempo-btn t-${col} ${t.tempoColor === col ? "active" : ""}" data-sim-tempo="${col}">${this._esc(lbl)}</button>`
+                  )
+                  .join("")}
+              </div>
+              <label class="sim-check">
+                <input type="checkbox" id="sim-allow-red-hp" ${t.tempoAllowRedHp ? "checked" : ""} />
+                <span>${this._esc(this._tr("sim_allow_red_hp"))}</span>
+              </label>
+            </div>
+          `
+              : ""
+          }
+
+          <div class="sim-modes">
+            ${modes
+              .map(
+                ([id, lbl, desc]) => `
+              <button type="button" class="sim-mode-btn ${cfg.mode === id ? "active" : ""}" data-sim-mode="${id}">
+                <strong>${this._esc(lbl)}</strong>
+                <span>${this._esc(desc)}</span>
+              </button>`
+              )
+              .join("")}
+          </div>
+
+          <div class="sim-timeline-scroll">
+            <div class="sim-timeline-inner">
+              <div class="sim-row-lbl">${this._esc(this._tr("sim_tariff_row"))}</div>
+              <div class="sim-grid-48" id="sim-tariff-grid">
+                ${t.hcSlots
+                  .map((isHc, idx) => {
+                    const cls = isHc
+                      ? "sim-slot hc"
+                      : sim.redHpBlocked
+                        ? "sim-slot red"
+                        : "sim-slot";
+                    return `<button type="button" class="${cls}" data-sim-slot="${idx}" title="${this._slotToTime(idx)}–${this._slotToTime(idx + 1)}"></button>`;
+                  })
+                  .join("")}
+              </div>
+              ${multiSim.map((item) => renderChargeRow(item)).join("")}
+              <div class="sim-ruler">
+                <span>00h</span><span>03h</span><span>06h</span><span>09h</span><span>12h</span><span>15h</span><span>18h</span><span>21h</span><span>24h</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-legend">
+            <div class="sim-legend-items">
+              <span><i class="sw hc"></i>${this._esc(this._tr("sim_hc_slot"))}</span>
+              <span><i class="sw hc-c"></i>${this._esc(this._tr("sim_charge_hc"))} (${this._fmt(sim.hcKwh, 1)} kWh)</span>
+              <span><i class="sw hp-c"></i>${this._esc(this._tr("sim_charge_hp"))} (${this._fmt(sim.hpKwh, 1)} kWh)</span>
+              ${sim.redHpBlocked ? `<span><i class="sw red"></i>${this._esc(this._tr("sim_red_blocked"))}</span>` : ""}
+              <span><i class="sw wait"></i>${this._esc(this._tr("sim_waiting"))}</span>
+            </div>
+            <div class="sim-status tone-${statusTone}">${this._esc(statusMsg)}</div>
+          </div>
+        </section>
+
+        ${
+          multiSim.length > 1
+            ? `
+          <section class="panel-card">
+            <div class="section-head">
+              <h3>${this._esc(this._tr("sim_fleet_title"))}</h3>
+              <span class="muted-sm">${multiSim.length} ${this._esc(this._tr("chargers").toLowerCase())}</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>${this._esc(this._tr("sim_col_charger"))}</th>
+                    <th>${this._esc(this._tr("sim_col_power"))}</th>
+                    <th>${this._esc(this._tr("sim_col_soc"))}</th>
+                    <th>${this._esc(this._tr("sim_col_window"))}</th>
+                    <th class="right">${this._esc(this._tr("sim_col_duration"))}</th>
+                    <th class="right">${this._esc(this._tr("sim_col_energy"))}</th>
+                    <th class="right">${this._esc(this._tr("sim_col_cost"))}</th>
+                    <th>${this._esc(this._tr("sim_col_status"))}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${multiSim
+                    .map(({ charger, cfg: cCfg, sim: cSim }) => {
+                      const ok = cCfg.mode === "paused" ? true : cSim.shortfallKwh < 0.05;
+                      return `<tr class="${charger.id === activeCharger.id ? "sim-row-active" : ""}">
+                        <td><strong>${this._esc(charger.name)}</strong></td>
+                        <td class="mono">${this._fmt(cSim.hcKw, 1)} kW (${cCfg.hcAmps} A)</td>
+                        <td class="mono">${cCfg.currentSoc}% → ${cCfg.targetSoc}%</td>
+                        <td class="mono">${this._esc(cCfg.plugIn)} → ${this._esc(cCfg.departure)}</td>
+                        <td class="right mono">${this._esc(this._simFormatDuration(cSim.durationMin))}</td>
+                        <td class="right mono">${this._fmt(cSim.hcKwh, 1)} / ${this._fmt(cSim.hpKwh, 1)} kWh</td>
+                        <td class="right mono">${this._fmt(cSim.costPlanned, 2)} ${this._esc(t.symbol)}</td>
+                        <td class="${ok ? "tone-accent" : "tone-warn"}">${this._esc(ok ? this._tr("sim_target_ok") : `-${this._fmt(cSim.shortfallKwh, 1)} kWh`)}</td>
+                      </tr>`;
+                    })
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `
+            : ""
+        }
+
+        <div class="split-grid">
+          <section class="panel-card">
+            <div class="section-head">
+              <h3>${this._esc(this._tr("sim_vehicle_title"))}</h3>
+              <span class="muted-sm">${this._esc(activeCharger.name)}</span>
+            </div>
+            <div class="sim-form">
+              <div class="sim-field">
+                <div class="sim-field-head"><span>${this._esc(this._tr("sim_battery_cap"))}</span><span class="mono" data-sim-val="batteryKwh">${cfg.batteryKwh} kWh</span></div>
+                <input type="range" min="20" max="120" step="2" value="${cfg.batteryKwh}" data-sim-range="batteryKwh" />
+              </div>
+              <div class="sim-two">
+                <div class="sim-field">
+                  <div class="sim-field-head"><span>${this._esc(this._tr("sim_soc_now"))}</span><span class="mono" data-sim-val="currentSoc">${cfg.currentSoc} %</span></div>
+                  <input type="range" min="0" max="99" step="1" value="${cfg.currentSoc}" data-sim-range="currentSoc" />
+                </div>
+                <div class="sim-field">
+                  <div class="sim-field-head"><span>${this._esc(this._tr("sim_soc_target"))}</span><span class="mono" data-sim-val="targetSoc">${cfg.targetSoc} %</span></div>
+                  <input type="range" min="1" max="100" step="1" value="${cfg.targetSoc}" data-sim-range="targetSoc" />
+                </div>
+              </div>
+              <div class="sim-two">
+                <label class="sim-field">
+                  <span class="lbl">${this._esc(this._tr("sim_plugin"))}</span>
+                  <input type="time" class="select" value="${this._esc(cfg.plugIn)}" data-sim-input="plugIn" />
+                </label>
+                <label class="sim-field">
+                  <span class="lbl">${this._esc(this._tr("sim_departure"))}</span>
+                  <input type="time" class="select" value="${this._esc(cfg.departure)}" data-sim-input="departure" />
+                </label>
+              </div>
+              <div class="sim-two">
+                <label class="sim-field">
+                  <span class="lbl">${this._esc(this._tr("sim_phases"))}</span>
+                  <select class="select" data-sim-input="phases">
+                    <option value="mono" ${cfg.phases === "mono" ? "selected" : ""}>${this._esc(this._tr("sim_mono"))}</option>
+                    <option value="tri" ${cfg.phases === "tri" ? "selected" : ""}>${this._esc(this._tr("sim_tri"))}</option>
+                  </select>
+                </label>
+                <label class="sim-field">
+                  <span class="lbl">${this._esc(this._tr("sim_voltage"))} (V)</span>
+                  <input type="number" class="select mono" min="110" max="260" step="1" value="${cfg.voltage}" data-sim-num="voltage" />
+                </label>
+              </div>
+              <div class="sim-two">
+                <div class="sim-field">
+                  <div class="sim-field-head"><span>${this._esc(this._tr("sim_hc_amps"))}</span><span class="mono" data-sim-val="hcAmps">${cfg.hcAmps} A</span></div>
+                  <input type="range" min="6" max="32" step="1" value="${cfg.hcAmps}" data-sim-range="hcAmps" />
+                </div>
+                <div class="sim-field">
+                  <div class="sim-field-head"><span>${this._esc(this._tr("sim_hp_amps"))}</span><span class="mono" data-sim-val="hpAmps">${cfg.hpAmps} A</span></div>
+                  <input type="range" min="6" max="32" step="1" value="${cfg.hpAmps}" data-sim-range="hpAmps" />
+                </div>
+              </div>
+              <div class="sim-field">
+                <div class="sim-field-head"><span>${this._esc(this._tr("sim_efficiency"))}</span><span class="mono" data-sim-val="efficiency">${cfg.efficiency} %</span></div>
+                <input type="range" min="75" max="100" step="1" value="${cfg.efficiency}" data-sim-range="efficiency" />
+              </div>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <div class="section-head">
+              <h3>${this._esc(this._tr("sim_tariff_title"))}</h3>
+              <span class="mono muted-sm">${this._fmt(prices.hc, 4)} / ${this._fmt(prices.hp, 4)} ${this._esc(t.symbol)}</span>
+            </div>
+            <div class="sim-form">
+              ${
+                t.mode === "fixed"
+                  ? `
+                <label class="sim-field">
+                  <span class="lbl">${this._esc(this._tr("sim_price_fixed"))} (${this._esc(t.symbol)}/kWh)</span>
+                  <input type="number" class="select mono" step="0.0001" min="0" value="${t.fixedPrice}" data-sim-price="fixedPrice" />
+                </label>
+              `
+                  : t.mode === "tempo"
+                    ? `
+                <div class="sim-tempo-grid">
+                  ${[
+                    ["tempoBlueHc", `${this._tr("sim_tempo_blue")} HC`],
+                    ["tempoBlueHp", `${this._tr("sim_tempo_blue")} HP`],
+                    ["tempoWhiteHc", `${this._tr("sim_tempo_white")} HC`],
+                    ["tempoWhiteHp", `${this._tr("sim_tempo_white")} HP`],
+                    ["tempoRedHc", `${this._tr("sim_tempo_red")} HC`],
+                    ["tempoRedHp", `${this._tr("sim_tempo_red")} HP`],
+                  ]
+                    .map(
+                      ([key, lbl]) => `
+                    <label class="sim-field">
+                      <span class="lbl">${this._esc(lbl)}</span>
+                      <input type="number" class="select mono" step="0.0001" min="0" value="${t[key]}" data-sim-price="${key}" />
+                    </label>
+                  `
+                    )
+                    .join("")}
+                </div>
+              `
+                    : `
+                <div class="sim-two">
+                  <label class="sim-field">
+                    <span class="lbl">${this._esc(this._tr("sim_price_hc"))} (${this._esc(t.symbol)}/kWh)</span>
+                    <input type="number" class="select mono" step="0.0001" min="0" value="${t.hcPrice}" data-sim-price="hcPrice" />
+                  </label>
+                  <label class="sim-field">
+                    <span class="lbl">${this._esc(this._tr("sim_price_hp"))} (${this._esc(t.symbol)}/kWh)</span>
+                    <input type="number" class="select mono" step="0.0001" min="0" value="${t.hpPrice}" data-sim-price="hpPrice" />
+                  </label>
+                </div>
+              `
+              }
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
   _styles(dark) {
     return `
       :host {
@@ -1642,6 +2633,55 @@ class DazeHomePanel extends HTMLElement {
       .note { margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
       .toast { position: fixed; bottom: 20px; right: 20px; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(15,23,42,.18); z-index: 99; }
       .footer { padding-top: 8px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+      .sim-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .sim-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; }
+      .sim-chip.on { background: var(--surface); border-color: var(--accent); color: var(--text); }
+      .sim-chip.active { box-shadow: 0 0 0 1px var(--accent) inset; }
+      .sim-chip input { accent-color: var(--accent); margin: 0; }
+      .sim-tempo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+      .sim-tempo-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .sim-tempo-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 7px; padding: 5px 10px; font: 600 12px/1 inherit; cursor: pointer; }
+      .sim-tempo-btn.t-blue.active { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+      .sim-tempo-btn.t-white.active { background: #475569; border-color: #475569; color: #FFFFFF; }
+      .sim-tempo-btn.t-red.active { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+      .sim-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+      .sim-check input { accent-color: #DC2626; margin: 0; }
+      .sim-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .sim-mode-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .15s, background .15s; }
+      .sim-mode-btn strong { font-size: 12px; }
+      .sim-mode-btn span { font-size: 11px; color: var(--muted); line-height: 1.3; }
+      .sim-mode-btn.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+      .sim-timeline-scroll { overflow-x: auto; padding-bottom: 4px; }
+      .sim-timeline-inner { min-width: 680px; display: flex; flex-direction: column; gap: 6px; user-select: none; }
+      .sim-row-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+      .sim-grid-48 { display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); gap: 2px; }
+      .sim-slot { height: 28px; border: 0; border-radius: 3px; background: var(--track); padding: 0; cursor: pointer; transition: opacity .1s; }
+      .sim-slot.hc { background: var(--accent); }
+      .sim-slot.red { background: rgba(220, 38, 38, .28); }
+      .sim-slot:hover { opacity: .82; }
+      .sim-cell { height: 20px; border-radius: 3px; background: var(--surface-2); }
+      .sim-cell.hc-charge { background: #115E59; }
+      .sim-cell.hp-charge { background: #D97706; }
+      .sim-cell.red-blocked { background: rgba(220, 38, 38, .18); }
+      .sim-cell.waiting { background: var(--track); }
+      .sim-ruler { display: flex; justify-content: space-between; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; color: var(--muted); padding-top: 2px; }
+      .sim-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; }
+      .sim-legend-items { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); }
+      .sim-legend-items span { display: inline-flex; align-items: center; gap: 6px; }
+      .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+      .sw.hc { background: var(--accent); }
+      .sw.hc-c { background: #115E59; }
+      .sw.hp-c { background: #D97706; }
+      .sw.red { background: rgba(220, 38, 38, .35); }
+      .sw.wait { background: var(--track); }
+      .sim-status { font-weight: 600; font-size: 12px; }
+      .sim-row-active { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+      .sim-form { display: flex; flex-direction: column; gap: 12px; }
+      .sim-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .sim-tempo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .sim-field { display: flex; flex-direction: column; gap: 5px; }
+      .sim-field-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+      .sim-field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
       @media (max-width: 870px) {
         .menu-btn { display: inline-flex; }
       }
@@ -1652,6 +2692,8 @@ class DazeHomePanel extends HTMLElement {
         .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .split-grid { grid-template-columns: 1fr; }
         .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sim-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sim-two { grid-template-columns: 1fr; }
       }
     `;
   }
@@ -1750,6 +2792,157 @@ class DazeHomePanel extends HTMLElement {
         }
       });
     }
+
+    const simPreset = this.shadowRoot.getElementById("sim-preset-select");
+    if (simPreset) {
+      simPreset.addEventListener("change", (e) => this._applySimPreset(e.target.value));
+    }
+
+    const simAllBtn = this.shadowRoot.getElementById("sim-select-all");
+    if (simAllBtn) {
+      simAllBtn.addEventListener("click", () => {
+        for (const c of this._chargers()) this._simSelectedIds.add(c.id);
+        this._render();
+      });
+    }
+
+    const simActiveBtn = this.shadowRoot.getElementById("sim-select-active");
+    if (simActiveBtn) {
+      simActiveBtn.addEventListener("click", () => {
+        const active = this._activeCharger(this._chargers());
+        this._simSelectedIds.clear();
+        if (active) this._simSelectedIds.add(active.id);
+        this._render();
+      });
+    }
+
+    this.shadowRoot.querySelectorAll("[data-sim-toggle-charger]").forEach((cb) => {
+      cb.addEventListener("change", (e) => {
+        const cid = cb.getAttribute("data-sim-toggle-charger");
+        if (e.target.checked) {
+          this._simSelectedIds.add(cid);
+        } else if (this._simSelectedIds.size > 1) {
+          this._simSelectedIds.delete(cid);
+        }
+        this._render();
+      });
+    });
+
+    this.shadowRoot.querySelectorAll("[data-sim-tariff-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._simTariffDirty = true;
+        this._simTariff.mode = btn.getAttribute("data-sim-tariff-mode");
+        this._render();
+      });
+    });
+
+    this.shadowRoot.querySelectorAll("[data-sim-tempo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._simTariffDirty = true;
+        this._simTariff.tempoColor = btn.getAttribute("data-sim-tempo");
+        this._render();
+      });
+    });
+
+    const allowRed = this.shadowRoot.getElementById("sim-allow-red-hp");
+    if (allowRed) {
+      allowRed.addEventListener("change", (e) => {
+        this._simTariffDirty = true;
+        this._simTariff.tempoAllowRedHp = e.target.checked;
+        this._render();
+      });
+    }
+
+    this.shadowRoot.querySelectorAll("[data-sim-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const active = this._activeCharger(this._chargers());
+        const cfg = active ? this._simByCharger.get(active.id) : null;
+        if (!cfg) return;
+        cfg.mode = btn.getAttribute("data-sim-mode");
+        this._render();
+      });
+    });
+
+    this.shadowRoot.querySelectorAll("[data-sim-slot]").forEach((btn) => {
+      const idx = Number(btn.getAttribute("data-sim-slot"));
+      btn.addEventListener("pointerdown", () => {
+        const nextVal = !this._simTariff.hcSlots[idx];
+        this._simDragVal = nextVal;
+        this._simTariffDirty = true;
+        this._simTariff.hcSlots[idx] = nextVal;
+        this._simTariff.preset = "custom";
+        btn.classList.toggle("hc", nextVal);
+        if (!nextVal && this._simTariff.mode === "tempo" && this._simTariff.tempoColor === "red" && !this._simTariff.tempoAllowRedHp) {
+          btn.classList.add("red");
+        } else {
+          btn.classList.remove("red");
+        }
+      });
+      btn.addEventListener("pointerenter", () => {
+        if (this._simDragVal === null) return;
+        this._simTariffDirty = true;
+        this._simTariff.hcSlots[idx] = this._simDragVal;
+        this._simTariff.preset = "custom";
+        btn.classList.toggle("hc", this._simDragVal);
+        if (!this._simDragVal && this._simTariff.mode === "tempo" && this._simTariff.tempoColor === "red" && !this._simTariff.tempoAllowRedHp) {
+          btn.classList.add("red");
+        } else {
+          btn.classList.remove("red");
+        }
+      });
+    });
+
+    const activeForSim = this._activeCharger(this._chargers());
+    const simCfg = activeForSim ? this._simByCharger.get(activeForSim.id) : null;
+
+    this.shadowRoot.querySelectorAll("[data-sim-range]").forEach((inp) => {
+      const key = inp.getAttribute("data-sim-range");
+      inp.addEventListener("input", (e) => {
+        if (!simCfg) return;
+        const val = Number(e.target.value);
+        simCfg[key] = val;
+        if (key === "currentSoc" && simCfg.targetSoc < val) {
+          simCfg.targetSoc = val;
+        }
+        if (key === "targetSoc" && simCfg.currentSoc > val) {
+          simCfg.currentSoc = val;
+        }
+        const lbl = this.shadowRoot.querySelector(`[data-sim-val="${key}"]`);
+        if (lbl) {
+          const unit = key === "batteryKwh" ? " kWh" : key === "hcAmps" || key === "hpAmps" ? " A" : " %";
+          lbl.textContent = `${val}${unit}`;
+        }
+      });
+      inp.addEventListener("change", () => this._render());
+    });
+
+    this.shadowRoot.querySelectorAll("[data-sim-input]").forEach((inp) => {
+      const key = inp.getAttribute("data-sim-input");
+      inp.addEventListener("change", (e) => {
+        if (!simCfg) return;
+        simCfg[key] = e.target.value;
+        this._render();
+      });
+    });
+
+    this.shadowRoot.querySelectorAll("[data-sim-num]").forEach((inp) => {
+      const key = inp.getAttribute("data-sim-num");
+      inp.addEventListener("change", (e) => {
+        if (!simCfg) return;
+        simCfg[key] = Math.max(110, Math.min(260, Number(e.target.value) || 230));
+        this._render();
+      });
+    });
+
+    this.shadowRoot.querySelectorAll("[data-sim-price]").forEach((inp) => {
+      const key = inp.getAttribute("data-sim-price");
+      inp.addEventListener("change", (e) => {
+        const val = Number(e.target.value);
+        this._simTariffDirty = true;
+        this._simTariff[key] = Number.isFinite(val) && val >= 0 ? val : 0;
+        this._render();
+      });
+    });
   }
 
   _render() {
@@ -1768,6 +2961,7 @@ class DazeHomePanel extends HTMLElement {
           ${this._renderFleetCards(chargers, active.id)}
           ${this._tab === "overview" ? this._renderOverviewTab(active) : ""}
           ${this._tab === "history" ? this._renderHistoryTab(chargers) : ""}
+          ${this._tab === "simulator" ? this._renderSimulatorTab(chargers, active) : ""}
           ${this._tab === "diagnostics" ? this._renderDiagnosticsTab(active) : ""}
           ${this._tab === "info" ? this._renderInfoTab(active) : ""}
         `;
@@ -1775,6 +2969,7 @@ class DazeHomePanel extends HTMLElement {
     const tabs = [
       ["overview", this._tr("overview")],
       ["history", this._tr("history")],
+      ["simulator", this._tr("simulator")],
       ...(this._data?.options?.show_diagnostics !== false
         ? [["diagnostics", this._tr("diagnostics")]]
         : []),

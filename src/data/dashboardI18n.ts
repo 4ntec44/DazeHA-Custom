@@ -20,6 +20,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
     // Navigation
     overview: 'Aperçu',
     history: 'Historique',
+    simulator: 'Simulateur',
     diagnostics: 'Diagnostics',
     info: 'Informations',
 
@@ -137,6 +138,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
   en: {
     overview: 'Overview',
     history: 'History',
+    simulator: 'Simulator',
     diagnostics: 'Diagnostics',
     info: 'Information',
 
@@ -247,6 +249,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
   it: {
     overview: 'Panoramica',
     history: 'Cronologia',
+    simulator: 'Simulatore',
     diagnostics: 'Diagnostica',
     info: 'Informazioni',
 
@@ -357,6 +360,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
   es: {
     overview: 'Resumen',
     history: 'Historial',
+    simulator: 'Simulador',
     diagnostics: 'Diagnósticos',
     info: 'Información',
 
@@ -467,6 +471,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
   zh: {
     overview: '概览',
     history: '历史记录',
+    simulator: '模拟器',
     diagnostics: '诊断',
     info: '信息',
 
@@ -577,6 +582,7 @@ export const DASHBOARD_I18N: Record<DashboardLang, Record<string, string>> = {
   ja: {
     overview: '概要',
     history: '履歴',
+    simulator: 'シミュレーター',
     diagnostics: '診断',
     info: '情報',
 

@@ -34,6 +34,19 @@ from .const import (
     DEFAULT_SHOW_CHART,
     DEFAULT_SHOW_DIAGNOSTICS,
     DEFAULT_SHOW_SESSION_STATS,
+    DEFAULT_TARIFF_CURRENCY,
+    DEFAULT_TARIFF_FIXED_PRICE,
+    DEFAULT_TARIFF_HC2_ENABLED,
+    DEFAULT_TARIFF_HC_PRICE,
+    DEFAULT_TARIFF_HP_PRICE,
+    DEFAULT_TARIFF_MODE,
+    DEFAULT_TARIFF_TEMPO_BLUE_HC,
+    DEFAULT_TARIFF_TEMPO_BLUE_HP,
+    DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR,
+    DEFAULT_TARIFF_TEMPO_RED_HC,
+    DEFAULT_TARIFF_TEMPO_RED_HP,
+    DEFAULT_TARIFF_TEMPO_WHITE_HC,
+    DEFAULT_TARIFF_TEMPO_WHITE_HP,
     DOMAIN,
     FRONTEND_FILE,
     OPTION_DASHBOARD_LANGUAGE,
@@ -42,8 +55,27 @@ from .const import (
     OPTION_SHOW_DIAGNOSTICS,
     OPTION_SHOW_SESSION_STATS,
     OPTION_TARIFF_CURRENCY,
+    OPTION_TARIFF_FIXED_PRICE,
+    OPTION_TARIFF_HC2_ENABLED,
+    OPTION_TARIFF_HC2_END,
+    OPTION_TARIFF_HC2_END_ENTITY,
+    OPTION_TARIFF_HC2_START,
+    OPTION_TARIFF_HC2_START_ENTITY,
+    OPTION_TARIFF_HC_END,
+    OPTION_TARIFF_HC_END_ENTITY,
+    OPTION_TARIFF_HC_PRICE,
+    OPTION_TARIFF_HC_START,
+    OPTION_TARIFF_HC_START_ENTITY,
+    OPTION_TARIFF_HP_PRICE,
     OPTION_TARIFF_MODE,
+    OPTION_TARIFF_TEMPO_BLUE_HC,
+    OPTION_TARIFF_TEMPO_BLUE_HP,
     OPTION_TARIFF_TEMPO_COLOR_ENTITY,
+    OPTION_TARIFF_TEMPO_DEFAULT_COLOR,
+    OPTION_TARIFF_TEMPO_RED_HC,
+    OPTION_TARIFF_TEMPO_RED_HP,
+    OPTION_TARIFF_TEMPO_WHITE_HC,
+    OPTION_TARIFF_TEMPO_WHITE_HP,
     PANEL_COMPONENT,
     PANEL_ICON,
     PANEL_TITLE,
@@ -56,6 +88,7 @@ from .const import (
 from .entity_map import DazeChargerMap, discover_daze_chargers
 from .tariff import (
     get_cached_tempo_color,
+    resolve_configured_time,
     resolve_tariff,
     scheduled_change_times,
     tempo_effective_date,
@@ -87,6 +120,62 @@ def _dashboard_options(hass: HomeAssistant) -> dict[str, Any]:
     }
 
 
+def _tariff_config(hass: HomeAssistant) -> dict[str, Any]:
+    entries = hass.config_entries.async_entries(DOMAIN)
+    options = entries[0].options if entries else {}
+    currency = str(options.get(OPTION_TARIFF_CURRENCY) or DEFAULT_TARIFF_CURRENCY)
+    hc_start = resolve_configured_time(
+        hass,
+        options,
+        time_key=OPTION_TARIFF_HC_START,
+        entity_key=OPTION_TARIFF_HC_START_ENTITY,
+        fallback=dt_time(22, 0),
+    )
+    hc_end = resolve_configured_time(
+        hass,
+        options,
+        time_key=OPTION_TARIFF_HC_END,
+        entity_key=OPTION_TARIFF_HC_END_ENTITY,
+        fallback=dt_time(6, 0),
+    )
+    hc2_start = resolve_configured_time(
+        hass,
+        options,
+        time_key=OPTION_TARIFF_HC2_START,
+        entity_key=OPTION_TARIFF_HC2_START_ENTITY,
+        fallback=dt_time(12, 30),
+    )
+    hc2_end = resolve_configured_time(
+        hass,
+        options,
+        time_key=OPTION_TARIFF_HC2_END,
+        entity_key=OPTION_TARIFF_HC2_END_ENTITY,
+        fallback=dt_time(14, 30),
+    )
+    return {
+        "mode": str(options.get(OPTION_TARIFF_MODE, DEFAULT_TARIFF_MODE)),
+        "currency": currency,
+        "symbol": CURRENCY_SYMBOLS.get(currency, "€"),
+        "fixed_price": float(options.get(OPTION_TARIFF_FIXED_PRICE, DEFAULT_TARIFF_FIXED_PRICE)),
+        "hc_price": float(options.get(OPTION_TARIFF_HC_PRICE, DEFAULT_TARIFF_HC_PRICE)),
+        "hp_price": float(options.get(OPTION_TARIFF_HP_PRICE, DEFAULT_TARIFF_HP_PRICE)),
+        "hc_start": f"{hc_start.hour:02d}:{hc_start.minute:02d}",
+        "hc_end": f"{hc_end.hour:02d}:{hc_end.minute:02d}",
+        "hc2_enabled": bool(options.get(OPTION_TARIFF_HC2_ENABLED, DEFAULT_TARIFF_HC2_ENABLED)),
+        "hc2_start": f"{hc2_start.hour:02d}:{hc2_start.minute:02d}",
+        "hc2_end": f"{hc2_end.hour:02d}:{hc2_end.minute:02d}",
+        "tempo_default_color": str(
+            options.get(OPTION_TARIFF_TEMPO_DEFAULT_COLOR, DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR)
+        ),
+        "tempo_blue_hc": float(options.get(OPTION_TARIFF_TEMPO_BLUE_HC, DEFAULT_TARIFF_TEMPO_BLUE_HC)),
+        "tempo_blue_hp": float(options.get(OPTION_TARIFF_TEMPO_BLUE_HP, DEFAULT_TARIFF_TEMPO_BLUE_HP)),
+        "tempo_white_hc": float(options.get(OPTION_TARIFF_TEMPO_WHITE_HC, DEFAULT_TARIFF_TEMPO_WHITE_HC)),
+        "tempo_white_hp": float(options.get(OPTION_TARIFF_TEMPO_WHITE_HP, DEFAULT_TARIFF_TEMPO_WHITE_HP)),
+        "tempo_red_hc": float(options.get(OPTION_TARIFF_TEMPO_RED_HC, DEFAULT_TARIFF_TEMPO_RED_HC)),
+        "tempo_red_hp": float(options.get(OPTION_TARIFF_TEMPO_RED_HP, DEFAULT_TARIFF_TEMPO_RED_HP)),
+    }
+
+
 def _extract_values(hass: HomeAssistant, charger: DazeChargerMap) -> dict[str, Any]:
     values: dict[str, Any] = {}
     for logical_key, entity_id in charger.entities.items():
@@ -100,6 +189,8 @@ def _extract_values(hass: HomeAssistant, charger: DazeChargerMap) -> dict[str, A
             "unit": state.attributes.get("unit_of_measurement"),
             "available": state.state not in ("unknown", "unavailable"),
         }
+        if logical_key == "power":
+            item["entity_id"] = entity_id
         if logical_key == "tariff":
             item["currency_symbol"] = state.attributes.get("currency_symbol")
             item["currency_code"] = state.attributes.get("currency_code")
@@ -131,6 +222,7 @@ def _state_payload(hass: HomeAssistant, chargers: list[DazeChargerMap]) -> dict[
         "chargers": serialized,
         "values": primary_values,
         "options": _dashboard_options(hass),
+        "tariff_config": _tariff_config(hass),
     }
 
 

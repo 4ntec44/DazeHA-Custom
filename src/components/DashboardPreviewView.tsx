@@ -6,9 +6,10 @@ import {
   type DashboardLang,
 } from '../data/dashboardI18n';
 import { downloadDashboardPanelJs, downloadLovelaceCardJs } from '../utils/downloadPackage';
+import { DashboardSimulatorTab } from './DashboardSimulatorTab';
 
 type SurfaceMode = 'panel' | 'lovelace';
-type PanelTab = 'overview' | 'history' | 'diagnostics' | 'info';
+type PanelTab = 'overview' | 'history' | 'simulator' | 'diagnostics' | 'info';
 type ChargerStatus = 'charging' | 'paused' | 'standby';
 
 interface SimCharger {
@@ -26,6 +27,7 @@ interface SimCharger {
   sessionId: string;
   user: string;
   currents: [number, number, number];
+  gridCurrents: [number | null, number | null, number | null];
   voltages: [number, number, number];
   series: number[];
 }
@@ -59,6 +61,7 @@ const INITIAL_CHARGERS: SimCharger[] = [
     sessionId: '1784747643733',
     user: 'Xavier',
     currents: [29.3, 0, 0],
+    gridCurrents: [30.9, null, null],
     voltages: [230, 0, 0],
     series: [3.2, 4.8, 6.2, 6.6, 6.7, 6.65, 6.72, 6.74, 6.71, 6.74],
   },
@@ -77,6 +80,7 @@ const INITIAL_CHARGERS: SimCharger[] = [
     sessionId: '1784747648912',
     user: 'Claire',
     currents: [0, 0, 0],
+    gridCurrents: [1.8, null, null],
     voltages: [231, 230, 232],
     series: [9.4, 9.5, 9.2, 4.1, 0, 0, 0, 0, 0, 0],
   },
@@ -316,7 +320,7 @@ compact: ${cardCompact}`;
     <div className="space-y-6">
       <section className="space-y-2">
         <div className="text-xs font-medium text-slate-500">
-          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.13
+          Interfaces intégrées : custom_components/daze_home/frontend/ · v1.3.14
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
           Tableau de bord &amp; carte Lovelace Daze Home
@@ -899,7 +903,7 @@ compact: ${cardCompact}`;
             <div>
               <div className="text-base font-bold tracking-tight">Daze Home</div>
               <div className={`text-xs ${mutedCls}`}>
-                {tr('subtitle')} · v1.3.13
+                {tr('subtitle')} · v1.3.14
               </div>
             </div>
           </div>
@@ -909,6 +913,7 @@ compact: ${cardCompact}`;
               [
                 { id: 'overview', label: tr('overview') },
                 { id: 'history', label: tr('history') },
+                { id: 'simulator', label: tr('simulator') },
                 { id: 'diagnostics', label: tr('diagnostics') },
                 { id: 'info', label: tr('info') },
               ] as const
@@ -1248,6 +1253,15 @@ compact: ${cardCompact}`;
                         </span>
                       </div>
                     ))}
+                    <div className="py-2.5 flex items-center justify-between">
+                      <span className={mutedCls}>{tr('grid_current')}</span>
+                      <span className="font-mono text-xs tabular-nums">
+                        {activeCharger.gridCurrents
+                          .map((v) => (v === null ? '—' : fmt(v, 1)))
+                          .join(' / ')}{' '}
+                        A
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1391,6 +1405,21 @@ compact: ${cardCompact}`;
             </div>
           )}
 
+          {tab === 'simulator' && (
+            <DashboardSimulatorTab
+              chargers={visibleChargers.map((c) => ({
+                id: c.id,
+                name: c.name,
+                voltages: c.voltages,
+                limitKw: c.limitKw,
+              }))}
+              activeChargerId={activeCharger.id}
+              darkTheme={darkTheme}
+              lang={lang}
+              locale={locale}
+            />
+          )}
+
           {tab === 'diagnostics' && (
             <div className={`border rounded-2xl divide-y ${cardCls} ${darkTheme ? 'divide-slate-800' : 'divide-slate-100'}`}>
               <div className="px-5 py-3.5 flex items-center justify-between">
@@ -1403,6 +1432,13 @@ compact: ${cardCompact}`;
                 { label: tr('fan'), value: tr('status_standby'), status: tr('available') },
                 { label: tr('wifi'), value: tr('connected'), status: tr('ok') },
                 { label: tr('system'), value: tr('no_error'), status: tr('ok') },
+                {
+                  label: tr('grid_current'),
+                  value: `${activeCharger.gridCurrents
+                    .map((v) => (v === null ? '—' : fmt(v, 1)))
+                    .join(' / ')} A`,
+                  status: '',
+                },
                 { label: tr('session_id'), value: activeCharger.sessionId, status: '' },
                 { label: tr('session_user'), value: activeCharger.user, status: '' },
               ].map((row) => (
@@ -1436,7 +1472,7 @@ compact: ${cardCompact}`;
                     { k: tr('eco_mode'), v: tr('enabled') },
                     { k: tr('dlm'), v: tr('enabled') },
                     { k: tr('solar'), v: tr('disabled') },
-                    { k: tr('integration'), v: 'daze_home · v1.3.13' },
+                    { k: tr('integration'), v: 'daze_home · v1.3.14' },
                   ].map((item) => (
                     <div key={item.k} className="py-2 flex items-center justify-between">
                       <span className={mutedCls}>{item.k}</span>
