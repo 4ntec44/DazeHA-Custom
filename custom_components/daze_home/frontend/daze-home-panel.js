@@ -38,7 +38,7 @@ const DAZE_HOME_I18N = {
     "sim_mode_immediate": "Immédiat",
     "sim_mode_immediate_desc": "Charge dès le branchement",
     "sim_mode_paused": "En pause (0 A)",
-    "sim_mode_paused_desc": "Estimation sur les plages HC",
+    "sim_mode_paused_desc": "Charge suspendue (0 A)",
     "sim_tempo_day": "Jour Tempo (06h → 06h)",
     "sim_tempo_blue": "Bleu",
     "sim_tempo_white": "Blanc",
@@ -50,14 +50,25 @@ const DAZE_HOME_I18N = {
     "sim_soc_now": "Batterie actuelle",
     "sim_soc_target": "Batterie cible",
     "sim_efficiency": "Rendement charge",
+    "sim_efficiency_none": "Aucune session enregistrée — valeur initiale",
+    "sim_efficiency_based": "Estimé sur",
+    "sim_session_sg": "session",
+    "sim_session_pl": "sessions",
+    "sim_efficiency_avg": "moy.",
+    "sim_achieved": "Niveau atteint",
+    "sim_end_est": "Fin estimée",
+    "sim_dep_optional": "non contraignant",
+    "sim_dep_required": "échéance assurée",
+    "sim_hint_hc_only": "HC uniquement — secours HP désactivé",
+    "sim_hint_hc_deadline": "HC prioritaires — secours HP prêt avant le départ",
+    "sim_hint_immediate": "Charge immédiate dès le branchement",
+    "sim_hint_paused": "En pause (0 A) — réglages de charge figés",
     "sim_plugin": "Branchement",
     "sim_departure": "Départ",
     "sim_phases": "Installation",
     "sim_mono": "Monophasé",
     "sim_tri": "Triphasé",
     "sim_voltage": "Tension",
-    "sim_hc_amps": "Courant HC",
-    "sim_hp_amps": "Courant secours HP",
     "sim_mode_tariff": "Mode tarifaire",
     "sim_mode_tou": "HP / HC",
     "sim_mode_fixed": "Fixe",
@@ -74,7 +85,7 @@ const DAZE_HOME_I18N = {
     "sim_shortfall": "Manque",
     "sim_before": "avant",
     "sim_no_charge": "Aucune charge nécessaire",
-    "sim_paused_note": "Mode Arrêt (0 A) · Estimation sur vos plages HC",
+    "sim_paused_note": "Charge en pause (0 A) · Aucune énergie délivrée",
     "sim_red_blocked_note": "HP Rouge bloquées",
     "sim_col_charger": "Borne",
     "sim_col_power": "Puissance",
@@ -223,7 +234,7 @@ const DAZE_HOME_I18N = {
     "sim_mode_immediate": "Immediate",
     "sim_mode_immediate_desc": "Start charging right away",
     "sim_mode_paused": "Paused (0 A)",
-    "sim_mode_paused_desc": "Estimate based on off-peak slots",
+    "sim_mode_paused_desc": "Charging suspended (0 A)",
     "sim_tempo_day": "Tempo day (06:00 → 06:00)",
     "sim_tempo_blue": "Blue",
     "sim_tempo_white": "White",
@@ -235,14 +246,25 @@ const DAZE_HOME_I18N = {
     "sim_soc_now": "Current battery",
     "sim_soc_target": "Target battery",
     "sim_efficiency": "Charging efficiency",
+    "sim_efficiency_none": "No recorded sessions — initial value",
+    "sim_efficiency_based": "Estimated from",
+    "sim_session_sg": "session",
+    "sim_session_pl": "sessions",
+    "sim_efficiency_avg": "avg.",
+    "sim_achieved": "Achieved level",
+    "sim_end_est": "Estimated end",
+    "sim_dep_optional": "not constraining",
+    "sim_dep_required": "guaranteed deadline",
+    "sim_hint_hc_only": "Off-peak only — peak fallback disabled",
+    "sim_hint_hc_deadline": "Off-peak first — peak fallback ready before departure",
+    "sim_hint_immediate": "Immediate charge upon plug-in",
+    "sim_hint_paused": "Paused (0 A) — charging controls suspended",
     "sim_plugin": "Plug-in",
     "sim_departure": "Departure",
     "sim_phases": "Supply",
     "sim_mono": "Single-phase",
     "sim_tri": "Three-phase",
     "sim_voltage": "Voltage",
-    "sim_hc_amps": "Off-peak current",
-    "sim_hp_amps": "Peak fallback current",
     "sim_mode_tariff": "Tariff mode",
     "sim_mode_tou": "Off-peak / Peak",
     "sim_mode_fixed": "Fixed",
@@ -259,7 +281,7 @@ const DAZE_HOME_I18N = {
     "sim_shortfall": "Shortfall",
     "sim_before": "before",
     "sim_no_charge": "No charging needed",
-    "sim_paused_note": "Paused (0 A) · KPI estimate uses off-peak slots",
+    "sim_paused_note": "Charging paused (0 A) · No energy delivered",
     "sim_red_blocked_note": "Red peak blocked",
     "sim_col_charger": "Charger",
     "sim_col_power": "Power",
@@ -1229,7 +1251,7 @@ class DazeHomePanel extends HTMLElement {
           if (this._tab !== "simulator" || !wasSimInit) {
             this._render();
           }
-          if (this._tab === "history" && !this._historyLoadedOnce) {
+          if ((this._tab === "history" || this._tab === "simulator") && !this._historyLoadedOnce) {
             this._loadHistory();
           }
         },
@@ -1294,7 +1316,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.14";
+    return this._panel?.config?.version || this._data?.version || "1.3.15";
   }
 
   _renderSparkline(charger) {
@@ -1905,6 +1927,41 @@ class DazeHomePanel extends HTMLElement {
     }
   }
 
+  _estimateEfficiency(chargerId) {
+    const all = Array.isArray(this._historySessions) ? this._historySessions : [];
+    const mine = chargerId ? all.filter((s) => s && s.charger_id === chargerId) : all;
+    const completed = mine.filter(
+      (s) =>
+        s.status !== "active" &&
+        Number(s.energy_kwh) > 0.2 &&
+        Number(s.duration_min) >= 5
+    );
+    const valid = completed.length
+      ? completed
+      : mine.filter((s) => Number(s.energy_kwh) >= 0.5 && Number(s.duration_min) >= 10);
+    if (!valid.length) {
+      return { efficiency: 100, count: 0, avgPowerKw: 0 };
+    }
+    let totalEnergy = 0;
+    let totalHours = 0;
+    for (const s of valid) {
+      const e = Number(s.energy_kwh) || 0;
+      const h = (Number(s.duration_min) || 0) / 60;
+      if (e > 0 && h > 0) {
+        totalEnergy += e;
+        totalHours += h;
+      }
+    }
+    if (totalHours <= 0 || totalEnergy <= 0) {
+      return { efficiency: 100, count: 0, avgPowerKw: 0 };
+    }
+    const avgPowerKw = totalEnergy / totalHours;
+    // AC onboard charger empirical model: ~4% conversion loss + ~0.25 kW fixed auxiliary load
+    const rawEff = ((avgPowerKw * 0.96 - 0.25) / avgPowerKw) * 100;
+    const efficiency = Math.max(75, Math.min(100, Math.round(rawEff)));
+    return { efficiency, count: valid.length, avgPowerKw };
+  }
+
   _simActivePrices() {
     const t = this._simTariff;
     if (t.mode === "fixed") return { hc: t.fixedPrice, hp: t.fixedPrice };
@@ -1925,22 +1982,22 @@ class DazeHomePanel extends HTMLElement {
     return `${h} h ${String(m).padStart(2, "0")}`;
   }
 
-  _simulateCharger(cfg) {
+  _simulateCharger(cfg, chargerId) {
     const t = this._simTariff;
     const prices = this._simActivePrices();
     const redHpBlocked = t.mode === "tempo" && t.tempoColor === "red" && !t.tempoAllowRedHp;
+    const effInfo = this._estimateEfficiency(chargerId);
+    const eff = Math.max(0.5, Math.min(1, effInfo.efficiency / 100));
     const socDelta = Math.max(0, cfg.targetSoc - cfg.currentSoc);
     const batteryKwh = (cfg.batteryKwh * socDelta) / 100;
-    const eff = Math.max(0.5, Math.min(1, cfg.efficiency / 100));
     const gridKwh = batteryKwh / eff;
     const mult = cfg.phases === "tri" ? 3 : 1;
-    const hcKw = (cfg.hcAmps * cfg.voltage * mult) / 1000;
-    const hpKw = (cfg.hpAmps * cfg.voltage * mult) / 1000;
+    const nominalKw = (cfg.hcAmps * cfg.voltage * mult) / 1000;
     const plugInSlot = this._timeToSlot(cfg.plugIn);
     const depSlot = this._timeToSlot(cfg.departure);
 
     const windowSlots = [];
-    if (plugInSlot === depSlot) {
+    if (cfg.mode === "immediate" || plugInSlot === depSlot) {
       for (let i = 0; i < 48; i++) windowSlots.push((plugInSlot + i) % 48);
     } else {
       let cur = plugInSlot;
@@ -1953,7 +2010,7 @@ class DazeHomePanel extends HTMLElement {
     const allocs = Array.from({ length: 48 }, (_, i) => ({
       idx: i,
       isHc: Boolean(t.hcSlots[i]),
-      inWindow: inWindow.has(i),
+      inWindow: cfg.mode !== "paused" && inWindow.has(i),
       charging: false,
       usedHp: false,
       kwh: 0,
@@ -1970,12 +2027,11 @@ class DazeHomePanel extends HTMLElement {
           if (rem <= 0.001) break;
           const a = allocs[s];
           if (redHpBlocked && !a.isHc) continue;
-          const maxSlot = (a.isHc ? hcKw : hpKw) * 0.5;
-          const used = Math.min(rem, maxSlot);
+          const used = Math.min(rem, nominalKw * 0.5);
           a.charging = true;
           a.usedHp = !a.isHc;
           a.kwh = used;
-          a.amps = a.isHc ? cfg.hcAmps : cfg.hpAmps;
+          a.amps = cfg.hcAmps;
           rem -= used;
           if (a.isHc) hcKwh += used;
           else hpKwh += used;
@@ -1985,7 +2041,7 @@ class DazeHomePanel extends HTMLElement {
           if (rem <= 0.001) break;
           const a = allocs[s];
           if (!a.isHc) continue;
-          const used = Math.min(rem, hcKw * 0.5);
+          const used = Math.min(rem, nominalKw * 0.5);
           a.charging = true;
           a.kwh = used;
           a.amps = cfg.hcAmps;
@@ -1997,32 +2053,16 @@ class DazeHomePanel extends HTMLElement {
             if (rem <= 0.001) break;
             const a = allocs[s];
             if (a.isHc) continue;
-            const used = Math.min(rem, hpKw * 0.5);
+            const used = Math.min(rem, nominalKw * 0.5);
             a.charging = true;
             a.usedHp = true;
             a.kwh = used;
-            a.amps = cfg.hpAmps;
+            a.amps = cfg.hcAmps;
             rem -= used;
             hpKwh += used;
           }
         }
       }
-    }
-
-    let metricHc = hcKwh;
-    let metricHp = hpKwh;
-    if (cfg.mode === "paused" && gridKwh > 0.001) {
-      let sr = gridKwh;
-      let sh = 0;
-      for (const s of windowSlots) {
-        if (sr <= 0.001) break;
-        if (!allocs[s].isHc) continue;
-        const used = Math.min(sr, hcKw * 0.5);
-        sr -= used;
-        sh += used;
-      }
-      metricHc = sh;
-      metricHp = 0;
     }
 
     const delivered = cfg.mode === "paused" ? 0 : hcKwh + hpKwh;
@@ -2035,19 +2075,28 @@ class DazeHomePanel extends HTMLElement {
         lastSlot = this._slotToTime((s + 1) % 48);
       }
     }
-    const durationMin =
-      (hcKw > 0 ? (metricHc / hcKw) * 60 : 0) + (hpKw > 0 ? (metricHp / hpKw) * 60 : 0);
-    const metricTotal = metricHc + metricHp;
-    const costPlanned = metricHc * prices.hc + metricHp * prices.hp;
-    const costImmediateHp = metricTotal * prices.hp;
-    const savings = metricTotal > 0 ? Math.max(0, costImmediateHp - costPlanned) : 0;
+    const effectiveKw = cfg.mode === "paused" ? 0 : nominalKw;
+    const effectiveAmps = cfg.mode === "paused" ? 0 : cfg.hcAmps;
+    const durationMin = effectiveKw > 0 ? (delivered / effectiveKw) * 60 : 0;
+    const costPlanned = hcKwh * prices.hc + hpKwh * prices.hp;
+    const costImmediateHp = delivered * prices.hp;
+    const savings = delivered > 0 ? Math.max(0, costImmediateHp - costPlanned) : 0;
     const savingsPct = costImmediateHp > 0 ? (savings / costImmediateHp) * 100 : 0;
+    const addedSoc = cfg.batteryKwh > 0 ? (delivered * eff / cfg.batteryKwh) * 100 : 0;
+    const achievedSoc =
+      cfg.mode === "paused"
+        ? cfg.currentSoc
+        : Math.min(cfg.targetSoc, Math.round(cfg.currentSoc + addedSoc));
 
     return {
       batteryKwh,
-      gridKwh,
-      hcKw,
-      hpKw,
+      gridKwh: cfg.mode === "paused" ? 0 : gridKwh,
+      plannedGridKwh: gridKwh,
+      deliveredKwh: delivered,
+      hcKw: effectiveKw,
+      hpKw: effectiveKw,
+      nominalKw,
+      effectiveAmps,
       hcKwh,
       hpKwh,
       shortfallKwh,
@@ -2060,6 +2109,8 @@ class DazeHomePanel extends HTMLElement {
       allocs,
       firstSlot,
       lastSlot,
+      achievedSoc,
+      effInfo,
     };
   }
 
@@ -2100,7 +2151,7 @@ class DazeHomePanel extends HTMLElement {
     this._ensureSimState();
     const t = this._simTariff;
     const cfg = this._simByCharger.get(activeCharger.id);
-    const sim = this._simulateCharger(cfg);
+    const sim = this._simulateCharger(cfg, activeCharger.id);
     const prices = this._simActivePrices();
     const hcCount = t.hcSlots.filter(Boolean).length * 0.5;
     const windows = this._deriveHcWindows(t.hcSlots);
@@ -2111,7 +2162,7 @@ class DazeHomePanel extends HTMLElement {
     }
     const multiSim = includedChargers.map((c) => {
       const cCfg = this._simByCharger.get(c.id);
-      return { charger: c, cfg: cCfg, sim: this._simulateCharger(cCfg) };
+      return { charger: c, cfg: cCfg, sim: this._simulateCharger(cCfg, c.id) };
     });
     const fleetGridKwh = multiSim.reduce((s, r) => s + r.sim.gridKwh, 0);
     const fleetCost = multiSim.reduce((s, r) => s + r.sim.costPlanned, 0);
@@ -2130,6 +2181,27 @@ class DazeHomePanel extends HTMLElement {
             : this._tr("sim_no_charge");
     const statusTone =
       cfg.mode === "paused" ? "muted" : sim.shortfallKwh >= 0.05 ? (sim.redHpBlocked ? "danger" : "warn") : "accent";
+    const isPaused = cfg.mode === "paused";
+    const isImmediate = cfg.mode === "immediate";
+    const isDeadline = cfg.mode === "hc_deadline";
+    const modeHint =
+      cfg.mode === "paused"
+        ? this._tr("sim_hint_paused")
+        : cfg.mode === "immediate"
+          ? `${this._tr("sim_hint_immediate")}${sim.lastSlot ? ` · ${this._tr("sim_end_est")} ${sim.lastSlot}` : ""}`
+          : cfg.mode === "hc_only"
+            ? this._tr("sim_hint_hc_only")
+            : this._tr("sim_hint_hc_deadline");
+    const effInfo = sim.effInfo;
+    const effNote =
+      effInfo.count === 0
+        ? this._tr("sim_efficiency_none")
+        : `${this._tr("sim_efficiency_based")} ${effInfo.count} ${
+            effInfo.count > 1 ? this._tr("sim_session_pl") : this._tr("sim_session_sg")
+          } (${this._tr("sim_efficiency_avg")} ${this._fmt(effInfo.avgPowerKw, 1)} kW)`;
+    const socNowPct = Math.max(0, Math.min(100, cfg.currentSoc));
+    const socAddPct = Math.max(0, Math.min(100 - socNowPct, sim.achievedSoc - socNowPct));
+    const socMissPct = Math.max(0, Math.min(100 - socNowPct - socAddPct, cfg.targetSoc - sim.achievedSoc));
 
     const modes = [
       ["hc_only", this._tr("sim_mode_hc_only"), this._tr("sim_mode_hc_only_desc")],
@@ -2219,12 +2291,12 @@ class DazeHomePanel extends HTMLElement {
           <div class="stat-card">
             <span class="lbl">${this._esc(this._tr("sim_energy_grid"))}${isFleetView ? ` (${multiSim.length})` : ""}</span>
             <span class="stat-val">${this._fmt(isFleetView ? fleetGridKwh : sim.gridKwh, 1)} <small>kWh</small></span>
-            <span class="muted-sm">${isFleetView ? this._esc(this._tr("sim_fleet_total")) : `+${this._fmt(sim.batteryKwh, 1)} kWh ${this._esc(this._tr("sim_battery_delta"))} (${cfg.currentSoc}% → ${cfg.targetSoc}%)`}</span>
+            <span class="muted-sm">${isFleetView ? this._esc(this._tr("sim_fleet_total")) : isPaused ? "0 A · —" : `+${this._fmt(sim.batteryKwh, 1)} kWh ${this._esc(this._tr("sim_battery_delta"))} (${cfg.currentSoc}% → ${sim.achievedSoc}%)`}</span>
           </div>
           <div class="stat-card">
             <span class="lbl">${this._esc(this._tr("sim_duration"))}</span>
             <span class="stat-val">${this._esc(this._simFormatDuration(isFleetView ? fleetDurationMin : sim.durationMin))}</span>
-            <span class="muted-sm">${this._fmt(sim.hcKw, 1)} kW (${cfg.hcAmps} A · ${cfg.phases === "tri" ? this._esc(this._tr("sim_tri")) : this._esc(this._tr("sim_mono"))})</span>
+            <span class="muted-sm">${this._fmt(sim.hcKw, 1)} kW (${sim.effectiveAmps} A · ${cfg.phases === "tri" ? this._esc(this._tr("sim_tri")) : this._esc(this._tr("sim_mono"))})</span>
           </div>
           <div class="stat-card">
             <span class="lbl">${this._esc(this._tr("sim_planned_cost"))}</span>
@@ -2358,7 +2430,7 @@ class DazeHomePanel extends HTMLElement {
                       const ok = cCfg.mode === "paused" ? true : cSim.shortfallKwh < 0.05;
                       return `<tr class="${charger.id === activeCharger.id ? "sim-row-active" : ""}">
                         <td><strong>${this._esc(charger.name)}</strong></td>
-                        <td class="mono">${this._fmt(cSim.hcKw, 1)} kW (${cCfg.hcAmps} A)</td>
+                        <td class="mono">${this._fmt(cSim.hcKw, 1)} kW (${cSim.effectiveAmps} A)</td>
                         <td class="mono">${cCfg.currentSoc}% → ${cCfg.targetSoc}%</td>
                         <td class="mono">${this._esc(cCfg.plugIn)} → ${this._esc(cCfg.departure)}</td>
                         <td class="right mono">${this._esc(this._simFormatDuration(cSim.durationMin))}</td>
@@ -2382,57 +2454,65 @@ class DazeHomePanel extends HTMLElement {
               <h3>${this._esc(this._tr("sim_vehicle_title"))}</h3>
               <span class="muted-sm">${this._esc(activeCharger.name)}</span>
             </div>
+            <div class="sim-mode-hint ${isPaused ? "tone-warn" : "tone-accent"}">${this._esc(modeHint)}</div>
             <div class="sim-form">
-              <div class="sim-field">
+              <div class="sim-soc-summary">
+                <div class="sim-field-head">
+                  <span>${this._esc(this._tr("sim_achieved"))}</span>
+                  <span class="mono" data-sim-achieved="1">${cfg.currentSoc} % → ${sim.achievedSoc} %${sim.achievedSoc < cfg.targetSoc ? ` (${this._tr("sim_soc_target")} ${cfg.targetSoc} %)` : ""}</span>
+                </div>
+                <div class="sim-soc-track" aria-hidden="true">
+                  <div class="sim-soc-now" style="width:${socNowPct}%"></div>
+                  <div class="sim-soc-add" style="width:${socAddPct}%"></div>
+                  <div class="sim-soc-miss" style="width:${socMissPct}%"></div>
+                </div>
+              </div>
+              <div class="sim-field ${isPaused ? "is-disabled" : ""}">
                 <div class="sim-field-head"><span>${this._esc(this._tr("sim_battery_cap"))}</span><span class="mono" data-sim-val="batteryKwh">${cfg.batteryKwh} kWh</span></div>
-                <input type="range" min="20" max="120" step="2" value="${cfg.batteryKwh}" data-sim-range="batteryKwh" />
+                <input type="range" min="20" max="120" step="2" value="${cfg.batteryKwh}" data-sim-range="batteryKwh" ${isPaused ? "disabled" : ""} />
               </div>
               <div class="sim-two">
-                <div class="sim-field">
+                <div class="sim-field ${isPaused ? "is-disabled" : ""}">
                   <div class="sim-field-head"><span>${this._esc(this._tr("sim_soc_now"))}</span><span class="mono" data-sim-val="currentSoc">${cfg.currentSoc} %</span></div>
-                  <input type="range" min="0" max="99" step="1" value="${cfg.currentSoc}" data-sim-range="currentSoc" />
+                  <input type="range" min="0" max="99" step="1" value="${cfg.currentSoc}" data-sim-range="currentSoc" ${isPaused ? "disabled" : ""} />
                 </div>
-                <div class="sim-field">
+                <div class="sim-field ${isPaused ? "is-disabled" : ""}">
                   <div class="sim-field-head"><span>${this._esc(this._tr("sim_soc_target"))}</span><span class="mono" data-sim-val="targetSoc">${cfg.targetSoc} %</span></div>
-                  <input type="range" min="1" max="100" step="1" value="${cfg.targetSoc}" data-sim-range="targetSoc" />
+                  <input type="range" min="1" max="100" step="1" value="${cfg.targetSoc}" data-sim-range="targetSoc" ${isPaused ? "disabled" : ""} />
                 </div>
               </div>
               <div class="sim-two">
-                <label class="sim-field">
+                <label class="sim-field ${isPaused ? "is-disabled" : ""}">
                   <span class="lbl">${this._esc(this._tr("sim_plugin"))}</span>
-                  <input type="time" class="select" value="${this._esc(cfg.plugIn)}" data-sim-input="plugIn" />
+                  <input type="time" class="select" value="${this._esc(cfg.plugIn)}" data-sim-input="plugIn" ${isPaused ? "disabled" : ""} />
                 </label>
-                <label class="sim-field">
-                  <span class="lbl">${this._esc(this._tr("sim_departure"))}</span>
-                  <input type="time" class="select" value="${this._esc(cfg.departure)}" data-sim-input="departure" />
+                <label class="sim-field ${isPaused || isImmediate ? "is-disabled" : isDeadline ? "is-highlight" : ""}">
+                  <span class="lbl">${this._esc(this._tr("sim_departure"))}${isImmediate ? ` (${this._esc(this._tr("sim_dep_optional"))})` : isDeadline ? ` (${this._esc(this._tr("sim_dep_required"))})` : ""}</span>
+                  <input type="time" class="select" value="${this._esc(cfg.departure)}" data-sim-input="departure" ${isPaused || isImmediate ? "disabled" : ""} />
                 </label>
               </div>
               <div class="sim-two">
-                <label class="sim-field">
+                <label class="sim-field ${isPaused ? "is-disabled" : ""}">
                   <span class="lbl">${this._esc(this._tr("sim_phases"))}</span>
-                  <select class="select" data-sim-input="phases">
+                  <select class="select" data-sim-input="phases" ${isPaused ? "disabled" : ""}>
                     <option value="mono" ${cfg.phases === "mono" ? "selected" : ""}>${this._esc(this._tr("sim_mono"))}</option>
                     <option value="tri" ${cfg.phases === "tri" ? "selected" : ""}>${this._esc(this._tr("sim_tri"))}</option>
                   </select>
                 </label>
-                <label class="sim-field">
+                <label class="sim-field ${isPaused ? "is-disabled" : ""}">
                   <span class="lbl">${this._esc(this._tr("sim_voltage"))} (V)</span>
-                  <input type="number" class="select mono" min="110" max="260" step="1" value="${cfg.voltage}" data-sim-num="voltage" />
+                  <input type="number" class="select mono" min="110" max="260" step="1" value="${cfg.voltage}" data-sim-num="voltage" ${isPaused ? "disabled" : ""} />
                 </label>
               </div>
-              <div class="sim-two">
-                <div class="sim-field">
-                  <div class="sim-field-head"><span>${this._esc(this._tr("sim_hc_amps"))}</span><span class="mono" data-sim-val="hcAmps">${cfg.hcAmps} A</span></div>
-                  <input type="range" min="6" max="32" step="1" value="${cfg.hcAmps}" data-sim-range="hcAmps" />
+              <div class="sim-field sim-eff-readonly">
+                <div class="sim-field-head">
+                  <span>${this._esc(this._tr("sim_efficiency"))}</span>
+                  <span class="mono" data-sim-val="efficiency">${effInfo.efficiency} %</span>
                 </div>
-                <div class="sim-field">
-                  <div class="sim-field-head"><span>${this._esc(this._tr("sim_hp_amps"))}</span><span class="mono" data-sim-val="hpAmps">${cfg.hpAmps} A</span></div>
-                  <input type="range" min="6" max="32" step="1" value="${cfg.hpAmps}" data-sim-range="hpAmps" />
+                <div class="sim-eff-bar" role="progressbar" aria-valuenow="${effInfo.efficiency}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="sim-eff-fill" style="width:${effInfo.efficiency}%"></div>
                 </div>
-              </div>
-              <div class="sim-field">
-                <div class="sim-field-head"><span>${this._esc(this._tr("sim_efficiency"))}</span><span class="mono" data-sim-val="efficiency">${cfg.efficiency} %</span></div>
-                <input type="range" min="75" max="100" step="1" value="${cfg.efficiency}" data-sim-range="efficiency" />
+                <span class="muted-sm">${this._esc(effNote)}</span>
               </div>
             </div>
           </section>
@@ -2682,6 +2762,18 @@ class DazeHomePanel extends HTMLElement {
       .sim-field { display: flex; flex-direction: column; gap: 5px; }
       .sim-field-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
       .sim-field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+      .sim-field.is-disabled { opacity: .48; }
+      .sim-field.is-disabled input, .sim-field.is-disabled select { cursor: not-allowed; }
+      .sim-field.is-highlight .select { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+      .sim-mode-hint { font-size: 12px; font-weight: 600; margin: 2px 0 8px; }
+      .sim-soc-summary { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+      .sim-soc-track { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--track); }
+      .sim-soc-now { background: var(--muted); opacity: .55; height: 100%; transition: width .2s ease; }
+      .sim-soc-add { background: var(--accent); height: 100%; transition: width .2s ease; }
+      .sim-soc-miss { background: var(--warn); opacity: .65; height: 100%; transition: width .2s ease; }
+      .sim-eff-readonly { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+      .sim-eff-bar { height: 7px; border-radius: 999px; overflow: hidden; background: var(--track); }
+      .sim-eff-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .25s ease; }
       @media (max-width: 870px) {
         .menu-btn { display: inline-flex; }
       }
@@ -2717,7 +2809,7 @@ class DazeHomePanel extends HTMLElement {
       btn.addEventListener("click", () => {
         const next = btn.getAttribute("data-tab");
         this._tab = next;
-        if (next === "history" && !this._historyLoadedOnce) {
+        if ((next === "history" || next === "simulator") && !this._historyLoadedOnce) {
           this._loadHistory();
         } else {
           this._render();
@@ -2855,10 +2947,18 @@ class DazeHomePanel extends HTMLElement {
 
     this.shadowRoot.querySelectorAll("[data-sim-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const active = this._activeCharger(this._chargers());
-        const cfg = active ? this._simByCharger.get(active.id) : null;
-        if (!cfg) return;
-        cfg.mode = btn.getAttribute("data-sim-mode");
+        const nextMode = btn.getAttribute("data-sim-mode");
+        const chargers = this._chargers();
+        const active = this._activeCharger(chargers);
+        const targets = this._simSelectedIds.size
+          ? chargers.filter((c) => this._simSelectedIds.has(c.id))
+          : active
+            ? [active]
+            : [];
+        for (const c of targets) {
+          const cfg = this._simByCharger.get(c.id);
+          if (cfg) cfg.mode = nextMode;
+        }
         this._render();
       });
     });
@@ -2903,13 +3003,21 @@ class DazeHomePanel extends HTMLElement {
         simCfg[key] = val;
         if (key === "currentSoc" && simCfg.targetSoc < val) {
           simCfg.targetSoc = val;
+          const targetInp = this.shadowRoot.querySelector('[data-sim-range="targetSoc"]');
+          const targetLbl = this.shadowRoot.querySelector('[data-sim-val="targetSoc"]');
+          if (targetInp) targetInp.value = String(val);
+          if (targetLbl) targetLbl.textContent = `${val} %`;
         }
         if (key === "targetSoc" && simCfg.currentSoc > val) {
           simCfg.currentSoc = val;
+          const curInp = this.shadowRoot.querySelector('[data-sim-range="currentSoc"]');
+          const curLbl = this.shadowRoot.querySelector('[data-sim-val="currentSoc"]');
+          if (curInp) curInp.value = String(val);
+          if (curLbl) curLbl.textContent = `${val} %`;
         }
         const lbl = this.shadowRoot.querySelector(`[data-sim-val="${key}"]`);
         if (lbl) {
-          const unit = key === "batteryKwh" ? " kWh" : key === "hcAmps" || key === "hpAmps" ? " A" : " %";
+          const unit = key === "batteryKwh" ? " kWh" : " %";
           lbl.textContent = `${val}${unit}`;
         }
       });

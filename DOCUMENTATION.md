@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.14)
+# Documentation complète — Daze Home (v1.3.15)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.14` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.15` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -420,6 +420,11 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.15 — Simulateur affiné, rendement auto depuis l’historique et conformité ruff
+- **Simulateur (`daze-home-panel.js`)** : suppression des curseurs **Courant HC** et **Courant secours HP** ; passage de **Rendement charge** en lecture seule, démarrant à **100 %** sans session enregistrée puis estimé dynamiquement à partir de l’historique Recorder de chaque borne (chargé automatiquement à l’ouverture de l’onglet).
+- **Modes de charge réactifs (`daze-home-panel.js`)** : les modes **HC uniquement**, **HC + départ assuré**, **Immédiat** et **En pause (0 A)** mettent désormais à jour l’ensemble des bornes sélectionnées, l’état des réglages (figés et à `0 A / 0 kWh` en pause, départ optionnel avec fin estimée en immédiat, échéance mise en avant en HC + départ assuré) et la barre de **niveau atteint**.
+- **Qualité code (`panel.py`)** : reformatage de 4 lignes Tempo pour respecter la limite `E501` (100 caractères) de `ruff`.
 
 ### v1.3.14 — Onglet Simulateur multi-bornes, courant réseau dans Aperçu et courbes 30 min réelles
 - **Nouvel onglet `Simulateur` (`daze-home-panel.js`, `panel.py`)** : ajout juste après **Historique** d’un simulateur inspiré du planificateur `Daze-OCPP-Studio` — frise interactive 24 h (cliquer-glisser pour les HC), 4 modes de charge (`HC uniquement`, `HC + départ assuré`, `Immédiat`, `En pause`), modes **HP/HC**, **Fixe** et **EDF Tempo** (Bleu/Blanc/Rouge + autorisation HP Rouge), gestion **multi-bornes** avec profils individuels et vue globale **Tout le parc**, libellés **Batterie** (curseurs **Batterie actuelle** / **Batterie cible** au pas de **1 %**), et tarifs simulés pré-remplis depuis `tariff_config` dans `panel.py` (tout en restant modifiables).

@@ -25,12 +25,55 @@ interface ChargerSimProfile {
 type TariffMode = 'tou' | 'tempo' | 'fixed';
 type TempoColor = 'blue' | 'white' | 'red';
 
+export interface SimulatorSessionInfo {
+  chargerId: string;
+  energyKwh: number;
+  durationMin: number;
+  status: 'active' | 'completed';
+}
+
 interface DashboardSimulatorTabProps {
   chargers: SimulatorChargerInfo[];
+  sessions: SimulatorSessionInfo[];
   activeChargerId: string;
   darkTheme: boolean;
   lang: DashboardLang;
   locale: string;
+}
+
+function estimateEfficiency(
+  sessions: SimulatorSessionInfo[],
+  chargerId: string
+): { efficiency: number; count: number; avgPowerKw: number } {
+  const mine = sessions.filter((s) => s.chargerId === chargerId);
+  const completed = mine.filter(
+    (s) => s.status !== 'active' && s.energyKwh > 0.2 && s.durationMin >= 5
+  );
+  const valid = completed.length
+    ? completed
+    : mine.filter((s) => s.energyKwh >= 0.5 && s.durationMin >= 10);
+  if (!valid.length) {
+    return { efficiency: 100, count: 0, avgPowerKw: 0 };
+  }
+  let totalEnergy = 0;
+  let totalHours = 0;
+  for (const s of valid) {
+    const h = s.durationMin / 60;
+    if (s.energyKwh > 0 && h > 0) {
+      totalEnergy += s.energyKwh;
+      totalHours += h;
+    }
+  }
+  if (totalEnergy <= 0 || totalHours <= 0) {
+    return { efficiency: 100, count: 0, avgPowerKw: 0 };
+  }
+  const avgPowerKw = totalEnergy / totalHours;
+  const rawEff = ((avgPowerKw * 0.96 - 0.25) / avgPowerKw) * 100;
+  return {
+    efficiency: Math.max(75, Math.min(100, Math.round(rawEff))),
+    count: valid.length,
+    avgPowerKw,
+  };
 }
 
 function timeToSlot(hhmm: string): number {
@@ -107,6 +150,7 @@ function defaultProfileFor(charger: SimulatorChargerInfo): ChargerSimProfile {
 
 export function DashboardSimulatorTab({
   chargers,
+  sessions,
   activeChargerId,
   darkTheme,
   lang,
@@ -160,17 +204,18 @@ export function DashboardSimulatorTab({
 
   const redHpBlocked = tariffMode === 'tempo' && tempoColor === 'red' && !tempoAllowRedHp;
 
-  const simulateOne = (cfg: ChargerSimProfile) => {
+  const simulateOne = (cfg: ChargerSimProfile, chargerId: string) => {
+    const effInfo = estimateEfficiency(sessions, chargerId);
+    const eff = Math.max(0.5, Math.min(1, effInfo.efficiency / 100));
     const socDelta = Math.max(0, cfg.targetSoc - cfg.currentSoc);
     const batteryKwh = (cfg.batteryKwh * socDelta) / 100;
-    const gridKwh = batteryKwh / Math.max(0.5, Math.min(1, cfg.efficiency / 100));
+    const gridKwh = batteryKwh / eff;
     const mult = cfg.phases === 'tri' ? 3 : 1;
-    const hcKw = (cfg.hcAmps * cfg.voltage * mult) / 1000;
-    const hpKw = (cfg.hpAmps * cfg.voltage * mult) / 1000;
+    const nominalKw = (cfg.hcAmps * cfg.voltage * mult) / 1000;
     const start = timeToSlot(cfg.plugIn);
     const end = timeToSlot(cfg.departure);
     const windowSlots: number[] = [];
-    if (start === end) {
+    if (cfg.mode === 'immediate' || start === end) {
       for (let i = 0; i < 48; i++) windowSlots.push((start + i) % 48);
     } else {
       let cur = start;
@@ -183,7 +228,7 @@ export function DashboardSimulatorTab({
     const allocs = Array.from({ length: 48 }, (_, idx) => ({
       idx,
       isHc: Boolean(hcSlots[idx]),
-      inWindow: inWin.has(idx),
+      inWindow: cfg.mode !== 'paused' && inWin.has(idx),
       charging: false,
       usedHp: false,
       kwh: 0,
@@ -199,11 +244,11 @@ export function DashboardSimulatorTab({
           if (rem <= 0.001) break;
           const a = allocs[s];
           if (redHpBlocked && !a.isHc) continue;
-          const used = Math.min(rem, (a.isHc ? hcKw : hpKw) * 0.5);
+          const used = Math.min(rem, nominalKw * 0.5);
           a.charging = true;
           a.usedHp = !a.isHc;
           a.kwh = used;
-          a.amps = a.isHc ? cfg.hcAmps : cfg.hpAmps;
+          a.amps = cfg.hcAmps;
           rem -= used;
           if (a.isHc) hcKwh += used;
           else hpKwh += used;
@@ -213,7 +258,7 @@ export function DashboardSimulatorTab({
           if (rem <= 0.001) break;
           const a = allocs[s];
           if (!a.isHc) continue;
-          const used = Math.min(rem, hcKw * 0.5);
+          const used = Math.min(rem, nominalKw * 0.5);
           a.charging = true;
           a.kwh = used;
           a.amps = cfg.hcAmps;
@@ -225,32 +270,16 @@ export function DashboardSimulatorTab({
             if (rem <= 0.001) break;
             const a = allocs[s];
             if (a.isHc) continue;
-            const used = Math.min(rem, hpKw * 0.5);
+            const used = Math.min(rem, nominalKw * 0.5);
             a.charging = true;
             a.usedHp = true;
             a.kwh = used;
-            a.amps = cfg.hpAmps;
+            a.amps = cfg.hcAmps;
             rem -= used;
             hpKwh += used;
           }
         }
       }
-    }
-
-    let metricHc = hcKwh;
-    let metricHp = hpKwh;
-    if (cfg.mode === 'paused' && gridKwh > 0.001) {
-      let sr = gridKwh;
-      let sh = 0;
-      for (const s of windowSlots) {
-        if (sr <= 0.001) break;
-        if (!allocs[s].isHc) continue;
-        const used = Math.min(sr, hcKw * 0.5);
-        sr -= used;
-        sh += used;
-      }
-      metricHc = sh;
-      metricHp = 0;
     }
 
     const delivered = cfg.mode === 'paused' ? 0 : hcKwh + hpKwh;
@@ -263,18 +292,23 @@ export function DashboardSimulatorTab({
         lastSlot = slotToTime((s + 1) % 48);
       }
     }
-    const durationMin = Math.round(
-      (hcKw > 0 ? (metricHc / hcKw) * 60 : 0) + (hpKw > 0 ? (metricHp / hpKw) * 60 : 0)
-    );
-    const metricTotal = metricHc + metricHp;
-    const costPlanned = metricHc * activePrices.hc + metricHp * activePrices.hp;
-    const costImmediateHp = metricTotal * activePrices.hp;
-    const savings = metricTotal > 0 ? Math.max(0, costImmediateHp - costPlanned) : 0;
+    const effectiveKw = cfg.mode === 'paused' ? 0 : nominalKw;
+    const effectiveAmps = cfg.mode === 'paused' ? 0 : cfg.hcAmps;
+    const durationMin = Math.round(effectiveKw > 0 ? (delivered / effectiveKw) * 60 : 0);
+    const costPlanned = hcKwh * activePrices.hc + hpKwh * activePrices.hp;
+    const costImmediateHp = delivered * activePrices.hp;
+    const savings = delivered > 0 ? Math.max(0, costImmediateHp - costPlanned) : 0;
     const savingsPct = costImmediateHp > 0 ? (savings / costImmediateHp) * 100 : 0;
+    const addedSoc = cfg.batteryKwh > 0 ? ((delivered * eff) / cfg.batteryKwh) * 100 : 0;
+    const achievedSoc =
+      cfg.mode === 'paused'
+        ? cfg.currentSoc
+        : Math.min(cfg.targetSoc, Math.round(cfg.currentSoc + addedSoc));
     return {
       batteryKwh,
-      gridKwh,
-      hcKw,
+      gridKwh: cfg.mode === 'paused' ? 0 : gridKwh,
+      hcKw: effectiveKw,
+      effectiveAmps,
       hcKwh,
       hpKwh,
       shortfallKwh,
@@ -286,17 +320,19 @@ export function DashboardSimulatorTab({
       allocs,
       firstSlot,
       lastSlot,
+      achievedSoc,
+      effInfo,
     };
   };
 
   const activeCharger = chargers.find((c) => c.id === activeChargerId) ?? chargers[0];
   const activeCfg = getProfile(activeCharger);
-  const activeSim = simulateOne(activeCfg);
+  const activeSim = simulateOne(activeCfg, activeCharger.id);
 
   const includedChargers = chargers.filter((c) => selectedIds.includes(c.id));
   const simRows = (includedChargers.length ? includedChargers : [activeCharger]).map((c) => {
     const cfg = getProfile(c);
-    return { charger: c, cfg, sim: simulateOne(cfg) };
+    return { charger: c, cfg, sim: simulateOne(cfg, c.id) };
   });
 
   const isFleet = simRows.length > 1;
@@ -347,11 +383,45 @@ export function DashboardSimulatorTab({
     setHcSlots((prev) => prev.map((v, i) => (i === idx ? val : v)));
   };
 
+  const isPaused = activeCfg.mode === 'paused';
+  const isImmediate = activeCfg.mode === 'immediate';
+  const isDeadline = activeCfg.mode === 'hc_deadline';
+  const modeHint = isPaused
+    ? isEn
+      ? 'Paused (0 A) — charging controls suspended'
+      : 'En pause (0 A) — réglages de charge figés'
+    : isImmediate
+      ? `${isEn ? 'Immediate charge upon plug-in' : 'Charge immédiate dès le branchement'}${
+          activeSim.lastSlot ? ` · ${isEn ? 'Est. end' : 'Fin estimée'} ${activeSim.lastSlot}` : ''
+        }`
+      : activeCfg.mode === 'hc_only'
+        ? isEn
+          ? 'Off-peak only — peak fallback disabled'
+          : 'HC uniquement — secours HP désactivé'
+        : isEn
+          ? 'Off-peak first — peak fallback ready before departure'
+          : 'HC prioritaires — secours HP prêt avant le départ';
+  const effInfo = activeSim.effInfo;
+  const effNote =
+    effInfo.count === 0
+      ? isEn
+        ? 'No recorded sessions — initial value'
+        : 'Aucune session enregistrée — valeur initiale'
+      : isEn
+        ? `Estimated from ${effInfo.count} session${effInfo.count > 1 ? 's' : ''} (avg. ${fmt(effInfo.avgPowerKw, 1)} kW)`
+        : `Estimé sur ${effInfo.count} session${effInfo.count > 1 ? 's' : ''} (moy. ${fmt(effInfo.avgPowerKw, 1)} kW)`;
+  const socNowPct = Math.max(0, Math.min(100, activeCfg.currentSoc));
+  const socAddPct = Math.max(0, Math.min(100 - socNowPct, activeSim.achievedSoc - socNowPct));
+  const socMissPct = Math.max(
+    0,
+    Math.min(100 - socNowPct - socAddPct, activeCfg.targetSoc - activeSim.achievedSoc)
+  );
+
   const statusText =
     activeCfg.mode === 'paused'
       ? isEn
-        ? 'Paused (0 A) · KPI estimate uses off-peak slots'
-        : 'Mode Arrêt (0 A) · Estimation sur vos plages HC'
+        ? 'Charging paused (0 A) · No energy delivered'
+        : 'Charge en pause (0 A) · Aucune énergie délivrée'
       : activeSim.shortfallKwh >= 0.05
         ? isEn
           ? `Shortfall ${fmt(activeSim.shortfallKwh, 1)} kWh before ${activeCfg.departure}`
@@ -464,7 +534,9 @@ export function DashboardSimulatorTab({
               ? isEn
                 ? 'Fleet total'
                 : 'Total du parc simulé'
-              : `+${fmt(activeSim.batteryKwh, 1)} kWh (${activeCfg.currentSoc}% → ${activeCfg.targetSoc}%)`}
+              : isPaused
+                ? '0 A · —'
+                : `+${fmt(activeSim.batteryKwh, 1)} kWh (${activeCfg.currentSoc}% → ${activeSim.achievedSoc}%)`}
           </div>
         </div>
         <div className={`border rounded-xl p-4 ${cardCls}`}>
@@ -473,7 +545,7 @@ export function DashboardSimulatorTab({
             {formatDuration(isFleet ? fleetDurationMin : activeSim.durationMin)}
           </div>
           <div className={`text-xs mt-0.5 ${mutedCls}`}>
-            {fmt(activeSim.hcKw, 1)} kW ({activeCfg.hcAmps} A · {activeCfg.phases === 'tri' ? 'Tri' : 'Mono'})
+            {fmt(activeSim.hcKw, 1)} kW ({activeSim.effectiveAmps} A · {activeCfg.phases === 'tri' ? 'Tri' : 'Mono'})
           </div>
         </div>
         <div className={`border rounded-xl p-4 ${cardCls}`}>
@@ -580,13 +652,24 @@ export function DashboardSimulatorTab({
               ['hc_only', isEn ? 'Off-peak only' : 'HC uniquement', isEn ? 'Off-peak slots only' : 'Charge en HC uniquement'],
               ['hc_deadline', isEn ? 'Off-peak + deadline' : 'HC + départ assuré', isEn ? 'Peak fallback if needed' : 'Secours HP si besoin'],
               ['immediate', isEn ? 'Immediate' : 'Immédiat', isEn ? 'Charge right away' : 'Dès le branchement'],
-              ['paused', isEn ? 'Paused (0 A)' : 'En pause (0 A)', isEn ? 'Estimate on off-peak' : 'Estimation sur HC'],
+              ['paused', isEn ? 'Paused (0 A)' : 'En pause (0 A)', isEn ? 'Charging suspended (0 A)' : 'Charge suspendue (0 A)'],
             ] as const
           ).map(([id, label, desc]) => (
             <button
               key={id}
               type="button"
-              onClick={() => updateActiveProfile(activeCharger, { mode: id })}
+              onClick={() => {
+                const targetIds = selectedIds.length ? selectedIds : [activeCharger.id];
+                setProfiles((prev) => {
+                  const next = { ...prev };
+                  for (const c of chargers) {
+                    if (targetIds.includes(c.id)) {
+                      next[c.id] = { ...(next[c.id] ?? defaultProfileFor(c)), mode: id };
+                    }
+                  }
+                  return next;
+                });
+              }}
               className={`border rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${
                 activeCfg.mode === id
                   ? darkTheme
@@ -708,7 +791,7 @@ export function DashboardSimulatorTab({
                   return (
                     <tr key={charger.id}>
                       <td className="px-4 py-2.5 font-semibold whitespace-nowrap">{charger.name}</td>
-                      <td className="px-4 py-2.5 font-mono whitespace-nowrap">{fmt(sim.hcKw, 1)} kW ({cfg.hcAmps} A)</td>
+                      <td className="px-4 py-2.5 font-mono whitespace-nowrap">{fmt(sim.hcKw, 1)} kW ({sim.effectiveAmps} A)</td>
                       <td className="px-4 py-2.5 font-mono whitespace-nowrap">{cfg.currentSoc}% → {cfg.targetSoc}%</td>
                       <td className="px-4 py-2.5 font-mono text-right whitespace-nowrap">{formatDuration(sim.durationMin)}</td>
                       <td className="px-4 py-2.5 font-mono text-right whitespace-nowrap">{fmt(sim.hcKwh, 1)} / {fmt(sim.hpKwh, 1)} kWh</td>
@@ -731,8 +814,27 @@ export function DashboardSimulatorTab({
             <h3 className="text-sm font-semibold">{isEn ? 'Vehicle & charger' : 'Véhicule & borne'}</h3>
             <span className={`text-xs ${mutedCls}`}>{activeCharger.name}</span>
           </div>
+          <div className={`text-xs font-semibold ${isPaused ? 'text-amber-600' : darkTheme ? 'text-teal-400' : 'text-teal-700'}`}>
+            {modeHint}
+          </div>
           <div className="space-y-3 text-xs">
-            <label className="block space-y-1">
+            <div className={`rounded-xl border p-3 space-y-1.5 ${darkTheme ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex justify-between">
+                <span className={mutedCls}>{isEn ? 'Achieved level' : 'Niveau atteint'}</span>
+                <span className="font-mono tabular-nums">
+                  {activeCfg.currentSoc} % → {activeSim.achievedSoc} %
+                  {activeSim.achievedSoc < activeCfg.targetSoc
+                    ? ` (${isEn ? 'target' : 'cible'} ${activeCfg.targetSoc} %)`
+                    : ''}
+                </span>
+              </div>
+              <div className={`h-2 rounded-full overflow-hidden flex ${darkTheme ? 'bg-slate-800' : 'bg-slate-200'}`}>
+                <div className="bg-slate-400/70 h-full transition-all" style={{ width: `${socNowPct}%` }} />
+                <div className="bg-teal-600 h-full transition-all" style={{ width: `${socAddPct}%` }} />
+                <div className="bg-amber-500/70 h-full transition-all" style={{ width: `${socMissPct}%` }} />
+              </div>
+            </div>
+            <label className={`block space-y-1 ${isPaused ? 'opacity-50' : ''}`}>
               <div className="flex justify-between">
                 <span className={mutedCls}>{isEn ? 'Battery capacity' : 'Capacité batterie'}</span>
                 <span className="font-mono tabular-nums">{activeCfg.batteryKwh} kWh</span>
@@ -742,13 +844,14 @@ export function DashboardSimulatorTab({
                 min={20}
                 max={120}
                 step={2}
+                disabled={isPaused}
                 value={activeCfg.batteryKwh}
                 onChange={(e) => updateActiveProfile(activeCharger, { batteryKwh: Number(e.target.value) })}
-                className="w-full accent-teal-600 cursor-pointer"
+                className="w-full accent-teal-600 cursor-pointer disabled:cursor-not-allowed"
               />
             </label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block space-y-1">
+              <label className={`block space-y-1 ${isPaused ? 'opacity-50' : ''}`}>
                 <div className="flex justify-between">
                   <span className={mutedCls}>{isEn ? 'Current battery' : 'Batterie actuelle'}</span>
                   <span className="font-mono tabular-nums">{activeCfg.currentSoc} %</span>
@@ -758,6 +861,7 @@ export function DashboardSimulatorTab({
                   min={0}
                   max={99}
                   step={1}
+                  disabled={isPaused}
                   value={activeCfg.currentSoc}
                   onChange={(e) => {
                     const next = Number(e.target.value);
@@ -766,10 +870,10 @@ export function DashboardSimulatorTab({
                       targetSoc: Math.max(next, activeCfg.targetSoc),
                     });
                   }}
-                  className="w-full accent-teal-600 cursor-pointer"
+                  className="w-full accent-teal-600 cursor-pointer disabled:cursor-not-allowed"
                 />
               </label>
-              <label className="block space-y-1">
+              <label className={`block space-y-1 ${isPaused ? 'opacity-50' : ''}`}>
                 <div className="flex justify-between">
                   <span className={mutedCls}>{isEn ? 'Target battery' : 'Batterie cible'}</span>
                   <span className="font-mono tabular-nums">{activeCfg.targetSoc} %</span>
@@ -779,6 +883,7 @@ export function DashboardSimulatorTab({
                   min={1}
                   max={100}
                   step={1}
+                  disabled={isPaused}
                   value={activeCfg.targetSoc}
                   onChange={(e) => {
                     const next = Number(e.target.value);
@@ -787,85 +892,78 @@ export function DashboardSimulatorTab({
                       currentSoc: Math.min(next, activeCfg.currentSoc),
                     });
                   }}
-                  className="w-full accent-teal-600 cursor-pointer"
+                  className="w-full accent-teal-600 cursor-pointer disabled:cursor-not-allowed"
                 />
               </label>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <label className="block space-y-1">
+              <label className={`block space-y-1 ${isPaused ? 'opacity-50' : ''}`}>
                 <span className={mutedCls}>{isEn ? 'Plug-in' : 'Branchement'}</span>
                 <input
                   type="time"
+                  disabled={isPaused}
                   value={activeCfg.plugIn}
                   onChange={(e) => updateActiveProfile(activeCharger, { plugIn: e.target.value })}
-                  className={`w-full border rounded-lg px-2 py-1.5 font-mono ${inputCls}`}
+                  className={`w-full border rounded-lg px-2 py-1.5 font-mono disabled:cursor-not-allowed ${inputCls}`}
                 />
               </label>
-              <label className="block space-y-1">
-                <span className={mutedCls}>{isEn ? 'Departure' : 'Départ'}</span>
+              <label className={`block space-y-1 ${isPaused || isImmediate ? 'opacity-50' : ''}`}>
+                <span className={mutedCls}>
+                  {isEn ? 'Departure' : 'Départ'}
+                  {isImmediate
+                    ? ` (${isEn ? 'optional' : 'optionnel'})`
+                    : isDeadline
+                      ? ` (${isEn ? 'required' : 'assuré'})`
+                      : ''}
+                </span>
                 <input
                   type="time"
+                  disabled={isPaused || isImmediate}
                   value={activeCfg.departure}
                   onChange={(e) => updateActiveProfile(activeCharger, { departure: e.target.value })}
-                  className={`w-full border rounded-lg px-2 py-1.5 font-mono ${inputCls}`}
+                  className={`w-full border rounded-lg px-2 py-1.5 font-mono disabled:cursor-not-allowed ${inputCls} ${
+                    isDeadline ? 'border-teal-600 ring-1 ring-teal-600/25' : ''
+                  }`}
                 />
               </label>
-              <label className="block space-y-1">
+              <label className={`block space-y-1 ${isPaused ? 'opacity-50' : ''}`}>
                 <span className={mutedCls}>{isEn ? 'Supply' : 'Installation'}</span>
                 <select
+                  disabled={isPaused}
                   value={activeCfg.phases}
                   onChange={(e) => updateActiveProfile(activeCharger, { phases: e.target.value as 'mono' | 'tri' })}
-                  className={`w-full border rounded-lg px-2 py-1.5 ${inputCls}`}
+                  className={`w-full border rounded-lg px-2 py-1.5 disabled:cursor-not-allowed ${inputCls}`}
                 >
                   <option value="mono">{isEn ? 'Single-phase' : 'Mono'}</option>
                   <option value="tri">{isEn ? 'Three-phase' : 'Tri'}</option>
                 </select>
               </label>
-              <label className="block space-y-1">
+              <label className={`block space-y-1 ${isPaused ? 'opacity-50' : ''}`}>
                 <span className={mutedCls}>{isEn ? 'Voltage' : 'Tension'} (V)</span>
                 <input
                   type="number"
                   min={110}
                   max={260}
+                  disabled={isPaused}
                   value={activeCfg.voltage}
                   onChange={(e) =>
                     updateActiveProfile(activeCharger, {
                       voltage: Math.max(110, Math.min(260, Number(e.target.value) || 230)),
                     })
                   }
-                  className={`w-full border rounded-lg px-2 py-1.5 font-mono ${inputCls}`}
+                  className={`w-full border rounded-lg px-2 py-1.5 font-mono disabled:cursor-not-allowed ${inputCls}`}
                 />
               </label>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="block space-y-1">
-                <div className="flex justify-between">
-                  <span className={mutedCls}>{isEn ? 'Off-peak current' : 'Courant HC'}</span>
-                  <span className="font-mono tabular-nums">{activeCfg.hcAmps} A</span>
-                </div>
-                <input
-                  type="range"
-                  min={6}
-                  max={32}
-                  value={activeCfg.hcAmps}
-                  onChange={(e) => updateActiveProfile(activeCharger, { hcAmps: Number(e.target.value) })}
-                  className="w-full accent-teal-600 cursor-pointer"
-                />
-              </label>
-              <label className="block space-y-1">
-                <div className="flex justify-between">
-                  <span className={mutedCls}>{isEn ? 'Efficiency' : 'Rendement'}</span>
-                  <span className="font-mono tabular-nums">{activeCfg.efficiency} %</span>
-                </div>
-                <input
-                  type="range"
-                  min={75}
-                  max={100}
-                  value={activeCfg.efficiency}
-                  onChange={(e) => updateActiveProfile(activeCharger, { efficiency: Number(e.target.value) })}
-                  className="w-full accent-teal-600 cursor-pointer"
-                />
-              </label>
+            <div className={`rounded-xl border p-3 space-y-1.5 ${darkTheme ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <div className="flex justify-between">
+                <span className={mutedCls}>{isEn ? 'Charging efficiency' : 'Rendement charge'}</span>
+                <span className="font-mono tabular-nums">{effInfo.efficiency} %</span>
+              </div>
+              <div className={`h-2 rounded-full overflow-hidden ${darkTheme ? 'bg-slate-800' : 'bg-slate-200'}`}>
+                <div className="bg-teal-600 h-full rounded-full transition-all" style={{ width: `${effInfo.efficiency}%` }} />
+              </div>
+              <div className={`text-[11px] ${mutedCls}`}>{effNote}</div>
             </div>
           </div>
         </div>
