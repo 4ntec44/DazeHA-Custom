@@ -220,7 +220,7 @@
         "name": "充電再開"
       },
       "stop_charge": {
-        "name": "充電停止"
+        "name": "充電を一時停止"
       }
     },
     "sensor": {
@@ -315,7 +315,7 @@
       "available_charge_command": {
         "name": "利用可能なコマンド",
         "state": {
-          "stop": "停止",
+          "stop": "一時停止",
           "play": "再開"
         }
       },
@@ -355,7 +355,7 @@
     },
     "switch": {
       "charging": {
-        "name": "充電"
+        "name": "充電（一時停止 / 再開）"
       }
     }
   }

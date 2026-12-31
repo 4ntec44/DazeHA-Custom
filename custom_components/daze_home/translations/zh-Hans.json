@@ -220,7 +220,7 @@
         "name": "恢复充电"
       },
       "stop_charge": {
-        "name": "停止充电"
+        "name": "暂停充电"
       }
     },
     "sensor": {
@@ -315,7 +315,7 @@
       "available_charge_command": {
         "name": "可用充电指令",
         "state": {
-          "stop": "停止",
+          "stop": "暂停",
           "play": "继续"
         }
       },
@@ -355,7 +355,7 @@
     },
     "switch": {
       "charging": {
-        "name": "充电"
+        "name": "充电（暂停 / 恢复）"
       }
     }
   }

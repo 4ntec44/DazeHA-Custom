@@ -1,7 +1,7 @@
-# Documentation complète — Daze Home (v1.3.16)
+# Documentation complète — Daze Home (v1.3.17)
 
 > Intégration personnalisée Home Assistant pour les bornes de recharge **DAZE Dazebox Home**.
-> Domaine : `daze_home` · Version : `1.3.16` · Classe IoT : `cloud_polling` · Licence : MIT
+> Domaine : `daze_home` · Version : `1.3.17` · Classe IoT : `cloud_polling` · Licence : MIT
 
 ---
 
@@ -31,7 +31,7 @@ Principes d’architecture :
 - **Un coordinateur par compte Daze** (`DazeCoordinator`), typé via `entry.runtime_data` (`DazeConfigEntry = ConfigEntry[DazeCoordinator]`).
 - **Concurrency maîtrisée** : un sémaphore unique (`MAX_CONCURRENT_SOCKET_REQUESTS = 5`) borne les appels parallèles vers `/remoteInfo` et `/commandAuthorizations`.
 - **Tolérance aux pannes partielles** : si un endpoint secondaire (`remoteInfo` ou `commandAuthorizations`) échoue sur une prise ou une borne, les dernières valeurs valides sont conservées et l’erreur est journalisée en avertissement. Seules les erreurs d’authentification (`ConfigEntryAuthFailed`) déclenchent le flux de ré-authentification.
-- **Panneau latéral et carte Lovelace intégrés** : `panel.py` enregistre les ressources statiques (`/daze_home_static` et `/daze_home_static/brand`), le panneau latéral (`daze-home-panel`), la carte Lovelace auto-chargée (`/daze_home_static/daze-home-card.js` via `add_extra_js_url`) et les commandes WebSocket (`daze_home/dashboard_subscribe`, `daze_home/dashboard_action`, `daze_home/dashboard_history`).
+- **Panneau latéral et carte Lovelace intégrés** : `panel.py` enregistre les ressources statiques (`/daze_home_static` et `/daze_home_static/brand`), le panneau latéral (`daze-home-panel`), la carte Lovelace auto-chargée (`/daze_home_static/daze-home-card.js` via `add_extra_js_url`) et les commandes WebSocket (`daze_home/dashboard_subscribe`, `daze_home/dashboard_action`, `daze_home/dashboard_history`, `daze_home/dashboard_save_simulator`).
 - **Domaine dédié `daze_home`** : évite toute collision de dossier ou de cache avec d’autres intégrations nommées `daze`.
 
 ---
@@ -93,6 +93,8 @@ Depuis **Paramètres → Appareils et services → Daze Home → Configurer** :
 | `dashboard_theme` | choix | `auto` | `auto`, `dark`, `light` | Thème du panneau latéral. |
 | `dashboard_language` | choix | `auto` | `auto`, `fr`, `en`, `it`, `es`, `zh`, `ja` | Langue par défaut du panneau latéral. |
 
+![Options générales de l’intégration Daze Home](docs/screenshots/settings-general.jpg)
+
 ### 4.4 Tarification personnalisée (`Fixed`, `HP/HC`, `EDF Tempo`)
 Lorsque `tariff_mode` n’est pas `api`, l’assistant de configuration passe automatiquement à l’étape correspondant au mode choisi :
 
@@ -102,11 +104,16 @@ Lorsque `tariff_mode` n’est pas `api`, l’assistant de configuration passe au
   - `tariff_currency`, `tariff_hp_price`, `tariff_hc_price`.
   - Plage HC principale : `tariff_hc_start` → `tariff_hc_end` (défaut `22:00:00` → `06:00:00`, gestion native du passage à minuit) et entités horaires optionnelles `tariff_hc_start_entity` / `tariff_hc_end_entity` (`input_datetime`, `time` ou `sensor`).
   - Seconde plage HC optionnelle : `tariff_hc2_enabled`, `tariff_hc2_start` → `tariff_hc2_end` (défaut `12:30:00` → `14:30:00`) et entités optionnelles `tariff_hc2_start_entity` / `tariff_hc2_end_entity`.
+
+![Paramétrage tarifaire Heures Pleines / Heures Creuses](docs/screenshots/settings-tariff-tou.jpg)
+
 - **Mode `tempo` (Tarif EDF Tempo)** :
   - `tariff_tempo_color_entity` *(optionnel)* : sélecteur d’entité (`sensor` ou `input_select`, ex. `sensor.rte_tempo_couleur_actuelle`) reconnaissant automatiquement `bleu`/`blue`, `blanc`/`white` et `rouge`/`red`.
   - `tariff_tempo_default_color` : couleur de repli si l’entité est absente ou indisponible (`blue`, `white`, `red`).
   - Plage HC 1 et plage HC 2 optionnelle identiques au mode `tou` : `tariff_hc_start` / `tariff_hc_end`, `tariff_hc_start_entity` / `tariff_hc_end_entity`, `tariff_hc2_enabled`, `tariff_hc2_start` / `tariff_hc2_end`, `tariff_hc2_start_entity` / `tariff_hc2_end_entity`.
   - 6 tarifs configurables : `tariff_tempo_blue_hc`, `tariff_tempo_blue_hp`, `tariff_tempo_white_hc`, `tariff_tempo_white_hp`, `tariff_tempo_red_hc`, `tariff_tempo_red_hp`.
+
+![Paramétrage tarifaire EDF Tempo et plages Heures Creuses](docs/screenshots/settings-tariff-tempo.jpg)
 
 Lorsqu’une entité horaire (`input_datetime`, `time`, `sensor`) est renseignée et disponible, son état remplace automatiquement l’horaire manuel correspondant tout en conservant ce dernier comme valeur de repli si l’entité devient `unknown` ou `unavailable`. L’entité `sensor.*_tariff` (`reseau_tarif_energie`) programme dynamiquement des rappels à chaque minute de bascule HP/HC (`async_track_time_change`) et s’abonne aux changements des entités horaires et Tempo (`async_track_state_change_event`) afin de refléter le bon prix dès la modification d’un helper. Elle expose en attributs : `tariff_mode`, `tariff_period` (`hp` / `hc`), `tempo_color`, `tariff_source` (`api` / `custom`) et `api_price_energy` (valeur brute API conservée à titre informatif).
 
@@ -123,10 +130,10 @@ Home Assistant crée d’abord les appareils parents dans `device_registry` puis
 
 | Plateforme | Clé | Rôle | Comportement |
 | --- | --- | --- | --- |
-| `switch` | `charging` | Charge On/Off | Affiche `off` (`False`) lorsque la borne est en veille sans session active ni puissance mesurée, et renvoie `None` (`unknown`) uniquement en cas de doute réel. Envoie `playcharge` si la session est en pause (`is_paused` ou `available_charge_command == 3`), sinon `startcharge`. `turn_off` envoie `stopcharge`. État optimiste 45 s avec timer `async_call_later`. |
+| `switch` | `charging` | Charge (pause / reprise) | Affiche `off` (`False`) lorsque la borne est en veille sans session active ni puissance mesurée, et renvoie `None` (`unknown`) uniquement en cas de doute réel. Envoie `playcharge` si la session est en pause (`is_paused` ou `available_charge_command == 3`), sinon `startcharge`. `turn_off` envoie `stopcharge` (met en pause sans fermer la session). État optimiste 45 s avec timer `async_call_later`. |
 | `button` | `start_charge` | Démarrer la charge | Envoie `POST /commands/startcharge` (ouvre une session et arme la fenêtre d’autorisation ~60 s). |
 | `button` | `resume_charge` | Reprendre la charge | Envoie `POST /commands/playcharge` (reprend une session en pause). |
-| `button` | `stop_charge` | Arrêter la charge | Envoie `POST /commands/stopcharge` (met la session en pause sans la fermer). |
+| `button` | `stop_charge` | Mettre la charge en pause | Envoie `POST /commands/stopcharge` (met la session en pause sans la fermer). |
 
 ### 5.2 Capteurs (`sensor`)
 
@@ -200,13 +207,18 @@ Le panneau **Daze Home** (`/daze-home`) est servi directement depuis `/daze_home
 La carte `custom:daze-home-card` (`/daze_home_static/daze-home-card.js`) est enregistrée automatiquement via `frontend.add_extra_js_url` (même si le panneau latéral `show_dashboard` est désactivé).
 - **Ajout graphique** : dans n’importe quelle vue Lovelace → *Modifier le tableau de bord* → *Ajouter une carte* → rechercher **Daze Home — Borne de recharge**. L’éditeur visuel (`<daze-home-card-editor>`) permet de tout régler sans écrire de YAML.
 - **Double face Recto / Verso** :
-  - **Recto** : puissance instantanée et barre de limite, énergie, durée, coût estimé, charge réseau, phases L1/L2/L3, températures, code erreur et boutons **Démarrer / Reprendre / Arrêter**, avec un lien **Historique** pour retourner la carte.
+  - **Recto** : puissance instantanée et barre de limite, énergie, durée, coût estimé, charge réseau, phases L1/L2/L3, températures, code erreur et boutons **Démarrer / Reprendre / Mettre en pause**, avec un lien **Historique** pour retourner la carte.
   - **Verso** : sélecteur de période (`7 j` / `30 j` / `90 j`), synthèse KPI (**Sessions**, **Énergie totale**, **Coût total**) et liste détaillée des sessions (date, statut, durée, utilisateur, coût estimé et kWh) chargées depuis `daze_home/dashboard_history`, avec lien **Retour** vers le recto.
+
+![Carte Lovelace Daze Home — Recto et Verso](docs/screenshots/lovelace-card.jpg)
+
+![Éditeur visuel de la carte Lovelace Daze Home](docs/screenshots/lovelace-card-editor.jpg)
+
 - **Options YAML disponibles** :
   - `type: custom:daze-home-card` *(obligatoire)*
   - `title` : titre personnalisé *(optionnel, par défaut nom de la borne)*
   - `charger_id` : `auto` (affiche un sélecteur si plusieurs bornes existent) ou l’identifiant précis d’une borne
-  - `show_controls` : `true` / `false` (boutons **Démarrer / Reprendre / Arrêter**)
+  - `show_controls` : `true` / `false` (boutons **Démarrer / Reprendre / Mettre en pause**)
   - `show_phases` : `true` / `false` (détail L1/L2/L3, températures carte/boîtier et code erreur)
   - `show_history` : `true` / `false` (lien **Historique** et face verso historique/coûts)
   - `compact` : `true` / `false` (mode dense pour les vues chargées)
@@ -223,17 +235,27 @@ language: auto
 ```
 
 ### Commandes WebSocket exposées
-- **`daze_home/dashboard_subscribe`** : abonne l’interface aux changements d’état temps réel de **toutes** les bornes découvertes (`chargers: [...]`, incluant l’`entity_id` de puissance pour précharger les 30 dernières minutes depuis le Recorder) et transmet les options d’affichage (`show_chart`, `show_diagnostics`, `show_session_stats`, `theme`, `language`) ainsi que la configuration tarifaire active (`tariff_config`) pour pré-remplir le simulateur.
+- **`daze_home/dashboard_subscribe`** : abonne l’interface aux changements d’état temps réel de **toutes** les bornes découvertes (`chargers: [...]`, incluant l’`entity_id` de puissance pour précharger les 30 dernières minutes depuis le Recorder) et transmet les options d’affichage (`show_chart`, `show_diagnostics`, `show_session_stats`, `theme`, `language`), la configuration tarifaire active (`tariff_config`) ainsi que la dernière configuration sauvegardée du simulateur (`simulator_config`).
 - **`daze_home/dashboard_action`** (`action`: `"start" | "resume" | "stop"`, `charger_id?`: identifiant borne) : vérifie les droits `POLICY_CONTROL` de l’utilisateur sur l’entité cible, exécute `button.press` avec `context=connection.context(msg)` et retourne `{"success": true, "charger_id": "..."}`.
 - **`daze_home/dashboard_history`** (`charger_id?`, `days`: 1–90) : reconstruit l’historique des sessions de charge à partir du Recorder Home Assistant avec calcul du coût **par tranche horaire** (transitions HP/HC, journée Tempo 06:00 → 06:00 et variations API).
+- **`daze_home/dashboard_save_simulator`** (`config`: dict) : exige un utilisateur authentifié, filtre et valide les paramètres du simulateur (`tariff`, `by_charger`, `selected_ids`) puis les persiste sur disque dans `.storage/daze_home.simulator_config` afin qu’ils soient restaurés après chaque redémarrage de Home Assistant.
 
 ### Vues du panneau
-- **Parc de bornes (multi-bornes)** : synthèse agrégée (puissance totale, bornes actives, énergie en cours, tarif) et carte individuelle par borne avec pilotage direct.
-- **Aperçu** : jauge SVG temps réel, énergie/durée/coût estimé, courbe live sur **30 min réelles** (axe temporel et préchargement Recorder), phases L1/L2/L3, ligne **Courant réseau** (`L1 / L2 / L3 A`) et commandes.
+- **Parc de bornes (multi-bornes) & Aperçu** : synthèse agrégée (puissance totale, bornes actives, énergie en cours, tarif), jauge SVG temps réel, énergie/durée/coût estimé, courbe live sur **30 min réelles** (axe temporel et préchargement Recorder), phases L1/L2/L3, ligne **Courant réseau** (`L1 / L2 / L3 A`) et commandes **Démarrer / Reprendre / Mettre en pause**.
+
+![Panneau latéral Daze Home — Vue d’ensemble multi-bornes](docs/screenshots/dashboard-overview.jpg)
+
 - **Historique** : périodes 7 / 30 / 90 jours, filtre par borne, recherche, totaux KPI et tableau détaillé des sessions.
-- **Simulateur** : estimation interactive de la durée et du coût de recharge (inspirée du planificateur `Daze-OCPP-Studio`), compatible **multi-bornes** (profil indépendant par borne + synthèse **Tout le parc**). Inclut une frise 24 h par tranches de 30 min (cliquer-glisser pour les HC), 4 modes (`HC uniquement`, `HC + départ assuré`, `Immédiat`, `En pause`), modes tarifaires **HP/HC**, **Fixe** et **EDF Tempo** (Bleu/Blanc/Rouge + autorisation HP Rouge), curseurs **Batterie actuelle** / **Batterie cible** au pas de **1 %**, et tarifs simulés pré-remplis depuis la configuration Home Assistant (tout en restant modifiables).
-- **Diagnostics** : températures boîtier et carte, ventilateur, Wi-Fi, erreur système, courant réseau L1/L2/L3, ID et utilisateur de session.
-- **Informations** : tarif énergétique, versions firmware/logiciel, modes éco / DLM / photovoltaïque, identifiant `daze_home` et préférences actives.
+
+![Panneau latéral Daze Home — Historique des sessions](docs/screenshots/dashboard-history.jpg)
+
+- **Simulateur** : estimation interactive de la durée et du coût de recharge (inspirée du planificateur `Daze-OCPP-Studio`), compatible **multi-bornes** (profil indépendant par borne + synthèse **Tout le parc**). Inclut une frise 24 h par tranches de 30 min (cliquer-glisser pour les HC), 4 modes (`HC uniquement`, `HC + départ assuré`, `Immédiat`, `En pause`), modes tarifaires **HP/HC**, **Fixe** et **EDF Tempo** (Bleu/Blanc/Rouge + autorisation HP Rouge), curseurs **Batterie actuelle** / **Batterie cible** au pas de **1 %**, rendement estimé en lecture seule depuis l’historique, tarifs simulés pré-remplis depuis la configuration Home Assistant et **persistance automatique après redémarrage** dans `.storage/daze_home.simulator_config`.
+
+![Panneau latéral Daze Home — Simulateur multi-bornes](docs/screenshots/dashboard-simulator.jpg)
+
+- **Diagnostics & Informations** : températures boîtier et carte, ventilateur, Wi-Fi, erreur système, courant réseau L1/L2/L3, ID/utilisateur de session, versions firmware/logiciel, modes éco / DLM / photovoltaïque, identifiant `daze_home` et préférences actives.
+
+![Panneau latéral Daze Home — Diagnostics et informations](docs/screenshots/dashboard-diagnostics-info.jpg)
 
 ### Icônes de marque (`brand/`)
 Le dossier `custom_components/daze_home/brand/` contient les 8 variantes PNG RGBA (`icon.png`, `icon@2x.png`, `dark_icon.png`, `dark_icon@2x.png`, `logo.png`, `logo@2x.png`, `dark_logo.png`, `dark_logo@2x.png`), également servies dans le panneau et la carte via `/daze_home_static/brand/`.
@@ -312,7 +334,7 @@ actions:
               entity_id: switch.dazebox_test0000001_charging
 ```
 
-### Arrêt automatique à 06h30 (fin des Heures Creuses)
+### Mise en pause automatique à 06h30 (fin des Heures Creuses)
 ```yaml
 alias: "Dazebox — Arrêt 06h30 fin Heures Creuses"
 mode: single
@@ -420,6 +442,12 @@ Home Assistant met en cache les fichiers `translations/*.json` côté serveur et
 ---
 
 ## 13. Journal des modifications
+
+### v1.3.17 — Persistance du Simulateur, libellés Pause/Reprise et illustrations complètes
+- **Persistance du Simulateur (`panel.py`, `daze-home-panel.js`)** : ajout de la commande WebSocket `daze_home/dashboard_save_simulator` et sauvegarde des réglages du simulateur (`tariff`, `by_charger`, `selected_ids`) sur disque dans `.storage/daze_home.simulator_config` (via `Store`), avec restauration automatique après redémarrage de Home Assistant.
+- **Libellés Pause / Reprise fidèles à l’API (`strings.json`, 6 traductions, `switch.py`, `daze-home-panel.js`, `daze-home-card.js`)** : la commande `stopcharge` mettant la session en pause sans la fermer, le bouton `stop_charge` est renommé **« Mettre la charge en pause »** (FR et équivalents dans les 6 langues) et l’interrupteur `charging` devient **« Charge (pause / reprise) »**, y compris dans les messages d’erreur (`switch.py`), sans modifier aucune clé interne (`stop_charge`, `charging`), `unique_id`, `entity_id` ni appel API.
+- **Illustrations (`README.md`, `DOCUMENTATION.md`, `docs/screenshots/`)** : ajout de la capture du **Simulateur** dans le README et enrichissement de la documentation avec une illustration pour chaque paramétrage et vue (Aperçu, Historique, Simulateur, Diagnostics/Informations, Carte Lovelace recto/verso, Éditeur visuel, Options générales, Tarification HP/HC et EDF Tempo).
+- **Tests (`tests/test_tariff_and_panel.py`)** : ajout de tests couvrant la persistance du simulateur au redémarrage, la validation/sécurité de `daze_home/dashboard_save_simulator` et la cohérence des libellés Pause/Reprise dans tous les fichiers de traduction.
 
 ### v1.3.16 — Correction de la continuité du secours HP dans le Simulateur
 - **Simulateur (`daze-home-panel.js`)** : en mode **HC + départ assuré**, les créneaux de **secours HP** sont désormais alloués dans la continuité directe de la fin des heures creuses (puis juste avant les HC si nécessaire), supprimant les trous à `0 A` entre la fin des HC et le secours HP (ex. `06h30–07h00`).

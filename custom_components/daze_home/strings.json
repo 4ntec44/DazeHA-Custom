@@ -220,7 +220,7 @@
         "name": "Resume charging"
       },
       "stop_charge": {
-        "name": "Stop charging"
+        "name": "Pause charging"
       }
     },
     "sensor": {
@@ -315,7 +315,7 @@
       "available_charge_command": {
         "name": "Available charge command",
         "state": {
-          "stop": "Stop",
+          "stop": "Pause",
           "play": "Resume"
         }
       },
@@ -355,7 +355,7 @@
     },
     "switch": {
       "charging": {
-        "name": "Charging"
+        "name": "Charging (pause / resume)"
       }
     }
   }

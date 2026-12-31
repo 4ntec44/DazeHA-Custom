@@ -201,7 +201,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
     "button": {
       "start_charge": { "name": "Start charging" },
       "resume_charge": { "name": "Resume charging" },
-      "stop_charge": { "name": "Stop charging" }
+      "stop_charge": { "name": "Pause charging" }
     },
     "sensor": {
       "power": { "name": "Power" },
@@ -269,7 +269,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "available_charge_command": {
         "name": "Available charge command",
         "state": {
-          "stop": "Stop",
+          "stop": "Pause",
           "play": "Resume"
         }
       },
@@ -286,7 +286,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "tariff": { "name": "Energy tariff" }
     },
     "switch": {
-      "charging": { "name": "Charging" }
+      "charging": { "name": "Charging (pause / resume)" }
     }
   }
 }
@@ -492,7 +492,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
     "button": {
       "start_charge": { "name": "Avvia ricarica" },
       "resume_charge": { "name": "Riprendi ricarica" },
-      "stop_charge": { "name": "Ferma ricarica" }
+      "stop_charge": { "name": "Metti in pausa la ricarica" }
     },
     "sensor": {
       "power": { "name": "Potenza" },
@@ -560,7 +560,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "available_charge_command": {
         "name": "Comando disponibile",
         "state": {
-          "stop": "Ferma",
+          "stop": "Pausa",
           "play": "Riprendi"
         }
       },
@@ -577,7 +577,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "tariff": { "name": "Tariffa energetica" }
     },
     "switch": {
-      "charging": { "name": "Ricarica" }
+      "charging": { "name": "Ricarica (pausa / ripresa)" }
     }
   }
 }
@@ -783,7 +783,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
     "button": {
       "start_charge": { "name": "Iniciar carga" },
       "resume_charge": { "name": "Reanudar carga" },
-      "stop_charge": { "name": "Detener carga" }
+      "stop_charge": { "name": "Pausar carga" }
     },
     "sensor": {
       "power": { "name": "Potencia" },
@@ -851,7 +851,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "available_charge_command": {
         "name": "Comando disponible",
         "state": {
-          "stop": "Detener",
+          "stop": "Pausar",
           "play": "Reanudar"
         }
       },
@@ -868,7 +868,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "tariff": { "name": "Tarifa energética" }
     },
     "switch": {
-      "charging": { "name": "Carga" }
+      "charging": { "name": "Carga (pausa / reanudación)" }
     }
   }
 }
@@ -1074,7 +1074,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
     "button": {
       "start_charge": { "name": "开始充电" },
       "resume_charge": { "name": "恢复充电" },
-      "stop_charge": { "name": "停止充电" }
+      "stop_charge": { "name": "暂停充电" }
     },
     "sensor": {
       "power": { "name": "功率" },
@@ -1142,7 +1142,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "available_charge_command": {
         "name": "可用充电指令",
         "state": {
-          "stop": "停止",
+          "stop": "暂停",
           "play": "继续"
         }
       },
@@ -1159,7 +1159,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "tariff": { "name": "电价" }
     },
     "switch": {
-      "charging": { "name": "充电" }
+      "charging": { "name": "充电（暂停 / 恢复）" }
     }
   }
 }
@@ -1365,7 +1365,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
     "button": {
       "start_charge": { "name": "充電開始" },
       "resume_charge": { "name": "充電再開" },
-      "stop_charge": { "name": "充電停止" }
+      "stop_charge": { "name": "充電を一時停止" }
     },
     "sensor": {
       "power": { "name": "電力" },
@@ -1433,7 +1433,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "available_charge_command": {
         "name": "利用可能なコマンド",
         "state": {
-          "stop": "停止",
+          "stop": "一時停止",
           "play": "再開"
         }
       },
@@ -1450,7 +1450,7 @@ export const HA_MULTILANG_TRANSLATIONS: FixedFile[] = [
       "tariff": { "name": "電気料金単価" }
     },
     "switch": {
-      "charging": { "name": "充電" }
+      "charging": { "name": "充電（一時停止 / 再開）" }
     }
   }
 }

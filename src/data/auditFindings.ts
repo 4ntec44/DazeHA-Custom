@@ -19,7 +19,7 @@ export const REPO_META = {
   url: 'https://github.com/4ntec44/DazeHA-Custom',
   domain: 'daze_home',
   versionOriginal: '0.3.1',
-  versionProposed: '1.3.16',
+  versionProposed: '1.3.17',
   commit: '0a0b179',
   haMinOriginal: '2024.1.0',
   haMinProposed: '2026.8.0',
@@ -365,7 +365,7 @@ return True`,
 
 "codeowners": ["@4ntec44"],
 "documentation": "https://github.com/4ntec44/DazeHA-Custom",
-"version": "1.3.16"`,
+"version": "1.3.17"`,
     targetFileId: 'translations/fr.json',
   },
 ];

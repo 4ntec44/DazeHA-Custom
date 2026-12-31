@@ -54,8 +54,11 @@ from custom_components.daze_home.const import (  # noqa: E402
 )
 from custom_components.daze_home.models import DazeNetwork  # noqa: E402
 from custom_components.daze_home.panel import (  # noqa: E402
+    _state_payload,
+    async_load_simulator_config,
     calculate_session_cost,
     websocket_action,
+    websocket_save_simulator,
 )
 from custom_components.daze_home.sensor import DazeNetworkTariffSensor  # noqa: E402
 from custom_components.daze_home.tariff import (  # noqa: E402
@@ -646,6 +649,98 @@ class TestTariffAndPanel(unittest.IsolatedAsyncioTestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("this._esc(c.name)", card_src)
         self.assertIn("_esc(val)", card_src)
+
+    async def test_simulator_config_persisted_across_restart(self) -> None:
+        storage_backing: dict[str, object] = {}
+        save_fn = getattr(websocket_save_simulator, "__wrapped__", websocket_save_simulator)
+
+        # Utilisateur non authentifié -> refusé
+        hass1 = FakeHass(storage_backing=storage_backing)
+        unauth_conn = FakeConnection(user=None)  # type: ignore[arg-type]
+        await save_fn(
+            hass1,
+            unauth_conn,
+            {"id": 1, "config": {"selected_ids": ["dev-1"]}},  # type: ignore[arg-type]
+        )
+        self.assertEqual(len(unauth_conn.errors), 1)
+        self.assertEqual(unauth_conn.errors[0][1], websocket_api.ERR_UNAUTHORIZED)
+
+        # Sauvegarde avec filtrage des clés invalides et des listes surdimensionnées
+        hc_slots = [i >= 44 or i < 12 for i in range(48)]
+        auth_conn = FakeConnection(FakeUser(user_id="owner", is_admin=True))
+        raw_cfg = {
+            "tariff": {
+                "preset": "custom",
+                "mode": "tou",
+                "hcPrice": 0.1449,
+                "hpPrice": 0.2237,
+                "hcSlots": hc_slots,
+                "injected_key": "ignored",
+            },
+            "by_charger": {
+                f"dev-{idx}": {
+                    "batteryKwh": 70,
+                    "currentSoc": 10,
+                    "targetSoc": 100,
+                    "plugIn": "22:30",
+                    "departure": "07:30",
+                    "phases": "mono",
+                    "voltage": 232,
+                    "mode": "hc_deadline",
+                    "badKey": 999,
+                }
+                for idx in range(55)
+            },
+            "selected_ids": [f"dev-{idx}" for idx in range(55)],
+        }
+        await save_fn(hass1, auth_conn, {"id": 2, "config": raw_cfg})  # type: ignore[arg-type]
+        self.assertEqual(auth_conn.errors, [])
+        self.assertEqual(len(auth_conn.results), 1)
+        saved = auth_conn.results[0][1]["simulator_config"]
+        self.assertNotIn("injected_key", saved["tariff"])
+        self.assertEqual(len(saved["tariff"]["hcSlots"]), 48)
+        self.assertEqual(len(saved["by_charger"]), 50)
+        self.assertNotIn("badKey", saved["by_charger"]["dev-0"])
+        self.assertEqual(len(saved["selected_ids"]), 50)
+
+        # Redémarrage simulé : nouvelle instance FakeHass lisant le même Store
+        hass2 = FakeHass(storage_backing=storage_backing)
+        loaded = await async_load_simulator_config(hass2)
+        self.assertIsNotNone(loaded)
+        assert loaded is not None
+        self.assertEqual(loaded["tariff"]["hcPrice"], 0.1449)
+        self.assertEqual(loaded["by_charger"]["dev-0"]["batteryKwh"], 70)
+        self.assertEqual(loaded["by_charger"]["dev-0"]["currentSoc"], 10)
+        self.assertEqual(loaded["selected_ids"][0], "dev-0")
+
+        payload = _state_payload(hass2, [])
+        self.assertEqual(payload["simulator_config"], loaded)
+
+    def test_stop_charge_and_charging_switch_pause_labels(self) -> None:
+        base = ROOT / "custom_components/daze_home"
+        expected_labels = {
+            "strings.json": ("Pause charging", "Pause", "Charging (pause / resume)"),
+            "en.json": ("Pause charging", "Pause", "Charging (pause / resume)"),
+            "fr.json": (
+                "Mettre la charge en pause",
+                "Mettre en pause",
+                "Charge (pause / reprise)",
+            ),
+            "it.json": ("Metti in pausa la ricarica", "Pausa", "Ricarica (pausa / ripresa)"),
+            "es.json": ("Pausar carga", "Pausar", "Carga (pausa / reanudación)"),
+            "zh-Hans.json": ("暂停充电", "暂停", "充电（暂停 / 恢复）"),
+            "ja.json": ("充電を一時停止", "一時停止", "充電（一時停止 / 再開）"),
+        }
+        files = [base / "strings.json"] + sorted((base / "translations").glob("*.json"))
+        for path in files:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            btn_name, cmd_stop, sw_name = expected_labels[path.name]
+            self.assertEqual(data["entity"]["button"]["stop_charge"]["name"], btn_name)
+            self.assertEqual(
+                data["entity"]["sensor"]["available_charge_command"]["state"]["stop"],
+                cmd_stop,
+            )
+            self.assertEqual(data["entity"]["switch"]["charging"]["name"], sw_name)
 
 
 if __name__ == "__main__":

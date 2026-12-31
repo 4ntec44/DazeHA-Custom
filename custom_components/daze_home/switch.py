@@ -144,7 +144,7 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
             await self.coordinator.api.async_stop_charge(socket.serial_number)
         except DazeCannotConnectError as err:
             raise HomeAssistantError(
-                f"Impossible d'arrêter la charge sur {socket.serial_number} : {err}"
+                f"Impossible de mettre la charge en pause sur {socket.serial_number} : {err}"
             ) from err
         await self._async_assume_state(False)
 

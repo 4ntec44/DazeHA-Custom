@@ -13,7 +13,8 @@ export const DASHBOARD_BACKEND_FILES: FixedFile[] = [
 from __future__ import annotations
 
 from collections.abc import Mapping
-from datetime import datetime, time as dt_time, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+from datetime import time as dt_time
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.panel_custom import async_register_panel
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -98,6 +100,38 @@ _DATA_WS = f"{DOMAIN}_dashboard_ws_registered"
 _DATA_STATIC = f"{DOMAIN}_dashboard_static_registered"
 _DATA_CARD = f"{DOMAIN}_lovelace_card_registered"
 _DATA_PANEL = f"{DOMAIN}_dashboard_panel_registered"
+_DATA_SIM_CACHE = f"{DOMAIN}_simulator_config_cache"
+_DATA_SIM_STORE = f"{DOMAIN}_simulator_store"
+_SIMULATOR_STORE_KEY = f"{DOMAIN}.simulator_config"
+_SIMULATOR_STORE_VERSION = 1
+_SIM_CHARGER_KEYS = (
+    "batteryKwh",
+    "currentSoc",
+    "targetSoc",
+    "plugIn",
+    "departure",
+    "phases",
+    "voltage",
+    "mode",
+    "hcAmps",
+    "hpAmps",
+)
+_SIM_TARIFF_KEYS = (
+    "preset",
+    "mode",
+    "symbol",
+    "fixedPrice",
+    "hcPrice",
+    "hpPrice",
+    "tempoColor",
+    "tempoAllowRedHp",
+    "tempoBlueHc",
+    "tempoBlueHp",
+    "tempoWhiteHc",
+    "tempoWhiteHp",
+    "tempoRedHc",
+    "tempoRedHp",
+)
 
 ACTION_TO_ENTITY_KEY = {
     "start": "start_charge",
@@ -220,9 +254,87 @@ def _serialize_charger(hass: HomeAssistant, charger: DazeChargerMap) -> dict[str
     }
 
 
+def _sanitize_simulator_config(raw: Any) -> dict[str, Any]:
+    """Filtre et valide les paramètres du simulateur avant sauvegarde sur disque."""
+    if not isinstance(raw, Mapping):
+        return {}
+    result: dict[str, Any] = {}
+    tariff_raw = raw.get("tariff")
+    if isinstance(tariff_raw, Mapping):
+        tariff_clean: dict[str, Any] = {}
+        for key in _SIM_TARIFF_KEYS:
+            if key in tariff_raw:
+                val = tariff_raw[key]
+                if isinstance(val, (str, int, float, bool)):
+                    tariff_clean[key] = val
+        hc_slots = tariff_raw.get("hcSlots")
+        if isinstance(hc_slots, list) and len(hc_slots) == 48:
+            tariff_clean["hcSlots"] = [bool(x) for x in hc_slots]
+        if tariff_clean:
+            result["tariff"] = tariff_clean
+    by_charger_raw = raw.get("by_charger")
+    if isinstance(by_charger_raw, Mapping):
+        chargers_clean: dict[str, dict[str, Any]] = {}
+        for idx, (cid, cfg) in enumerate(by_charger_raw.items()):
+            if idx >= 50 or not isinstance(cid, str) or not isinstance(cfg, Mapping):
+                continue
+            item: dict[str, Any] = {}
+            for key in _SIM_CHARGER_KEYS:
+                if key in cfg and isinstance(cfg[key], (str, int, float, bool)):
+                    item[key] = cfg[key]
+            if item:
+                chargers_clean[cid] = item
+        if chargers_clean:
+            result["by_charger"] = chargers_clean
+    selected_raw = raw.get("selected_ids")
+    if isinstance(selected_raw, list):
+        result["selected_ids"] = [str(x) for x in selected_raw[:50] if isinstance(x, str)]
+    return result
+
+
+async def async_load_simulator_config(hass: HomeAssistant) -> dict[str, Any] | None:
+    """Charge les paramètres persistés du simulateur depuis .storage."""
+    hass_data = getattr(hass, "data", None)
+    if not isinstance(hass_data, dict):
+        return None
+    if _DATA_SIM_CACHE in hass_data:
+        cached = hass_data[_DATA_SIM_CACHE]
+        return cached if isinstance(cached, dict) else None
+    store = hass_data.get(_DATA_SIM_STORE)
+    if store is None:
+        if getattr(hass, "config", None) is None:
+            return None
+        store = Store(hass, _SIMULATOR_STORE_VERSION, _SIMULATOR_STORE_KEY)
+        hass_data[_DATA_SIM_STORE] = store
+    raw = await store.async_load()
+    cleaned = _sanitize_simulator_config(raw) if isinstance(raw, Mapping) else None
+    hass_data[_DATA_SIM_CACHE] = cleaned if cleaned else None
+    return hass_data[_DATA_SIM_CACHE]
+
+
+async def async_save_simulator_config(
+    hass: HomeAssistant,
+    raw_config: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Sauvegarde les paramètres du simulateur sur disque et met à jour le cache mémoire."""
+    cleaned = _sanitize_simulator_config(raw_config)
+    hass_data = getattr(hass, "data", None)
+    if isinstance(hass_data, dict):
+        hass_data[_DATA_SIM_CACHE] = cleaned if cleaned else None
+        store = hass_data.get(_DATA_SIM_STORE)
+        if store is None and getattr(hass, "config", None) is not None:
+            store = Store(hass, _SIMULATOR_STORE_VERSION, _SIMULATOR_STORE_KEY)
+            hass_data[_DATA_SIM_STORE] = store
+        if store is not None:
+            await store.async_save(cleaned)
+    return cleaned
+
+
 def _state_payload(hass: HomeAssistant, chargers: list[DazeChargerMap]) -> dict[str, Any]:
     serialized = [_serialize_charger(hass, charger) for charger in chargers]
     primary_values = serialized[0]["values"] if serialized else {}
+    hass_data = getattr(hass, "data", None)
+    sim_cfg = hass_data.get(_DATA_SIM_CACHE) if isinstance(hass_data, dict) else None
     return {
         "available": bool(serialized),
         "integration": DOMAIN,
@@ -231,6 +343,7 @@ def _state_payload(hass: HomeAssistant, chargers: list[DazeChargerMap]) -> dict[
         "values": primary_values,
         "options": _dashboard_options(hass),
         "tariff_config": _tariff_config(hass),
+        "simulator_config": sim_cfg,
     }
 
 
@@ -666,6 +779,7 @@ async def websocket_subscribe(
     msg: dict[str, Any],
 ) -> None:
     """Abonne le panneau Web aux mises à jour temps réel de toutes les bornes Daze."""
+    await async_load_simulator_config(hass)
     chargers = discover_daze_chargers(hass)
     tracked_ids = list(
         dict.fromkeys(
@@ -808,12 +922,38 @@ async def websocket_history(
     )
 
 
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "daze_home/dashboard_save_simulator",
+        vol.Required("config"): dict,
+    }
+)
+@websocket_api.async_response
+async def websocket_save_simulator(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Sauvegarde les paramètres du simulateur dans .storage."""
+    user = getattr(connection, "user", None)
+    if user is None:
+        connection.send_error(
+            msg["id"],
+            websocket_api.ERR_UNAUTHORIZED,
+            "Authentification requise pour enregistrer la simulation.",
+        )
+        return
+    saved = await async_save_simulator_config(hass, msg["config"])
+    connection.send_result(msg["id"], {"success": True, "simulator_config": saved})
+
+
 async def async_register_frontend_assets(hass: HomeAssistant) -> None:
     """Enregistre les commandes WebSocket, chemins statiques et la carte Lovelace."""
     if not hass.data.get(_DATA_WS):
         websocket_api.async_register_command(hass, websocket_subscribe)
         websocket_api.async_register_command(hass, websocket_action)
         websocket_api.async_register_command(hass, websocket_history)
+        websocket_api.async_register_command(hass, websocket_save_simulator)
         hass.data[_DATA_WS] = True
 
     if not hass.data.get(_DATA_STATIC):

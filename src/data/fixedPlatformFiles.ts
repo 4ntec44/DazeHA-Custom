@@ -153,7 +153,7 @@ class DazeChargingSwitch(DazeSocketEntity, SwitchEntity):
             await self.coordinator.api.async_stop_charge(socket.serial_number)
         except DazeCannotConnectError as err:
             raise HomeAssistantError(
-                f"Impossible d'arrêter la charge sur {socket.serial_number} : {err}"
+                f"Impossible de mettre la charge en pause sur {socket.serial_number} : {err}"
             ) from err
         await self._async_assume_state(False)
 
@@ -1414,7 +1414,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     "button": {
       "start_charge": { "name": "Démarrer la charge" },
       "resume_charge": { "name": "Reprendre la charge" },
-      "stop_charge": { "name": "Arrêter la charge" }
+      "stop_charge": { "name": "Mettre la charge en pause" }
     },
     "sensor": {
       "power": { "name": "Puissance" },
@@ -1482,7 +1482,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
       "available_charge_command": {
         "name": "Commande de charge disponible",
         "state": {
-          "stop": "Arrêter",
+          "stop": "Mettre en pause",
           "play": "Reprendre"
         }
       },
@@ -1499,7 +1499,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
       "tariff": { "name": "Tarif énergie" }
     },
     "switch": {
-      "charging": { "name": "Charge" }
+      "charging": { "name": "Charge (pause / reprise)" }
     }
   }
 }
@@ -1510,7 +1510,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     path: 'custom_components/daze_home/manifest.json',
     language: 'json',
     status: 'modified',
-    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), pré-requis Marketplace (categories, connectivity, issue_tracker, version), liens publics DazeHA-Custom et version 1.3.16.',
+    summary: 'Domaine daze_home, ordre strict hassfest (domain, name, puis clés alphabétiques), pré-requis Marketplace (categories, connectivity, issue_tracker, version), liens publics DazeHA-Custom et version 1.3.17.',
     content: `{
   "domain": "daze_home",
   "name": "Daze Home",
@@ -1525,7 +1525,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/4ntec44/DazeHA-Custom/issues",
   "requirements": [],
-  "version": "1.3.16"
+  "version": "1.3.17"
 }
 `,
   },
@@ -1581,7 +1581,7 @@ class DazeNetworkTariffSensor(DazeNetworkEntity, RestoreEntity, SensorEntity):
     summary: 'Assouplissement requires-python de >=3.14 à >=3.12 pour correspondre aux environnements Home Assistant réels.',
     content: `[project]
 name = "daze-home"
-version = "1.3.16"
+version = "1.3.17"
 description = "Home Assistant custom integration for Daze EV charging products (Dazebox)"
 readme = "README.md"
 requires-python = ">=3.12"

@@ -220,7 +220,7 @@
         "name": "Riprendi ricarica"
       },
       "stop_charge": {
-        "name": "Ferma ricarica"
+        "name": "Metti in pausa la ricarica"
       }
     },
     "sensor": {
@@ -315,7 +315,7 @@
       "available_charge_command": {
         "name": "Comando disponibile",
         "state": {
-          "stop": "Ferma",
+          "stop": "Pausa",
           "play": "Riprendi"
         }
       },
@@ -355,7 +355,7 @@
     },
     "switch": {
       "charging": {
-        "name": "Ricarica"
+        "name": "Ricarica (pausa / ripresa)"
       }
     }
   }

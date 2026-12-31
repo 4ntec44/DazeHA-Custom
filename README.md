@@ -1,7 +1,7 @@
 # Daze Home — Intégration Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![Version](https://img.shields.io/badge/Version-1.3.16-0F766E.svg)](DOCUMENTATION.md)
+[![Version](https://img.shields.io/badge/Version-1.3.17-0F766E.svg)](DOCUMENTATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Ouvrir votre instance Home Assistant et ouvrir un dépôt dans le Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=4ntec44&repository=DazeHA-Custom&category=integration)
 
@@ -17,6 +17,9 @@ Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettan
 ### Panneau latéral — Historique des sessions et coûts
 ![Tableau de bord Daze Home — Historique des sessions](docs/screenshots/dashboard-history.jpg)
 
+### Panneau latéral — Simulateur multi-bornes (HC/HP, Fixe & EDF Tempo)
+![Tableau de bord Daze Home — Simulateur multi-bornes](docs/screenshots/dashboard-simulator.jpg)
+
 ### Carte Lovelace native recto-verso (`custom:daze-home-card`)
 ![Carte Lovelace Daze Home — Recto et Verso](docs/screenshots/lovelace-card.jpg)
 
@@ -29,8 +32,8 @@ Intégration personnalisée Home Assistant (**domaine : `daze_home`**) permettan
 ## Fonctionnalités
 
 ### Pilotage intelligent de la charge
-- **Interrupteur de charge (`switch`)** qui choisit automatiquement entre démarrage (`startcharge`) et reprise (`playcharge`) selon l’état réel de la session.
-- **Boutons de commande unitaires (`button`)** : démarrer, reprendre et arrêter/mettre en pause la charge.
+- **Interrupteur de charge (`switch`) — « Charge (pause / reprise) »** qui choisit automatiquement entre démarrage (`startcharge`) et reprise (`playcharge`) selon l’état réel de la session, et met la session en pause (`stopcharge`) sans la fermer.
+- **Boutons de commande unitaires (`button`)** : démarrer, reprendre et **mettre la charge en pause** (`stop_charge`).
 - **État optimiste fiable** avec expiration planifiée (`async_call_later`) pour masquer la latence cloud (10–16 s) sans jamais figer l’interface.
 - **Erreurs explicites** dans Home Assistant et les automatisations (`HomeAssistantError`).
 
@@ -50,16 +53,16 @@ Remplacez à tout moment le tarif issu de l’API cloud Daze sur le capteur rés
 
 ### Tableau de bord latéral moderne, multi-bornes et historique
 - **Panneau dédié dans la barre latérale** (`Daze Home`), embarqué directement dans l’intégration sans second composant à installer.
-- **Vue multi-bornes** : supervisez et pilotez plusieurs Dazebox Home sur le même écran (puissance agrégée, bornes actives, commandes Démarrer / Reprendre / Arrêter par borne).
+- **Vue multi-bornes** : supervisez et pilotez plusieurs Dazebox Home sur le même écran (puissance agrégée, bornes actives, commandes **Démarrer / Reprendre / Mettre en pause** par borne).
 - **Historique des sessions** : consultation des recharges sur 7, 30 ou 90 jours reconstruites depuis le Recorder Home Assistant (filtre par borne, recherche, énergie totale, coût estimé et durée moyenne).
-- **Cinq vues** : Aperçu (jauge SVG, courbe 30 min préchargée depuis le Recorder, phases L1/L2/L3 et courant réseau), Historique, **Simulateur** multi-bornes (durée et coût selon frise 24 h HC/HP, tarifs réels pré-remplis, modes HP/HC / Fixe / EDF Tempo et sélection par borne ou tout le parc), Diagnostics avancés et Informations.
+- **Cinq vues** : Aperçu (jauge SVG, courbe 30 min préchargée depuis le Recorder, phases L1/L2/L3 et courant réseau), Historique, **Simulateur** multi-bornes (durée et coût selon frise 24 h HC/HP, tarifs réels pré-remplis, modes HP/HC / Fixe / EDF Tempo, sélection par borne ou tout le parc et **paramètres sauvegardés après redémarrage** dans `.storage/daze_home.simulator_config`), Diagnostics avancés et Informations.
 - **Icônes locales complètes** : pack `brand/` light et dark (`icon`, `dark_icon`, `logo`, `dark_logo` + `@2x`) pour Home Assistant 2026.3+.
 - **Thème adaptable** (auto, clair, sombre) et préférences modifiables directement dans **Options**, sans YAML.
 
 ### Carte Lovelace native recto-verso (`custom:daze-home-card`)
 - **Enregistrement automatique** dans Lovelace via `add_extra_js_url` : aucun ajout manuel de ressource requis.
 - **Éditeur visuel intégré** (`<daze-home-card-editor>`) pour choisir le titre, la borne cible (`auto` avec sélecteur multi-bornes intégré ou borne dédiée), la langue et les options d’affichage (`compact`, `show_controls`, `show_chart`, `show_phases`, `show_history`).
-- **Recto (pilotage et temps réel)** : jauge circulaire SVG de puissance, courbe temps réel sur 30 min réelles (préchargée depuis le Recorder), énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Arrêter**.
+- **Recto (pilotage et temps réel)** : jauge circulaire SVG de puissance, courbe temps réel sur 30 min réelles (préchargée depuis le Recorder), énergie de session, durée, coût estimé, courant réseau, phases L1/L2/L3, températures, erreur système et boutons **Démarrer / Reprendre / Mettre en pause**.
 - **Verso (historique des sessions et coûts)** : bascule directe depuis le lien **Historique** avec sélecteur 7 / 30 / 90 jours, totaux (nombre de sessions, énergie kWh et coût total) et détail des recharges.
 
 ### Multilingue (6 langues)

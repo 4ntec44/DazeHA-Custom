@@ -28,7 +28,7 @@ export function getSimulatedEntities(scenario: ChargerScenario): SimEntity[] {
       entityId: 'switch.dazebox_test0000001_charging',
       domain: 'switch',
       scope: 'socket',
-      name: 'Charge',
+      name: 'Charge (pause / reprise)',
       value: isCharging ? 'Activée' : 'Désactivée',
       category: 'primary',
       note: isCharging
@@ -57,7 +57,7 @@ export function getSimulatedEntities(scenario: ChargerScenario): SimEntity[] {
       entityId: 'button.dazebox_test0000001_stop_charge',
       domain: 'button',
       scope: 'socket',
-      name: 'Arrêter la charge',
+      name: 'Mettre la charge en pause',
       value: isCharging ? 'Disponible' : 'Inactif',
       category: 'primary',
     },
@@ -120,7 +120,7 @@ export function getSimulatedEntities(scenario: ChargerScenario): SimEntity[] {
       domain: 'sensor',
       scope: 'socket',
       name: 'Commande de charge disponible',
-      value: isCharging ? 'Arrêter' : isPaused ? 'Reprendre' : 'Inconnue',
+      value: isCharging ? 'Mettre en pause' : isPaused ? 'Reprendre' : 'Inconnue',
       category: 'diagnostic',
     },
     {

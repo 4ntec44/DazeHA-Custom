@@ -220,7 +220,7 @@
         "name": "Reprendre la charge"
       },
       "stop_charge": {
-        "name": "Arrêter la charge"
+        "name": "Mettre la charge en pause"
       }
     },
     "sensor": {
@@ -315,7 +315,7 @@
       "available_charge_command": {
         "name": "Commande de charge disponible",
         "state": {
-          "stop": "Arrêter",
+          "stop": "Mettre en pause",
           "play": "Reprendre"
         }
       },
@@ -355,7 +355,7 @@
     },
     "switch": {
       "charging": {
-        "name": "Charge"
+        "name": "Charge (pause / reprise)"
       }
     }
   }

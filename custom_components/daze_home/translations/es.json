@@ -220,7 +220,7 @@
         "name": "Reanudar carga"
       },
       "stop_charge": {
-        "name": "Detener carga"
+        "name": "Pausar carga"
       }
     },
     "sensor": {
@@ -315,7 +315,7 @@
       "available_charge_command": {
         "name": "Comando disponible",
         "state": {
-          "stop": "Detener",
+          "stop": "Pausar",
           "play": "Reanudar"
         }
       },
@@ -355,7 +355,7 @@
     },
     "switch": {
       "charging": {
-        "name": "Carga"
+        "name": "Carga (pausa / reanudación)"
       }
     }
   }

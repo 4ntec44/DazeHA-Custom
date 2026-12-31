@@ -140,7 +140,7 @@ const DAZE_HOME_I18N = {
     "charge_control": "Pilotage de la charge",
     "start_charge": "Démarrer",
     "resume_charge": "Reprendre",
-    "stop_charge": "Arrêter",
+    "stop_charge": "Mettre en pause",
     "command_sent": "Commande envoyée",
     "command_unavailable": "Commande indisponible",
     "sending": "Envoi…",
@@ -336,7 +336,7 @@ const DAZE_HOME_I18N = {
     "charge_control": "Charge control",
     "start_charge": "Start",
     "resume_charge": "Resume",
-    "stop_charge": "Stop",
+    "stop_charge": "Pause",
     "command_sent": "Command sent",
     "command_unavailable": "Command unavailable",
     "sending": "Sending…",
@@ -443,7 +443,7 @@ const DAZE_HOME_I18N = {
     "charge_control": "Controllo ricarica",
     "start_charge": "Avvia",
     "resume_charge": "Riprendi",
-    "stop_charge": "Ferma",
+    "stop_charge": "Pausa",
     "command_sent": "Comando inviato",
     "command_unavailable": "Comando non disponibile",
     "sending": "Invio…",
@@ -550,7 +550,7 @@ const DAZE_HOME_I18N = {
     "charge_control": "Control de carga",
     "start_charge": "Iniciar",
     "resume_charge": "Reanudar",
-    "stop_charge": "Detener",
+    "stop_charge": "Pausar",
     "command_sent": "Comando enviado",
     "command_unavailable": "Comando no disponible",
     "sending": "Enviando…",
@@ -657,7 +657,7 @@ const DAZE_HOME_I18N = {
     "charge_control": "充电控制",
     "start_charge": "开始",
     "resume_charge": "继续",
-    "stop_charge": "停止",
+    "stop_charge": "暂停",
     "command_sent": "指令已发送",
     "command_unavailable": "指令不可用",
     "sending": "发送中…",
@@ -764,7 +764,7 @@ const DAZE_HOME_I18N = {
     "charge_control": "充電コントロール",
     "start_charge": "開始",
     "resume_charge": "再開",
-    "stop_charge": "停止",
+    "stop_charge": "一時停止",
     "command_sent": "コマンドを送信しました",
     "command_unavailable": "コマンドを利用できません",
     "sending": "送信中…",
@@ -861,6 +861,8 @@ class DazeHomePanel extends HTMLElement {
     this._samples = new Map();
     this._powerHistoryLoaded = new Set();
     this._simInitialized = false;
+    this._simLoadedFromStore = false;
+    this._simSaveTimer = null;
     this._simTariff = null;
     this._simTariffDirty = false;
     this._simByCharger = new Map();
@@ -869,6 +871,7 @@ class DazeHomePanel extends HTMLElement {
     this._simPointerUpBound = () => {
       if (this._simDragVal !== null) {
         this._simDragVal = null;
+        this._scheduleSaveSimConfig();
         this._render();
       }
     };
@@ -901,6 +904,10 @@ class DazeHomePanel extends HTMLElement {
     if (this._toastTimer) {
       clearTimeout(this._toastTimer);
       this._toastTimer = null;
+    }
+    if (this._simSaveTimer) {
+      clearTimeout(this._simSaveTimer);
+      this._simSaveTimer = null;
     }
   }
 
@@ -1316,7 +1323,7 @@ class DazeHomePanel extends HTMLElement {
   }
 
   _version() {
-    return this._panel?.config?.version || this._data?.version || "1.3.16";
+    return this._panel?.config?.version || this._data?.version || "1.3.17";
   }
 
   _renderSparkline(charger) {
@@ -1889,8 +1896,107 @@ class DazeHomePanel extends HTMLElement {
     };
   }
 
+  _serializeSimConfig() {
+    const byCharger = {};
+    for (const [cid, cfg] of this._simByCharger.entries()) {
+      byCharger[cid] = {
+        batteryKwh: cfg.batteryKwh,
+        currentSoc: cfg.currentSoc,
+        targetSoc: cfg.targetSoc,
+        plugIn: cfg.plugIn,
+        departure: cfg.departure,
+        phases: cfg.phases,
+        voltage: cfg.voltage,
+        mode: cfg.mode,
+        hcAmps: cfg.hcAmps,
+        hpAmps: cfg.hpAmps,
+      };
+    }
+    return {
+      tariff: this._simTariff ? { ...this._simTariff, hcSlots: [...(this._simTariff.hcSlots || [])] } : null,
+      by_charger: byCharger,
+      selected_ids: Array.from(this._simSelectedIds),
+    };
+  }
+
+  _scheduleSaveSimConfig() {
+    if (!this._hass?.callWS) return;
+    if (this._simSaveTimer) {
+      clearTimeout(this._simSaveTimer);
+    }
+    this._simSaveTimer = setTimeout(() => {
+      this._simSaveTimer = null;
+      const payload = this._serializeSimConfig();
+      this._hass
+        .callWS({
+          type: "daze_home/dashboard_save_simulator",
+          config: payload,
+        })
+        .catch(() => {
+          // Ignore transient WS errors while saving simulator preferences
+        });
+    }, 400);
+  }
+
   _ensureSimState() {
     const chargers = this._chargers();
+    const saved = !this._simLoadedFromStore ? this._data?.simulator_config : null;
+    if (saved && typeof saved === "object") {
+      this._simLoadedFromStore = true;
+      if (saved.tariff && typeof saved.tariff === "object") {
+        const base = this._buildSimTariffFromHA();
+        const st = saved.tariff;
+        this._simTariff = {
+          ...base,
+          ...st,
+          hcSlots:
+            Array.isArray(st.hcSlots) && st.hcSlots.length === 48
+              ? st.hcSlots.map(Boolean)
+              : base.hcSlots,
+        };
+        this._simTariffDirty = st.preset !== "ha";
+        this._simTariffLoadedFromHA = Boolean(this._data?.tariff_config);
+      }
+      if (saved.by_charger && typeof saved.by_charger === "object") {
+        for (const c of chargers) {
+          const sc = saved.by_charger[c.id];
+          if (sc && typeof sc === "object") {
+            const v1 = Math.round(this._num(this._val(c, "voltage_l1")) || 230);
+            const v2 = this._num(this._val(c, "voltage_l2")) || 0;
+            const v3 = this._num(this._val(c, "voltage_l3")) || 0;
+            const isTri = v2 > 50 && v3 > 50;
+            const rawMaxA = Math.round(this._num(this._val(c, "max_charging_current")) || (isTri ? 16 : 32));
+            const maxA = Math.max(6, Math.min(32, rawMaxA));
+            this._simByCharger.set(c.id, {
+              batteryKwh: Number(sc.batteryKwh) || 60,
+              currentSoc: Math.max(0, Math.min(100, Number(sc.currentSoc ?? 25))),
+              targetSoc: Math.max(0, Math.min(100, Number(sc.targetSoc ?? 80))),
+              efficiency: 90,
+              plugIn: typeof sc.plugIn === "string" ? sc.plugIn : "19:00",
+              departure: typeof sc.departure === "string" ? sc.departure : "07:30",
+              phases: sc.phases === "tri" ? "tri" : "mono",
+              voltage: Math.max(110, Math.min(260, Number(sc.voltage) || v1)),
+              hcAmps: Number(sc.hcAmps) || maxA,
+              hpAmps: Number(sc.hpAmps) || Math.max(6, Math.min(maxA, 16)),
+              mode:
+                sc.mode === "hc_only" ||
+                sc.mode === "hc_deadline" ||
+                sc.mode === "immediate" ||
+                sc.mode === "paused"
+                  ? sc.mode
+                  : "hc_deadline",
+            });
+          }
+        }
+      }
+      if (Array.isArray(saved.selected_ids) && saved.selected_ids.length) {
+        const validIds = new Set(chargers.map((c) => c.id));
+        const kept = saved.selected_ids.filter((id) => validIds.has(id));
+        if (kept.length) {
+          this._simSelectedIds = new Set(kept);
+        }
+      }
+    }
     const hasHaTariff = Boolean(this._data?.tariff_config);
     if (!this._simTariff || (!this._simTariffDirty && hasHaTariff && !this._simTariffLoadedFromHA)) {
       this._simTariff = this._buildSimTariffFromHA();
@@ -1898,6 +2004,7 @@ class DazeHomePanel extends HTMLElement {
         this._simTariffLoadedFromHA = true;
       }
     }
+    const hadAnySelection = this._simSelectedIds.size > 0;
     for (const c of chargers) {
       if (!this._simByCharger.has(c.id)) {
         const v1 = Math.round(this._num(this._val(c, "voltage_l1")) || 230);
@@ -1919,8 +2026,13 @@ class DazeHomePanel extends HTMLElement {
           hpAmps: Math.max(6, Math.min(maxA, 16)),
           mode: "hc_deadline",
         });
-        this._simSelectedIds.add(c.id);
+        if (!hadAnySelection) {
+          this._simSelectedIds.add(c.id);
+        }
       }
+    }
+    if (!this._simSelectedIds.size && chargers.length) {
+      this._simSelectedIds.add(chargers[0].id);
     }
     if (chargers.length && !this._simInitialized) {
       this._simInitialized = true;
@@ -2142,6 +2254,7 @@ class DazeHomePanel extends HTMLElement {
       this._simTariff = this._buildSimTariffFromHA();
       this._simTariffDirty = false;
       this._simTariffLoadedFromHA = Boolean(this._data?.tariff_config);
+      this._scheduleSaveSimConfig();
       this._render();
       return;
     }
@@ -2167,6 +2280,7 @@ class DazeHomePanel extends HTMLElement {
     } else if (presetId === "fixed") {
       t.mode = "fixed";
     }
+    this._scheduleSaveSimConfig();
     this._render();
   }
 
@@ -2917,6 +3031,7 @@ class DazeHomePanel extends HTMLElement {
     if (simAllBtn) {
       simAllBtn.addEventListener("click", () => {
         for (const c of this._chargers()) this._simSelectedIds.add(c.id);
+        this._scheduleSaveSimConfig();
         this._render();
       });
     }
@@ -2927,6 +3042,7 @@ class DazeHomePanel extends HTMLElement {
         const active = this._activeCharger(this._chargers());
         this._simSelectedIds.clear();
         if (active) this._simSelectedIds.add(active.id);
+        this._scheduleSaveSimConfig();
         this._render();
       });
     }
@@ -2939,6 +3055,7 @@ class DazeHomePanel extends HTMLElement {
         } else if (this._simSelectedIds.size > 1) {
           this._simSelectedIds.delete(cid);
         }
+        this._scheduleSaveSimConfig();
         this._render();
       });
     });
@@ -2947,6 +3064,7 @@ class DazeHomePanel extends HTMLElement {
       btn.addEventListener("click", () => {
         this._simTariffDirty = true;
         this._simTariff.mode = btn.getAttribute("data-sim-tariff-mode");
+        this._scheduleSaveSimConfig();
         this._render();
       });
     });
@@ -2955,6 +3073,7 @@ class DazeHomePanel extends HTMLElement {
       btn.addEventListener("click", () => {
         this._simTariffDirty = true;
         this._simTariff.tempoColor = btn.getAttribute("data-sim-tempo");
+        this._scheduleSaveSimConfig();
         this._render();
       });
     });
@@ -2964,6 +3083,7 @@ class DazeHomePanel extends HTMLElement {
       allowRed.addEventListener("change", (e) => {
         this._simTariffDirty = true;
         this._simTariff.tempoAllowRedHp = e.target.checked;
+        this._scheduleSaveSimConfig();
         this._render();
       });
     }
@@ -2982,6 +3102,7 @@ class DazeHomePanel extends HTMLElement {
           const cfg = this._simByCharger.get(c.id);
           if (cfg) cfg.mode = nextMode;
         }
+        this._scheduleSaveSimConfig();
         this._render();
       });
     });
@@ -3044,7 +3165,10 @@ class DazeHomePanel extends HTMLElement {
           lbl.textContent = `${val}${unit}`;
         }
       });
-      inp.addEventListener("change", () => this._render());
+      inp.addEventListener("change", () => {
+        this._scheduleSaveSimConfig();
+        this._render();
+      });
     });
 
     this.shadowRoot.querySelectorAll("[data-sim-input]").forEach((inp) => {
@@ -3052,6 +3176,7 @@ class DazeHomePanel extends HTMLElement {
       inp.addEventListener("change", (e) => {
         if (!simCfg) return;
         simCfg[key] = e.target.value;
+        this._scheduleSaveSimConfig();
         this._render();
       });
     });
@@ -3061,6 +3186,7 @@ class DazeHomePanel extends HTMLElement {
       inp.addEventListener("change", (e) => {
         if (!simCfg) return;
         simCfg[key] = Math.max(110, Math.min(260, Number(e.target.value) || 230));
+        this._scheduleSaveSimConfig();
         this._render();
       });
     });
@@ -3071,6 +3197,7 @@ class DazeHomePanel extends HTMLElement {
         const val = Number(e.target.value);
         this._simTariffDirty = true;
         this._simTariff[key] = Number.isFinite(val) && val >= 0 ? val : 0;
+        this._scheduleSaveSimConfig();
         this._render();
       });
     });
