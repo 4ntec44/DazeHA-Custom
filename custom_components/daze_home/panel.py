@@ -158,10 +158,18 @@ def _tariff_config(hass: HomeAssistant) -> dict[str, Any]:
         "tempo_default_color": str(
             options.get(OPTION_TARIFF_TEMPO_DEFAULT_COLOR, DEFAULT_TARIFF_TEMPO_DEFAULT_COLOR)
         ),
-        "tempo_blue_hc": float(options.get(OPTION_TARIFF_TEMPO_BLUE_HC, DEFAULT_TARIFF_TEMPO_BLUE_HC)),
-        "tempo_blue_hp": float(options.get(OPTION_TARIFF_TEMPO_BLUE_HP, DEFAULT_TARIFF_TEMPO_BLUE_HP)),
-        "tempo_white_hc": float(options.get(OPTION_TARIFF_TEMPO_WHITE_HC, DEFAULT_TARIFF_TEMPO_WHITE_HC)),
-        "tempo_white_hp": float(options.get(OPTION_TARIFF_TEMPO_WHITE_HP, DEFAULT_TARIFF_TEMPO_WHITE_HP)),
+        "tempo_blue_hc": float(
+            options.get(OPTION_TARIFF_TEMPO_BLUE_HC, DEFAULT_TARIFF_TEMPO_BLUE_HC)
+        ),
+        "tempo_blue_hp": float(
+            options.get(OPTION_TARIFF_TEMPO_BLUE_HP, DEFAULT_TARIFF_TEMPO_BLUE_HP)
+        ),
+        "tempo_white_hc": float(
+            options.get(OPTION_TARIFF_TEMPO_WHITE_HC, DEFAULT_TARIFF_TEMPO_WHITE_HC)
+        ),
+        "tempo_white_hp": float(
+            options.get(OPTION_TARIFF_TEMPO_WHITE_HP, DEFAULT_TARIFF_TEMPO_WHITE_HP)
+        ),
         "tempo_red_hc": float(options.get(OPTION_TARIFF_TEMPO_RED_HC, DEFAULT_TARIFF_TEMPO_RED_HC)),
         "tempo_red_hp": float(options.get(OPTION_TARIFF_TEMPO_RED_HP, DEFAULT_TARIFF_TEMPO_RED_HP)),
     }
