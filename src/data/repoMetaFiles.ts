@@ -38,6 +38,8 @@ export const REPO_META_FILES: FixedFile[] = [
 
 Intégration personnalisée Home Assistant (**domaine : \`daze_home\`**) permettant de superviser et piloter les bornes de recharge de véhicule électrique **DAZE Dazebox Home** avec tarification personnalisée, tableau de bord latéral intégré et carte Lovelace native, entièrement configurables sans YAML.
 
+> Projet non officiel. Cette intégration n'est ni affiliée à, ni approuvée ou prise en charge par Daze. Elle a été conçue par rétro-ingénierie du trafic réseau du portail web public, Daze ne proposant pas d'API publique. Son fonctionnement pourrait être interrompu sans préavis si Daze venait à modifier son backend.
+
 ### Captures d’écran
 
 > Toutes les données affichées ci-dessous (sites, bornes, puissances, sessions, conducteurs, entités et tarifs) sont **purement fictives** et fournies uniquement à titre d’illustration.
@@ -147,6 +149,8 @@ Distribué sous licence MIT — voir [LICENSE](LICENSE) (incluant les notices de
 > [🇫🇷 Passer à la version française](#fr)
 
 Custom Home Assistant integration (**domain: \`daze_home\`**) to monitor and control **DAZE Dazebox Home** EV chargers with custom electricity tariffs, an embedded sidebar dashboard, and a native Lovelace card — fully configurable from the UI without YAML.
+
+> Unofficial project. This integration is not affiliated with, endorsed by, or supported by Daze. It was built by reverse-engineering the network traffic of the public web portal, as Daze does not offer a public API. It may stop working without notice if Daze changes its backend.
 
 ### Screenshots
 
